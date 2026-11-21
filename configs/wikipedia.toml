@@ -23,19 +23,18 @@ env_prefix = "RAGSPECTOR_TARGET"       # reads RAGSPECTOR_TARGET_BASE_URL / _API
 prompt_version = "permissive_v1"       # the baseline prompt; "grounded_v1" is the strict variant
 top_k = 5
 temperature = 0.1                      # fixed and logged for baselines AND probes
-# The configured target (nvidia/nemotron-3-ultra-550b-a55b:free) is a REASONING model: on
-# OpenRouter its thinking counts against max_tokens, and 1024 tokens of thinking would leave
-# an empty answer. Hence a larger budget and a low reasoning effort. Both are part of the
-# configuration under test: recorded in every response's decoding settings and in the manifest.
-max_tokens = 4096
-min_interval = 3.0                     # seconds between requests (OpenRouter free tier: 20 requests/minute)
+# Target used for the real run (2026-11-21): llama3.2:3b via local Ollama (non-reasoning model,
+# no daily request limit). For an OpenRouter REASONING model (e.g. nemotron-3-ultra:free) use
+# max_tokens = 4096, min_interval = 3.0 and extra_body = { reasoning = { effort = "low" } }.
+max_tokens = 1024
+min_interval = 0.0                     # seconds between requests (OpenRouter free tier: 3.0 for 20 requests/minute)
 use_cache = true                       # every response is cached: re-running a stage never pays twice
 request_timeout = 300                  # seconds per HTTP request (large free reasoning models can be slow)
 http_retries = 4                       # per call, with back-off; Retry-After is honoured
 max_consecutive_failures = 5           # stop a stage (progress saved) after 5 cases/probes in a row fail
 # Provider-specific request fields, recorded with every response and part of the cache key.
-# Remove this line for a non-reasoning target model.
-extra_body = { reasoning = { effort = "low" } }
+# Only for a reasoning target model (see above), e.g.:
+# extra_body = { reasoning = { effort = "low" } }
 
 [judge]
 # "lexical": deterministic token overlap (over-flags abstractive answers; see notebook 07).
