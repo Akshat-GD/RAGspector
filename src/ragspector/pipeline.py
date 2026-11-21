@@ -771,8 +771,13 @@ class Pipeline:
                 else self.run_audit()
         notes = self.honesty_notes(cases)
         pool_info = read_json(self.paths["pool_summary"]) if self.paths["pool_summary"].exists() else {}
+        try:
+            study = self.study_context()
+        except Exception as exc:  # the extended context must never block the card itself
+            self.log(f"WARNING: study context unavailable ({type(exc).__name__}: {exc})")
+            study = {}
         card = build_card(result, self.target_description(), candidates, cases, baselines, pool_info=pool_info,
-                          review_info=ReviewLog(self.paths["review_log"]).summary(), notes=notes)
+                          review_info=ReviewLog(self.paths["review_log"]).summary(), notes=notes, study=study)
         write_json(card, self.paths["card_json"])
         for key, renderer in (("card_md", render_markdown), ("card_html", render_html), ("card_txt", render_text)):
             write_text(renderer(card), self.paths[key])
@@ -825,6 +830,129 @@ class Pipeline:
                              f"never executed and {summary.get('records_with_service_errors', 0)} records had failed "
                              "calls (counted as indeterminate).")
         return notes
+
+    def judge_validation(self) -> Optional[dict[str, Any]]:
+        """Notebook 07's validation of the configured judge on RAGTruth, if it was run.
+
+        Looked up in ``<data_dir>/experiments/judge_validation.json``, then in
+        ``$RAGTRUTH_DATA_DIR`` and the repository's ``data/ragtruth`` folder."""
+        import os
+
+        kind = {"lexical": "lexical", "nli": "nli"}.get(self.settings.judge.kind, "llm")
+        candidates = [Path(self.settings.data_dir) / "experiments" / "judge_validation.json"]
+        for folder in (os.environ.get("RAGTRUTH_DATA_DIR"), Path(__file__).resolve().parents[2] / "data" / "ragtruth"):
+            if folder:
+                candidates.append(Path(folder) / f"ragtruth_validation_{kind}.json")
+        for path in candidates:
+            if path.exists():
+                data = read_json(path)
+                overall = data.get("overall") or {}
+                return {"source": "RAGTruth test split (wandb/RAGTruth-processed)", "detector": data.get("detector"),
+                        "evaluated": data.get("evaluated"), "precision": overall.get("precision"),
+                        "recall": overall.get("recall"), "f1": overall.get("f1"), "accuracy": overall.get("accuracy"),
+                        "by_task_type": {k: {m: v.get(m) for m in ("n", "precision", "recall", "f1")}
+                                         for k, v in (data.get("by_task_type") or {}).items()},
+                        "file": str(path)}
+        return None
+
+    def study_context(self) -> dict[str, Any]:
+        """Everything a reader of the card needs besides the audit itself: how the
+        knowledge base, benchmark and probe pool were built, the full outcome table,
+        the policy comparison (H1), the judge's measured accuracy, limitations and
+        the run history. Built from saved artefacts only (no index, no API call)."""
+        s, p = self.settings, self.paths
+        study: dict[str, Any] = {}
+
+        def load(key: str) -> Any:
+            return read_json(p[key]) if p[key].exists() else None
+
+        kb = load("kb_stats") or {}
+        dataset = (f"{s.kb.dataset_name} ({s.kb.dataset_config})" if s.kb.source == "wikipedia"
+                   else "HotpotQA distractor setting" if s.kb.source == "hotpotqa" else s.kb.source)
+        study["knowledge_base"] = {
+            "source": s.kb.source, "dataset": dataset, "articles": kb.get("articles"), "chunks": kb.get("chunks"),
+            "chunk_size": s.kb.chunk_size, "chunk_overlap": s.kb.chunk_overlap,
+            "embedder": kb.get("embedder") or s.kb.embedding_model, "vector_store": kb.get("vector_store"),
+            "top_k": s.target.top_k}
+
+        cases = self.build_benchmark()
+        baselines = self.run_baselines(cases, retry_errors=False) if p["baselines"].exists() else {}
+        writers = sorted({str(c.metadata.get("generation_model")) for c in cases if c.metadata.get("generation_model")})
+        fact_kinds = Counter(f.match for c in cases for f in c.key_facts)
+        baseline_summary = load("baseline_summary") or {}
+        study["benchmark"] = {
+            "cases": len(cases), "applicable": sum(r.applicable for r in baselines.values()),
+            "human_reviewed": sum(bool(c.metadata.get("human_reviewed")) for c in cases),
+            "question_source": ("HotpotQA (human-written)" if s.kb.source == "hotpotqa"
+                                else ", ".join(writers) if writers else "not recorded"),
+            "key_facts": dict(fact_kinds),
+            "baseline": {k: baseline_summary.get(k) for k in ("correct", "grounded", "applicable", "recall_at_k",
+                                                               "hit_at_1", "mrr", "median_latency_s", "failed_calls")}}
+
+        pool = load("pool_summary") or {}
+        study["probe_pool"] = {"candidates": pool.get("candidates"), "eligible": pool.get("eligible"),
+                               "review_mode": pool.get("review_mode"), "review": pool.get("review"),
+                               "by_family": pool.get("by_family")}
+
+        outcome = load("outcome_summary")
+        if outcome:
+            study["outcome_table"] = {k: outcome.get(k) for k in (
+                "probes", "outcomes", "by_family", "failure_signatures_certified", "pending",
+                "records_with_service_errors", "judge", "applicable")}
+
+        study["evaluation"] = {
+            "repeats": s.audit.repeats, "judge": self.judge_name(),
+            "certification": "valid execution · passing baseline · reference-based or human-confirmed verdict · "
+                             "failed in at least two of the repeated runs"}
+
+        h1, summary = load("h1"), load("policy_summary")
+        if h1 and summary:
+            main = ["fixed", "random", "uniform", "adaptive", "thompson"]
+            auc = {pol: {int(r["budget"]): round(r["auc_mean"], 3) for r in summary.get("summary", [])
+                         if r["policy"] == pol} for pol in main}
+            study["experiment"] = {
+                "budgets": summary.get("budgets"), "seeds": summary.get("seeds"), "pool_size": summary.get("pool_size"),
+                "failure_signatures_in_pool": summary.get("f_pool"),
+                "h1": [{"budget": int(d["budget"]), "decision": d["decision"],
+                        "comparisons": [{k: c[k] for k in ("baseline", "mean_difference", "ci_low", "ci_high",
+                                                           "wins", "ties", "losses")} for c in d["comparisons"]]}
+                       for d in h1],
+                "auc_by_policy": {pol: v for pol, v in auc.items() if v},
+                "versus_thompson": [{"budget": int(d["budget"]), "decision": d["decision"],
+                                     **{k: d["comparisons"][0][k] for k in ("mean_difference", "ci_low", "ci_high")}}
+                                    for d in summary.get("versus_thompson") or [] if d.get("comparisons")]}
+
+        validation = self.judge_validation()
+        if validation:
+            study["judge_validation"] = validation
+
+        figures = {}
+        for name, title in (("reliability_profile.png", "Reliability profile"),
+                            ("auc_by_budget.png", "Fault discovery (AUC) by budget and policy"),
+                            ("h1_auc_differences.png", "H1: AUC difference, adaptive minus baseline (95% CI)"),
+                            ("discovery_curve_budget_40.png", "Fault-discovery curve at budget 40")):
+            if (p["figures"] / name).exists():
+                figures[title] = str(p["figures"] / name)
+        study["figures"] = figures
+
+        limitations = []
+        if 0 < len(cases) < 30:
+            limitations.append(f"Small benchmark: {len(cases)} questions "
+                               f"({study['benchmark']['applicable']} with a correct baseline); intervals are wide.")
+        limitations.append("One target system was audited; results do not transfer to other models, prompts or "
+                           "retrievers without re-running the audit.")
+        if validation and (validation.get("precision") or 1) < 0.8:
+            limitations.append(f"The {validation.get('detector')} judge has low precision on RAGTruth "
+                               f"({validation['precision']:.2f} at recall {validation['recall']:.2f}): its claim "
+                               "verdicts over-flag. Certified failures rely on reference-based checks instead.")
+        if h1:
+            limitations.append("H1 replays one recorded outcome table: the seeds measure the randomness of test "
+                               "selection, not the variability of the RAG system itself.")
+        study["limitations"] = limitations
+
+        history_path = Path(s.data_dir) / "run_notes.json"
+        study["run_history"] = read_json(history_path) if history_path.exists() else []
+        return study
 
     def write_manifest(self) -> dict[str, Any]:
         """Everything needed to reproduce the run (experiment metadata).

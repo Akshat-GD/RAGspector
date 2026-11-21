@@ -101,6 +101,10 @@ def create_app(data_root: str | Path = "data") -> FastAPI:
     def runs() -> list[dict[str, Any]]:
         listing = []
         for directory in sorted(p for p in root.iterdir() if p.is_dir()):
+            # A run is a folder the pipeline finished writing (it has a manifest); archived or
+            # partial folders next to the runs (e.g. superseded results) are not listed.
+            if not (directory / "run_manifest.json").exists():
+                continue
             paths = Settings(data_dir=str(directory)).paths
             present = {key: paths[key].exists() for key in ARTEFACT_KEYS}
             if not any(present.values()):

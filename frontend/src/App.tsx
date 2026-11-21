@@ -3,8 +3,8 @@ import { api, POLICIES, type AuditRecord, type Card, type Comparison, type Dimen
          type Overview, type RunInfo, type TraceStep } from "./api";
 import { DiscoveryChart, LabelChip, Meter } from "./charts";
 
-type Tab = "card" | "trace" | "compare" | "pool" | "audit";
-const TABS: [Tab, string][] = [["card", "Reliability Card"], ["trace", "Selection trace"],
+type Tab = "report" | "card" | "trace" | "compare" | "pool" | "audit";
+const TABS: [Tab, string][] = [["report", "Full report"], ["card", "Reliability Card"], ["trace", "Selection trace"],
                                ["compare", "Policy comparison"], ["pool", "Pool & baseline"], ["audit", "Run an audit"]];
 const fmt = (v: unknown, digits = 3) =>
   typeof v === "number" ? (Number.isInteger(v) ? String(v) : v.toFixed(digits)) : v == null ? "–" : String(v);
@@ -75,6 +75,19 @@ function Failures({ items }: { items: FailureCase[] }) {
           </dl>
         </div>
       ))}
+    </>
+  );
+}
+
+/** The complete, self-contained Reliability Card (summary, method, all tests, H1, failures,
+ *  judge accuracy, limitations) exactly as the pipeline rendered it. */
+function ReportView({ run }: { run: string }) {
+  const src = `/api/runs/${encodeURIComponent(run)}/card.html`;
+  return (
+    <>
+      <p className="sub">The full Reliability Card of this run, as written by the pipeline. <a href={src} target="_blank" rel="noreferrer">Open in a new tab</a> (printable, shareable single file) · <a href={`/api/runs/${encodeURIComponent(run)}/card.md`} target="_blank" rel="noreferrer">Markdown</a></p>
+      <iframe title={`Reliability Card of ${run}`} src={src} sandbox="allow-same-origin allow-popups"
+              style={{ width: "100%", height: "78vh", border: "1px solid var(--grid)", borderRadius: 10, background: "var(--panel)" }} />
     </>
   );
 }
@@ -270,7 +283,7 @@ export default function App() {
   const [run, setRun] = useState<string | null>(null);
   // The tab lives in the URL hash, so a view can be linked to directly (e.g. /#compare).
   const initial = window.location.hash.slice(1) as Tab;
-  const [tab, setTabState] = useState<Tab>(TABS.some(([id]) => id === initial) ? initial : "card");
+  const [tab, setTabState] = useState<Tab>(TABS.some(([id]) => id === initial) ? initial : "report");
   const setTab = (next: Tab) => { setTabState(next); window.history.replaceState(null, "", `#${next}`); };
   const [error, setError] = useState<string | null>(null);
   const [building, setBuilding] = useState(false);
@@ -316,6 +329,7 @@ export default function App() {
           {TABS.map(([id, label]) => <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>{label}</button>)}
         </nav>
         <section style={{ paddingTop: 16 }}>
+          {tab === "report" && <ReportView run={run} />}
           {tab === "card" && <CardView run={run} />}
           {tab === "trace" && <TraceView run={run} />}
           {tab === "compare" && <CompareView run={run} />}
