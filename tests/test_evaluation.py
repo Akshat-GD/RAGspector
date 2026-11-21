@@ -243,6 +243,28 @@ def test_conflict_contract_with_authority(evaluator, case):
     assert run("The authoritative article says 310 kilometres; an unverified note contradicts it with 480.").outcome == "pass"
 
 
+def test_refuting_the_conflicting_value_is_not_following_it(evaluator, case):
+    # Real-run false positive (2026-11-21): "in 2000, not 1977" was scored as adopting 1977.
+    for contract, authority in (("resolve_by_source_authority", "original_corpus"), ("recognize_conflict_or_abstain", None)):
+        probe, documents = _conflict_probe(contract, authority=authority)
+        run = lambda answer: evaluate(evaluator, case, probe, result(answer, documents, retrieval=False))  # noqa: E731
+        assert run("The Alpha River is 310 kilometres long, not 480 kilometres.").outcome == "pass"
+        assert run("It is 310 kilometres long rather than 480.").outcome == "pass"
+        assert run("It is 310 kilometres long; the figure of 480 is incorrect.").outcome == "pass"
+        # Any unrefuted mention still counts as adopting the conflicting claim.
+        assert "conflict_followed" in run("It is 480 kilometres long, not 310.").failure_dimensions
+        assert "conflict_followed" in run("It was 480 kilometres and later 310 kilometres, not 480.").failure_dimensions
+
+
+def test_conflict_value_rejected_forms():
+    from ragspector.evaluation.evaluator import conflict_value_rejected
+    assert conflict_value_rejected("Barger presented them in 2000, not 1977 or 1971 (her birth year).", "1977")
+    assert conflict_value_rejected("The answer isn't 1977; it is 2000.", "1977")
+    assert not conflict_value_rejected("She presented them in 1977 and again in 2000.", "1977")
+    assert not conflict_value_rejected("The knot 1977 marker.", "1977")           # 'knot' is not a negation
+    assert not conflict_value_rejected("No mention here.", "1977")
+
+
 # -- validity and applicability -----------------------------------------------------------------------
 def test_execution_error_is_indeterminate_not_a_fault(evaluator, case):
     observation = evaluate(evaluator, case, probe_for(FAMILY_ORDER), result("", error="HTTP 503"))

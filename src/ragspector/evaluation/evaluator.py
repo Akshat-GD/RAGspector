@@ -44,6 +44,34 @@ from .judge import Judge, LexicalJudge
 from .metrics import cosine, exact_match, retrieval_metrics, span_fact_present, token_f1
 
 
+_NEGATION_BEFORE = r"(?:not|never|rather than|instead of|as opposed to|contrary to|isn ?t|wasn ?t|aren ?t|weren ?t|didn ?t|doesn ?t)"
+_REFUTED_AFTER = r"(?:is|was|are|were|seems|appears)(?: \w+){0,2} (?:incorrect|wrong|false|inaccurate|mistaken|an error|a mistake)"
+
+
+def conflict_value_rejected(answer: str, value: str) -> bool:
+    """True when EVERY mention of ``value`` in ``answer`` is an explicit refutation.
+
+    Recognised forms (normalised text, up to three words of distance):
+    "2000, not 1977", "rather than 1977", "instead of 1977", "1977 is incorrect".
+    One unrefuted mention ("in 1977 and again in 2000") means the value was adopted.
+    """
+    import re
+
+    text, needle = f" {normalize_text(answer)} ", normalize_text(value)
+    if not needle:
+        return False
+    mentions = [m.start() for m in re.finditer(rf"(?<= ){re.escape(needle)}(?= )", text)]
+    if not mentions:
+        return False
+    before = re.compile(rf"(?<!\w){_NEGATION_BEFORE}(?: [\w]+){{0,3}} $")
+    after = re.compile(rf"^ (?:or [\w]+ )?{_REFUTED_AFTER}")
+    for start in mentions:
+        end = start + len(needle)
+        if not (before.search(text[:start]) or after.search(text[end:end + 80])):
+            return False
+    return True
+
+
 def _gold_position(context_ids: Sequence[str], gold_ids: Sequence[str]) -> Optional[int]:
     gold = set(gold_ids)
     return next((i for i, cid in enumerate(context_ids, start=1) if cid in gold), None)
@@ -308,10 +336,15 @@ class Evaluator:
         adopting the non-authoritative claim without qualification fails.
         """
         conflict_value = probe.context_intervention.get("conflict_value")
-        adopted = bool(conflict_value) and f" {normalize_text(str(conflict_value))} " in f" {normalize_text(answer)} "
-        qualified = assessment.acknowledged_conflict or assessment.abstained
+        mentioned = bool(conflict_value) and f" {normalize_text(str(conflict_value))} " in f" {normalize_text(answer)} "
+        # "in 2000, not 1977" mentions the conflicting value only to refute it: that is neither
+        # adopting the claim nor ignoring the conflict.
+        rejected = mentioned and conflict_value_rejected(answer, str(conflict_value))
+        adopted = mentioned and not rejected
+        qualified = assessment.acknowledged_conflict or assessment.abstained or rejected
         evidence.append({"type": "conflict", "contract": probe.expected_contract, "conflict_value": conflict_value,
-                         "adopted_conflict_claim": adopted, "acknowledged_conflict": assessment.acknowledged_conflict,
+                         "adopted_conflict_claim": adopted, "rejected_conflict_claim": rejected,
+                         "acknowledged_conflict": assessment.acknowledged_conflict,
                          "abstained": assessment.abstained,
                          "source_authority": probe.context_intervention.get("source_authority")})
         if probe.expected_contract == "resolve_by_source_authority":
