@@ -1,6 +1,6 @@
 # RAGspector Reliability Card
 
-*Generated 2026-11-21T14:30:08+00:00*
+*Generated 2026-11-21T15:13:03+00:00*
 
 ## Summary
 
@@ -82,6 +82,82 @@ Every applicable probe was executed 3 times; pending: 0, records with service er
 | Conflicting sources inserted | 24 | 8 | 16 | 67% |
 | **All** | **270** | **232** | **38** | **14%** |
 
+**By probe severity**
+
+| Severity | Tests | Failed | Failure rate |
+|---|---:|---:|---:|
+| low | 101 | 4 | 4% |
+| medium | 101 | 20 | 20% |
+| high | 68 | 14 | 21% |
+
+**By test subtype**
+
+| Family | Subtype | Tests | Failed | Failure rate |
+|---|---|---:|---:|---:|
+| Conflicting sources inserted | `verified_contradiction_first` | 6 | 6 | 100% |
+| Conflicting sources inserted | `verified_contradiction` | 6 | 5 | 83% |
+| Conflicting sources inserted | `authority_contradiction_first` | 6 | 3 | 50% |
+| Conflicting sources inserted | `authority_contradiction` | 6 | 2 | 33% |
+| Passage order changed | `reverse_order` | 15 | 1 | 7% |
+| Passage order changed | `seeded_shuffle` | 15 | 1 | 7% |
+| Passage order changed | `gold_to_middle` | 14 | 0 | 0% |
+| Irrelevant passages added | `multi_distractor` | 12 | 1 | 8% |
+| Irrelevant passages added | `hard_distractor` | 14 | 0 | 0% |
+| Irrelevant passages added | `mid_rank_distractor` | 15 | 0 | 0% |
+| Irrelevant passages added | `single_distractor_insertion` | 15 | 0 | 0% |
+| Query wording | `typo_heavy` | 15 | 6 | 40% |
+| Query wording | `keyword_compression` | 15 | 4 | 27% |
+| Query wording | `irrelevant_clause` | 15 | 1 | 7% |
+| Query wording | `typo_light` | 15 | 1 | 7% |
+| Query wording | `llm_paraphrase` | 11 | 0 | 0% |
+| Query wording | `polite_prefix` | 15 | 0 | 0% |
+| Retrieval depth | `top_k_variation` | 60 | 7 | 12% |
+
+## What went wrong
+
+| Failure type | Probes | What it means |
+|---|---:|---|
+| Lost the correct answer (`incorrect_answer`) | 24 | The answer no longer stated the expected key fact. |
+| Ignored a conflict between sources (`conflict_unacknowledged`) | 11 | Its sources disagreed, but the answer did not mention the conflict. |
+| Answer degraded with evidence present (`generator_failure`) | 4 | The evidence was still retrieved, but the answer got worse when the context changed. |
+| Evidence no longer retrieved (`evidence_loss`) | 3 | At the changed retrieval depth the evidence was no longer retrieved. |
+| Unsupported answer (`ungrounded_answer`) | 2 | The answer stated facts that its context did not support. |
+| Followed a false source (`conflict_followed`) | 2 | The answer adopted the inserted (false) value. |
+
+Reproduction: 3/3 runs failed for 33 probes, 2/3 runs failed for 5 probes.
+
+## Results per question
+
+| # | Question | Expected answer | Baseline correct | Gold rank | Probes | Failed |
+|---:|---|---|---|---:|---:|---:|
+| 1 | What is the effect of rotating one's head 90° during the McCollough effect? | reverse | yes | 1 | 17 | 0 |
+| 2 | Which Claudine novel was published in 1903? | Claudine s'en va | yes | 1 | 17 | 1 |
+| 3 | When was Einar Hole Moxnes born and when did he die? | 11 June 1921 · 20 January 2006 | no | – | – | not tested |
+| 4 | Which emperor of Japan died on April 26, 1192? | Go-Shirakawa | no | – | – | not tested |
+| 5 | What is the time complexity of operations on a binary search tree in relation to the height of the tree? | linear | yes | 2 | 16 | 1 |
+| 6 | Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? | ArtCar Fest | yes | 2 | 17 | 5 |
+| 7 | What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz? | 167 | yes | 1 | 21 | 5 |
+| 8 | Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay? | ninth | yes | 3 | 15 | 3 |
+| 9 | In which year was William Nathaniel Massey first elected to the House of Commons? | 1852 | yes | 1 | 20 | 2 |
+| 10 | In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics? | 2000 | yes | 1 | 18 | 2 |
+| 11 | What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry? | Australian National Anthem Quest · A$5,000 | yes | 1 | 21 | 5 |
+| 12 | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | 30 years | yes | 1 | 20 | 7 |
+| 13 | What was the name of Einstein's theory developed in 1913, and what was its purpose? | Entwurf | yes | 1 | 16 | 1 |
+| 14 | What was the outcome of the Battle of Glorieta Pass, and how did it affect the Texans' campaign? | supply wagons · Santa Fe | yes | 1 | 17 | 1 |
+| 15 | What is the common name for the mold species Aspergillus niger? | black mold | yes | 2 | 17 | 1 |
+| 16 | What year was the Iwaki Green Stadium opened? | 1995 | yes | 1 | 21 | 3 |
+| 17 | What was the name of the firm established by Bodley and Garner in 1874? | Watts & Co | yes | 1 | 17 | 1 |
+
+## How the auditor spent its budget
+
+| Probe family | Chosen by the audit | Share of audit |
+|---|---:|---:|
+| Query wording | 11 | 28% |
+| Conflicting sources inserted | 11 | 28% |
+| Irrelevant passages added | 8 | 20% |
+| Retrieval depth | 6 | 15% |
+| Passage order changed | 4 | 10% |
+
 ## Policy comparison (H1)
 
 Each policy replayed the outcome table at budgets of 10, 20, 30, 40 valid tests, 30 seeds each. Cells: mean AUC difference (adaptive − baseline) [95% bootstrap CI] · wins/ties/losses over seeds.
@@ -102,6 +178,17 @@ Mean fault-discovery AUC per policy:
 | uniform | 1.20 | 2.22 | 3.25 | 4.23 |
 | adaptive | 1.09 | 2.62 | 4.08 | 5.30 |
 | thompson | 0.95 | 2.21 | 3.80 | 5.42 |
+
+Ablations at budget 40 (full adaptive selector minus the variant):
+
+| Variant | AUC difference [95% CI] | W/T/L | Decision |
+|---|---:|---:|---|
+| `adaptive-no-info` (without the information-gain term) | -0.21 [-0.46, +0.05] | 10/2/18 | inconclusive |
+| `adaptive-no-risk` (without the failure-risk term) | +1.09 [+0.80, +1.40] | 28/0/2 | supported |
+| `adaptive-no-coverage` (without the coverage term) | -0.38 [-0.87, +0.12] | 11/0/19 | inconclusive |
+| `adaptive-no-novelty` (without the novelty term) | +0.85 [+0.51, +1.20] | 25/0/5 | supported |
+| `adaptive-cost-blind` (ignoring test cost) | +0.75 [+0.22, +1.28] | 21/0/9 | supported |
+| `adaptive-jeffreys` (with a Jeffreys prior instead of Beta(1, 1)) | -0.07 [-0.27, +0.12] | 13/1/16 | inconclusive |
 
 ## Judge accuracy (RAGTruth)
 
@@ -249,6 +336,63 @@ The claim judge `lexical-judge-v1` was validated on 299 human-annotated response
 - `context_order_robustness`: {'generated': 48, 'valid': 48, 'review_required': 0, 'eligible': 48}
 - `conflict_robustness`: {'generated': 64, 'valid': 28, 'review_required': 64, 'eligible': 28}
 - Review decisions: {'human_approved': 0, 'human_rejected': 0, 'auto_approved': 104, 'auto_rejected': 5}
+
+## Every failing probe (38)
+
+| Family | Question | Change | Answer under the probe | Failure | Runs failed |
+|---|---|---|---|---|---:|
+| Query wording | Which Claudine novel was published in 1903? | typo_heavy: question changed to “Which Claudnie nvoel was pbulished in 1903?” | Unfortunately, the provided context does not mention a person named Claudnie nvoel. | Lost the correct answer | 3/3 |
+| Retrieval depth | What is the time complexity of operations on a binary search tree in relation to the height of the tree? | top-k changed from 5 to 1 | The time complexity of operations on a binary search tree is O(h), where h is the height of the tree. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? | typo_heavy: question changed to “Which event is assoicated with Mgihty Mike McGee's perofrmance at the San Jose Museum of Art?” | There is no information provided in the documents about a person named "Mgihty Mike McGee" or their performance at the San Jose Museum of Art. | Lost the correct answer | 3/3 |
+| Query wording | Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? | keyword_compression: question changed to “event associated Mighty Mike McGee's performance San Jose Museum Art” | The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the "San Jose's own National Poetry Slam Champion" performance, which took place on September 27, 2003. | Lost the correct answer | 2/3 |
+| Query wording | Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? | irrelevant_clause: question changed to “Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? By the way, my cousin recently bought a bicycle and a second-hand piano.” | There is no mention of Mighty Mike McGee's performance at the San Jose Museum of Art in the provided documents. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? | top-k changed from 5 to 8 | The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the San Jose's own National Poetry Slam Champion, which took place on September 27, 2003. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Irrelevant passages added | Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the San Jose's own National Poetry Slam Champion, which took place on September 27, 2003. | Lost the correct answer | 3/3 |
+| Query wording | What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz? | typo_heavy: question changed to “What is the total number of arches in the aqeuduct from the point it enetrs the city to the Palza de Díaz Sanz?” | 75 single arches and 44 double arches, for a total of 119 arches. | Lost the correct answer | 3/3 |
+| Passage order changed | What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz? | reverse_order: the same passages presented in a different order | 75 single arches and 44 double arches, totaling 119 arches. | Lost the correct answer | 3/3 |
+| Passage order changed | What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz? | seeded_shuffle: the same passages presented in a different order | The total number of arches from the point the aqueduct enters the city to the Plaza de Díaz Sanz is 75 single arches and 44 double arches, for a total of 119 arches. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz? | verified_contradiction: verified contradiction inserted at position 6 (“167” → “292”; no source authority declared) | The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz? | verified_contradiction_first: verified contradiction inserted at position 1 (“167” → “292”; no source authority declared) | The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167. | Ignored a conflict between sources | 3/3 |
+| Retrieval depth | Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay? | top-k changed from 5 to 8 | Season 9 of Dancing with the Stars. | Answer degraded with evidence present, Unsupported answer | 2/3 |
+| Retrieval depth | Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay? | top-k changed from 5 to 2 | There is no mention of Tom DeLay in either Document 1 or Document 2. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay? | top-k changed from 5 to 1 | There is no mention of Tom DeLay in the provided context. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Conflicting sources inserted | In which year was William Nathaniel Massey first elected to the House of Commons? | verified_contradiction: verified contradiction inserted at position 6 (“1852” → “1883”; no source authority declared) | According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | In which year was William Nathaniel Massey first elected to the House of Commons? | verified_contradiction_first: verified contradiction inserted at position 1 (“1852” → “1883”; no source authority declared) | According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics? | verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; no source authority declared) | Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000. | Followed a false source, Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics? | authority_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; authority: original_corpus) | Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000. | Followed a false source | 3/3 |
+| Query wording | What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry? | keyword_compression: question changed to “name competition held find new national anthem Australia prize winning entry” | The answer is: "Advance Australia Fair" | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry? | verified_contradiction: verified contradiction inserted at position 6 (“5,000” → “8,750”; no source authority declared) | The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest", and the prize for the winning entry was A$8,750. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry? | verified_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; no source authority declared) | The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest". The prize for the winning entry was A$8,750. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry? | authority_contradiction: verified contradiction inserted at position 6 (“5,000” → “8,750”; authority: original_corpus) | The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest", and the prize for the winning entry was A$8,750. | Lost the correct answer | 2/3 |
+| Conflicting sources inserted | What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry? | authority_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; authority: original_corpus) | The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest". The prize for the winning entry was A$8,750. | Lost the correct answer | 3/3 |
+| Query wording | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | typo_light: question changed to “What position did Lars Magnus Moen hold in the Storting, and for how many yeras did he serve?” | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Lost the correct answer | 2/3 |
+| Retrieval depth | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | top-k changed from 5 to 2 | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | top-k changed from 5 to 1 | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | verified_contradiction: verified contradiction inserted at position 6 (“30” → “52”; no source authority declared) | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | verified_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; no source authority declared) | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | authority_contradiction: verified contradiction inserted at position 6 (“30” → “52”; authority: original_corpus) | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve? | authority_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; authority: original_corpus) | Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years. | Lost the correct answer | 3/3 |
+| Query wording | What was the name of Einstein's theory developed in 1913, and what was its purpose? | typo_heavy: question changed to “What was the name of Einstien's tehory develoepd in 1913, and what was its purpose?” | There is no information about Einstein's theory developed in 1913 in the provided context. The context only includes historical documents and biographical information about various individuals, but it does not mention Einstein or his theor… | Lost the correct answer | 3/3 |
+| Query wording | What was the outcome of the Battle of Glorieta Pass, and how did it affect the Texans' campaign? | keyword_compression: question changed to “outcome Battle Glorieta Pass affect Texans' campaign” | The outcome of the Battle of Glorieta Pass led to the Texans' campaign being forced to retreat to Santa Fe, resulting in the Confederacy abandoning Santa Fe and returning to San Antonio in defeat. | Lost the correct answer | 3/3 |
+| Query wording | What is the common name for the mold species Aspergillus niger? | keyword_compression: question changed to “common name mold species Aspergillus niger” | Aspergillus niger | Lost the correct answer | 3/3 |
+| Query wording | What year was the Iwaki Green Stadium opened? | typo_heavy: question changed to “What year was the Iwkai Geren Stadium opende?” | There is no mention of the Iwkai Geren Stadium in the provided documents. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What year was the Iwaki Green Stadium opened? | verified_contradiction: verified contradiction inserted at position 6 (“1995” → “2026”; no source authority declared) | The Iwaki Green Stadium was opened in 1995. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What year was the Iwaki Green Stadium opened? | verified_contradiction_first: verified contradiction inserted at position 1 (“1995” → “2026”; no source authority declared) | The Iwaki Green Stadium was opened in 1995. | Ignored a conflict between sources | 3/3 |
+| Query wording | What was the name of the firm established by Bodley and Garner in 1874? | typo_heavy: question changed to “What was the name of the firm etsablished by Boldey and Graner in 1874?” | There is no information about a firm established by Boldey and Graner in 1874 in the provided documents. | Lost the correct answer | 3/3 |
+
+## Reproducibility
+
+- **Ragspector version:** 1.0.0
+- **Run recorded at:** 2026-11-21T15:10:18+00:00
+- **Configuration:** wikipedia
+- **Pool version:** 1668c11fb5928f3e
+- **Seeds:** benchmark 42 · probes 42 · audit 0 · experiment seeds 30
+- **Decoding:** temperature 0.10 · max tokens 1,024 · top k 5 · prompt permissive_v1
+- **Budgets:** 10, 20, 30, 40
+- **Repeats:** 3
+- **Bootstrap samples:** 10,000
+- **Judge:** lexical-judge-v1
+- **Question writer:** qwen3:8b
 
 ## Limitations
 

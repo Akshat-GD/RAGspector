@@ -13,6 +13,7 @@ benchmark, configuration and probe distribution.
 from __future__ import annotations
 
 import html
+from collections import Counter
 from datetime import datetime, timezone
 from typing import Any, Optional, Sequence
 
@@ -484,6 +485,35 @@ def render_markdown(card: ReliabilityCard) -> str:
         failed_total = sum(r[3] for r in outcome_rows)
         out.extend([f"| **All** | **{total}** | **{total - failed_total}** | **{failed_total}** | "
                     f"**{100 * failed_total / max(total, 1):.0f}%** |", ""])
+    if study.get("per_severity"):
+        out.extend(["**By probe severity**", "", "| Severity | Tests | Failed | Failure rate |", "|---|---:|---:|---:|",
+                    *[f"| {x['severity']} | {x['tests']} | {x['failed']} | {100 * x['failed'] / max(x['tests'], 1):.0f}% |"
+                      for x in study["per_severity"]], ""])
+    if study.get("per_subtype"):
+        out.extend(["**By test subtype**", "", "| Family | Subtype | Tests | Failed | Failure rate |", "|---|---|---:|---:|---:|",
+                    *[f"| {FAMILY_NAMES.get(x['family'], x['family']).split(' (')[0]} | `{x['subtype']}` | {x['tests']} | "
+                      f"{x['failed']} | {100 * x['failed'] / max(x['tests'], 1):.0f}% |" for x in study["per_subtype"]], ""])
+    if study.get("failure_types"):
+        out.extend(["## What went wrong", "", "| Failure type | Probes | What it means |", "|---|---:|---|",
+                    *[f"| {FAILURE_LABEL.get(k, k)} (`{k}`) | {n} | {FAILURE_MEANING.get(k, '')} |"
+                      for k, n in study["failure_types"].items()], ""])
+        runs = (study.get("stability") or {}).get("failed_runs") or {}
+        if runs:
+            out.extend(["Reproduction: " + ", ".join(f"{k} runs failed for {v} probes" for k, v in sorted(runs.items(), reverse=True))
+                        + ".", ""])
+    if study.get("per_question"):
+        out.extend(["## Results per question", "",
+                    "| # | Question | Expected answer | Baseline correct | Gold rank | Probes | Failed |", "|---:|---|---|---|---:|---:|---:|"])
+        for i, q in enumerate(study["per_question"], start=1):
+            tested = q["applicable"]
+            out.append(f"| {i} | {q['question']} | {' · '.join(q['expected'])} | {'yes' if q['baseline_correct'] else 'no'} | "
+                       f"{_fmt(q['gold_rank'])} | {q['probes'] if tested else '–'} | {q['failed'] if tested else 'not tested'} |")
+        out.append("")
+    if study.get("audit_trace"):
+        chosen = Counter(step.get("family") for step in study["audit_trace"])
+        out.extend(["## How the auditor spent its budget", "", "| Probe family | Chosen by the audit | Share of audit |", "|---|---:|---:|",
+                    *[f"| {FAMILY_NAMES.get(f, f).split(' (')[0]} | {n} | {100 * n / len(study['audit_trace']):.0f}% |"
+                      for f, n in chosen.most_common()], ""])
     experiment = study.get("experiment") or {}
     if experiment.get("h1"):
         out.extend(["## Policy comparison (H1)", "",
@@ -504,6 +534,14 @@ def render_markdown(card: ReliabilityCard) -> str:
             for policy, values in auc.items():
                 out.append(f"| {policy} | " + " | ".join(_fmt(values.get(b) if b in values else values.get(str(b)), 2)
                                                          for b in budgets) + " |")
+        ablations = study.get("ablations") or []
+        if ablations:
+            top = max(x["budget"] for x in ablations)
+            out.extend(["", f"Ablations at budget {top} (full adaptive selector minus the variant):", "",
+                        "| Variant | AUC difference [95% CI] | W/T/L | Decision |", "|---|---:|---:|---|",
+                        *[f"| `{x['variant']}` ({ABLATION_MEANING.get(x['variant'], '')}) | {x['mean_difference']:+.2f} "
+                          f"[{x['ci_low']:+.2f}, {x['ci_high']:+.2f}] | {x['wins']}/{x['ties']}/{x['losses']} | {x['decision']} |"
+                          for x in ablations if x["budget"] == top]])
         out.append("")
     validation = study.get("judge_validation")
     if validation:
@@ -553,6 +591,21 @@ def render_markdown(card: ReliabilityCard) -> str:
         if card.review:
             out.append(f"- Review decisions: {card.review}")
         out.append("")
+    if study.get("failing_probes"):
+        out.extend([f"## Every failing probe ({len(study['failing_probes'])})", "",
+                    "| Family | Question | Change | Answer under the probe | Failure | Runs failed |", "|---|---|---|---|---|---:|",
+                    *[f"| {FAMILY_NAMES.get(x['family'], x['family']).split(' (')[0]} | {x['question']} | {x['change']} | "
+                      f"{x['answer'].replace('|', '/')} | {', '.join(FAILURE_LABEL.get(d, d) for d in x['failure_dimensions'])} | "
+                      f"{x['reproduced']} |" for x in study["failing_probes"]], ""])
+    if study.get("reproducibility"):
+        def flat(value: Any) -> str:
+            if isinstance(value, dict):
+                return " · ".join(f"{k.replace('_', ' ')} {flat(v)}" for k, v in value.items())
+            if isinstance(value, list):
+                return ", ".join(str(v) for v in value)
+            return _fmt(value)
+        out.extend(["## Reproducibility", "", *[f"- **{k.replace('_', ' ').capitalize()}:** {flat(v)}"
+                                                for k, v in study["reproducibility"].items()], ""])
     if study.get("limitations"):
         out.extend(["## Limitations", "", *[f"- {item}" for item in study["limitations"]], ""])
     if study.get("run_history"):
@@ -570,65 +623,121 @@ _STATUS = {  # label -> (css class, icon). Status is never carried by colour alo
     "supported": ("good", "✓"), "inconclusive": ("none", "?"), "refuted": ("critical", "✕"), "not supported": ("critical", "✕"),
 }
 
+#: Plain-language meaning of every failure dimension (used in "What went wrong").
+FAILURE_MEANING = {
+    "incorrect_answer": "The answer no longer stated the expected key fact.",
+    "conflict_unacknowledged": "Its sources disagreed, but the answer did not mention the conflict.",
+    "conflict_followed": "The answer adopted the inserted (false) value.",
+    "generator_failure": "The evidence was still retrieved, but the answer got worse when the context changed.",
+    "evidence_loss": "At the changed retrieval depth the evidence was no longer retrieved.",
+    "ungrounded_answer": "The answer stated facts that its context did not support.",
+    "distractor_adoption": "The answer repeated a claim from an irrelevant inserted passage.",
+}
+
+FAILURE_LABEL = {
+    "incorrect_answer": "Lost the correct answer", "conflict_unacknowledged": "Ignored a conflict between sources",
+    "conflict_followed": "Followed a false source", "generator_failure": "Answer degraded with evidence present",
+    "evidence_loss": "Evidence no longer retrieved", "ungrounded_answer": "Unsupported answer",
+    "distractor_adoption": "Adopted an irrelevant passage",
+}
+
+ABLATION_MEANING = {
+    "adaptive-no-info": "without the information-gain term",
+    "adaptive-no-risk": "without the failure-risk term",
+    "adaptive-no-coverage": "without the coverage term",
+    "adaptive-no-novelty": "without the novelty term",
+    "adaptive-cost-blind": "ignoring test cost",
+    "adaptive-jeffreys": "with a Jeffreys prior instead of Beta(1, 1)",
+}
+
+# Colours follow the validated reference palette (dataviz skill, references/palette.md): passed = series
+# blue, failed = status critical red (blue/red pair passes the CVD checks in both modes; green/red does not),
+# status chips = the fixed status palette, always with an icon and a label.
 _CSS = """
-:root{--surface:#f7f7f5;--panel:#ffffff;--text:#151514;--text2:#55544f;--muted:#8a8984;--grid:#e3e2dd;
---accent:#2a62c9;--accent-soft:#e8effb;--bar:#2a78d6;--track:#ecebe7;--good:#118a3a;--warning:#c98a00;--critical:#c93434;
---fail:#d9534f;--pass:#3f9b5f}
-@media (prefers-color-scheme: dark){:root{--surface:#141413;--panel:#1e1e1d;--text:#efeeea;--text2:#c2c1b8;
---muted:#8f8e86;--grid:#34342f;--accent:#7aa7f0;--accent-soft:#1f2a3d;--bar:#4a90e8;--track:#2b2b28;
---good:#3fbf6a;--warning:#e5a823;--critical:#ef6a6a;--fail:#e06a66;--pass:#4fb878}}
+:root{--page:#f9f9f7;--panel:#fcfcfb;--text:#0b0b0b;--text2:#52514e;--muted:#898781;--grid:#e1e0d9;--axis:#c3c2b7;
+--accent:#2a78d6;--accent-soft:#e7f0fb;--passed:#2a78d6;--failed:#d03b3b;--bar:#2a78d6;--track:#ecebe6;
+--good:#0ca30c;--warning:#fab219;--critical:#d03b3b;--ring:rgba(11,11,11,.10)}
+@media (prefers-color-scheme: dark){:root{--page:#0d0d0d;--panel:#1a1a19;--text:#f0efec;--text2:#c3c2b7;--muted:#898781;
+--grid:#2c2c2a;--axis:#383835;--accent:#3987e5;--accent-soft:#172435;--passed:#3987e5;--failed:#d03b3b;--bar:#3987e5;
+--track:#2a2a27;--ring:rgba(255,255,255,.10)}}
 *{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--surface);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1080px;margin:0 auto;padding:28px 16px 64px}
-header.top{border-bottom:1px solid var(--grid);padding-bottom:16px;margin-bottom:8px}
-h1{font-size:28px;margin:0 0 4px;letter-spacing:-.01em}h2{font-size:19px;margin:40px 0 12px;scroll-margin-top:12px}
-h3{font-size:15px;margin:18px 0 8px}
-.sub{color:var(--text2);margin:0 0 16px}.small{font-size:13px;color:var(--text2)}
-nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 6px}
-nav.toc a{font-size:13px;text-decoration:none;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
-.summary{background:var(--accent-soft);border:1px solid var(--grid);border-left:4px solid var(--accent);border-radius:10px;
-padding:14px 18px;margin:18px 0}.summary h2{margin:0 0 8px}.summary ul{margin:0;padding-left:20px}.summary li{margin:4px 0}
-.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
-.tile{background:var(--panel);border:1px solid var(--grid);border-radius:10px;padding:12px 14px}
+body{margin:0;background:var(--page);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:28px 16px 64px}
+a{color:var(--accent)}
+header.top{background:var(--panel);border:1px solid var(--ring);border-radius:14px;padding:22px 24px 18px;margin-bottom:8px}
+.eyebrow{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--text2);margin:0 0 4px}
+h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:20px;margin:44px 0 6px;scroll-margin-top:12px;display:flex;align-items:baseline;gap:10px}
+h2 .n{font-size:13px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+h3{font-size:15px;margin:20px 0 8px}
+.sub{color:var(--text2);margin:0 0 14px}.small{font-size:13px;color:var(--text2)}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:8px 28px;align-items:center;margin:18px 0 6px}
+.hero .fig{font-size:56px;font-weight:650;line-height:1;letter-spacing:-.02em}
+.hero .cap{color:var(--text2);font-size:14px;margin-top:6px}
+.seg{display:flex;gap:2px;height:28px}
+.seg span{display:flex;align-items:center;padding:0 10px;border-radius:4px;color:#fff;font-size:13px;font-weight:600;
+white-space:nowrap;min-width:0}
+.seg .p{background:var(--passed)}.seg .f{background:var(--failed)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--text2);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px 14px;margin:14px 0 4px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.tile{background:var(--page);border:1px solid var(--ring);border-radius:10px;padding:10px 12px}
 .tile b{display:block;font-size:11.5px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}
-.tile span{font-size:16px;word-break:break-word}.tile span.big{font-size:24px;font-weight:650}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.box{background:var(--panel);border:1px solid var(--grid);border-radius:10px;padding:12px 16px}
+.tile span{font-size:16px;font-weight:600;word-break:break-word}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0}
+nav.toc a{font-size:13px;text-decoration:none;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px}
+.summary{background:var(--accent-soft);border:1px solid var(--ring);border-left:4px solid var(--accent);border-radius:10px;
+padding:14px 18px;margin:22px 0 0}.summary h2{margin:0 0 8px}.summary ul{margin:0;padding-left:20px}.summary li{margin:5px 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:12px}
+.box{background:var(--panel);border:1px solid var(--ring);border-radius:10px;padding:12px 16px}
 .box h3{margin:0 0 8px}.box dl{display:grid;grid-template-columns:130px 1fr;gap:4px 12px;margin:0}
 .box dt{color:var(--text2)}.box dd{margin:0;word-break:break-word}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--grid);border-radius:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--panel);border:1px solid var(--ring);border-radius:10px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--grid);vertical-align:middle}
-th{font-size:11.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em}th.num{text-align:right}
+th{font-size:11.5px;color:var(--text2);text-transform:uppercase;letter-spacing:.05em;font-weight:600}th.num{text-align:right}
 td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr:last-child td{border-bottom:0}
-tr.total td{font-weight:650;border-top:2px solid var(--grid)}
-.meter{position:relative;height:14px;min-width:160px;background:var(--track);border-radius:4px}
-.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:4px}
+tr.total td{font-weight:650;border-top:2px solid var(--grid)}td.q{min-width:240px}
+.dim{color:var(--muted)}
+.rate{display:flex;align-items:center;gap:8px;min-width:150px}
+.rate .t{flex:1;height:10px;background:var(--track);border-radius:0 4px 4px 0}
+.rate .t i{display:block;height:10px;background:var(--bar);border-radius:0 4px 4px 0}
+.rate .t i.z{display:none}
+.split{display:flex;gap:2px;height:8px;min-width:150px}
+.split span{border-radius:999px}.split .p{background:var(--passed)}.split .f{background:var(--failed)}
+.meter{position:relative;height:14px;min-width:160px;background:var(--track);border-radius:0 4px 4px 0}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:0 4px 4px 0}
 .meter u{position:absolute;top:6px;height:2px;background:var(--text)}
 .meter u:before,.meter u:after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:var(--text)}
 .meter u:before{left:0}.meter u:after{right:0}
-.split{display:flex;height:14px;min-width:160px;border-radius:4px;overflow:hidden;background:var(--track)}
-.split .p{background:var(--pass)}.split .f{background:var(--fail)}
 .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-weight:600}
 .chip em{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-style:normal;font-size:12px;color:#fff}
-.good em{background:var(--good)}.warning em{background:var(--warning);color:#111}.critical em{background:var(--critical)}
+.good em{background:var(--good)}.warning em{background:var(--warning);color:#0b0b0b}.critical em{background:var(--critical)}
 .none em{background:var(--muted)}
-details.case{background:var(--panel);border:1px solid var(--grid);border-radius:10px;margin:10px 0}
-details.case summary{cursor:pointer;padding:12px 16px;list-style:none;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
-details.case summary::-webkit-details-marker{display:none}
-details.case summary:before{content:"▸";color:var(--muted)}details.case[open] summary:before{content:"▾"}
-details.case summary b{white-space:nowrap}details.case summary span{color:var(--text2)}
-details.case dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0;padding:0 16px 14px}
+.mark{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;color:#fff;font-weight:700}
+.mark.ok{background:var(--passed)}.mark.no{background:var(--failed)}.mark.na{background:var(--muted)}
+details.case,details.more{background:var(--panel);border:1px solid var(--ring);border-radius:10px;margin:10px 0}
+details.case summary,details.more summary{cursor:pointer;padding:12px 16px;list-style:none;display:flex;gap:10px;
+align-items:baseline;flex-wrap:wrap}
+details summary::-webkit-details-marker{display:none}
+details.case summary:before,details.more summary:before{content:"▸";color:var(--muted)}
+details[open] > summary:before{content:"▾"}
+details.case summary b,details.more summary b{white-space:nowrap}details.case summary span{color:var(--text2)}
+details.more > div{padding:0 12px 12px}
+details.case dl{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;margin:0;padding:0 16px 14px}
 details.case dt{color:var(--text2)}details.case dd{margin:0;word-break:break-word}
-.answer{background:var(--surface);border:1px solid var(--grid);border-radius:6px;padding:6px 9px;display:block}
-figure{margin:12px 0;background:#fff;border:1px solid var(--grid);border-radius:10px;padding:10px}
-figure img{width:100%;height:auto;display:block}figcaption{font-size:13px;color:#55544f;margin-top:6px}
-ul.plain{padding-left:20px}ul.plain li{margin:5px 0}
+.answer{background:var(--page);border:1px solid var(--grid);border-radius:6px;padding:6px 9px;display:block}
+.callout{background:var(--panel);border:1px solid var(--ring);border-radius:10px;padding:10px 14px;margin:12px 0;color:var(--text2)}
+figure{margin:12px 0;background:#fff;border:1px solid var(--ring);border-radius:10px;padding:10px}
+figure img{width:100%;height:auto;display:block}figcaption{font-size:13px;color:#52514e;margin-top:6px}
+ul.plain{padding-left:20px}ul.plain li{margin:6px 0}
 dl.gloss{display:grid;grid-template-columns:190px 1fr;gap:6px 14px}dl.gloss dt{font-weight:600}dl.gloss dd{margin:0}
 code{font:12.5px ui-monospace,Consolas,monospace}
 .scope{color:var(--text2);font-size:13px;margin-top:36px;border-top:1px solid var(--grid);padding-top:16px}
-@media (max-width:640px){details.case dl,.box dl,dl.gloss{grid-template-columns:1fr}}
-@media print{nav.toc{display:none}body{background:#fff}details.case{break-inside:avoid}details.case dl{display:grid}
-h2{break-after:avoid}}
+@media (max-width:700px){.hero{grid-template-columns:1fr}details.case dl,.box dl,dl.gloss{grid-template-columns:1fr}}
+@media print{nav.toc{display:none}body{background:#fff}details{break-inside:avoid}h2{break-after:avoid}
+details:not([open]) > *:not(summary){display:block}}
 """
 
 
@@ -645,44 +754,105 @@ def _figure_tag(title: str, path: str) -> str:
             f"<figcaption>{e(title)}</figcaption></figure>")
 
 
+def _rate_bar(failed: int, total: int) -> str:
+    """Single-series magnitude bar (failure rate), value printed beside it; tooltip via title."""
+    rate = failed / total if total else 0.0
+    return (f'<div class="rate" title="{failed} of {total} failed ({100 * rate:.0f}%)"><div class="t">'
+            f'<i class="{"" if failed else "z"}" style="width:{100 * rate:.1f}%"></i></div></div>')
+
+
+def _split_bar(passed: int, failed: int) -> str:
+    """Thin pass/fail segmented bar (8px, rounded, 2px gap); identity via legend + labels in the table."""
+    total = max(passed + failed, 1)
+    parts = []
+    if passed:
+        parts.append(f'<span class="p" style="flex:{passed}" title="{passed} passed"></span>')
+    if failed:
+        parts.append(f'<span class="f" style="flex:{failed}" title="{failed} failed"></span>')
+    return (f'<div class="split" role="img" aria-label="{passed} passed, {failed} failed of {total}">'
+            + "".join(parts) + "</div>")
+
+
 def render_html(card: ReliabilityCard) -> str:
     """Self-contained HTML card (no external assets, no scripts; light and dark aware; printable)."""
     e = html.escape
     t, a, s = card.target, card.audit, card.study
 
-    def tile(label: str, value: Any, big: bool = False) -> str:
-        return f'<div class="tile"><b>{e(label)}</b><span{" class=big" if big else ""}>{e(str(value))}</span></div>'
+    def tile(label: str, value: Any) -> str:
+        return f'<div class="tile"><b>{e(label)}</b><span>{e(str(value))}</span></div>'
 
-    def chip(label: str) -> str:
+    def chip(label: str, prefix: str = "") -> str:
         css, icon = _STATUS.get(label, ("none", "?"))
-        return f'<span class="chip {css}"><em>{icon}</em>{e(label)}</span>'
+        return f'<span class="chip {css}"><em>{icon}</em>{e(prefix)}{e(label)}</span>'
+
+    def mark(ok: Optional[bool]) -> str:
+        if ok is None:
+            return '<span class="mark na" title="not tested">–</span>'
+        return '<span class="mark ok" title="yes">✓</span>' if ok else '<span class="mark no" title="no">✕</span>'
 
     sections: list[tuple[str, str, str]] = []  # (anchor, title, html)
-
-    # -- summary + key numbers ------------------------------------------------------------
-    summary = headline(card)
     table = s.get("outcome_table") or {}
     outcomes = table.get("outcomes") or {}
     kb = s.get("knowledge_base") or {}
-    h1 = (s.get("experiment") or {}).get("h1") or []
+    experiment = s.get("experiment") or {}
+    h1 = experiment.get("h1") or []
+    figures = s.get("figures") or {}
+    repeats = (s.get("evaluation") or {}).get("repeats", "?")
+
+    # -- header: hero figure, segmented bar, status chips, tiles -----------------------------------
+    hero = ""
+    if outcomes:
+        total, failed = sum(outcomes.values()), outcomes.get("fail", 0)
+        passed = total - failed
+        p_share, f_share = 100 * passed / max(total, 1), 100 * failed / max(total, 1)
+        hero = (f'<div class="hero"><div><div class="fig">{p_share:.0f}%</div>'
+                f'<div class="cap">of {total} controlled probes kept the correct behaviour</div></div><div>'
+                f'<div class="seg" role="img" aria-label="{passed} passed, {failed} failed">'
+                f'<span class="p" style="flex:{passed}" title="{passed} passed">{passed} passed · {p_share:.0f}%</span>'
+                + (f'<span class="f" style="flex:{failed}" title="{failed} failed ({f_share:.0f}%)">'
+                   f'{f"{failed} failed" if f_share >= 8 else ""}</span>' if failed else "")
+                + '</div><div class="legend"><span><i style="background:var(--passed)"></i>passed (contract kept)</span>'
+                  '<span><i style="background:var(--failed)"></i>failed (contract violated, reproduced)</span></div></div></div>')
+    chips = "".join(chip(row.label, f"{row.dimension.capitalize()}: ") for row in card.dimensions)
     tiles = [tile("Target model", t.get("model_id", "?")),
              tile("Knowledge base", f"{_fmt(kb.get('articles'))} articles · {_fmt(t.get('index_size'))} chunks"
-                  if kb else f"{t.get('index', '?')} ({t.get('index_size', '?')} chunks)")]
-    if outcomes:
-        total = sum(outcomes.values())
-        tiles.append(tile("Tests run (all probes × repeats)",
-                          f"{total} × {(s.get('evaluation') or {}).get('repeats', '?')}"))
-        tiles.append(tile("Tests failed", f"{outcomes.get('fail', 0)} ({100 * outcomes.get('fail', 0) / max(total, 1):.0f}%)"))
-    tiles.append(tile(f"Audit ({a.get('policy')}, budget {a.get('budget')})", f"{a.get('confirmed_failures')} confirmed failures"))
+                  if kb else f"{t.get('index', '?')}"),
+             tile("Benchmark", f"{_fmt((s.get('benchmark') or {}).get('cases'))} questions"
+                  f" ({_fmt((s.get('benchmark') or {}).get('applicable'))} tested)") if s.get("benchmark") else "",
+             tile("Probe runs", f"{sum(outcomes.values()) if outcomes else '?'} probes × {repeats}"),
+             tile(f"Audit · budget {a.get('budget')}", f"{a.get('confirmed_failures')} confirmed failures")]
     if h1:
-        tiles.append(tile("H1 (adaptive selection)",
+        tiles.append(tile("H1 adaptive selection",
                           f"supported at {sum(d['decision'] == 'supported' for d in h1)} of {len(h1)} budgets"))
-    summary_html = ""
-    if summary:
-        summary_html = ('<section class="summary" id="summary"><h2>Summary</h2><ul>'
-                        + "".join(f"<li>{e(x)}</li>" for x in summary) + "</ul></section>")
+    summary = headline(card)
+    summary_html = ('<section class="summary" id="summary"><h2>Summary</h2><ul>'
+                    + "".join(f"<li>{e(x)}</li>" for x in summary) + "</ul></section>") if summary else ""
 
-    # -- how the audit was done -------------------------------------------------------------
+    # -- what went wrong -----------------------------------------------------------------------------
+    failure_types = s.get("failure_types") or {}
+    if failure_types:
+        rows = "".join(
+            f"<tr><td><b>{e(FAILURE_LABEL.get(k, k))}</b><br><code class=dim>{e(k)}</code></td><td class=num>{n}</td>"
+            f"<td>{e(FAILURE_MEANING.get(k, ''))}</td><td class=small>{e(SUGGESTED_ACTIONS.get(k, SUGGESTED_ACTIONS['incorrect_answer']))}</td></tr>"
+            for k, n in failure_types.items())
+        stability = s.get("stability") or {}
+        runs = stability.get("failed_runs") or {}
+        severity = s.get("per_severity") or []
+        sev_text = " → ".join(f"{x['severity']} {100 * x['failed'] / max(x['tests'], 1):.0f}%" for x in severity)
+        notes = []
+        if sev_text:
+            notes.append(f"Failure rate by probe severity: {sev_text}.")
+        if runs:
+            notes.append("Reproduction: " + ", ".join(f"{k} runs failed for {v} probes" for k, v in sorted(runs.items(), reverse=True))
+                         + f"; {stability.get('passed_with_a_failed_run', 0)} passing probes had a single failed run.")
+        sections.append(("wrong", "What went wrong",
+                         '<p class="sub">Why the failing probes failed (a probe can violate more than one expectation), '
+                         "what it means, and the engineering fix the auditor suggests.</p>"
+                         '<div class="scroll"><table><thead><tr><th>Failure type</th><th class=num>Probes</th>'
+                         f"<th>What it means</th><th>Suggested fix</th></tr></thead><tbody>{rows}</tbody></table></div>"
+                         + "".join(f'<div class="callout">{e(n)}</div>' for n in notes)))
+
+    # -- how the audit was done -----------------------------------------------------------------------
     method = _method_rows(card) if s else []
     if method:
         boxes = "".join(f'<div class="box"><h3>{e(title)}</h3><dl>'
@@ -690,27 +860,66 @@ def render_html(card: ReliabilityCard) -> str:
                         for title, rows in method)
         sections.append(("method", "How the audit was done", f'<div class="grid2">{boxes}</div>'))
 
-    # -- full outcome table -------------------------------------------------------------------
+    # -- all tests: family, subtype, severity ------------------------------------------------------------
     outcome_rows = _outcome_rows(card)
     if outcome_rows:
         body = []
         for name, n, passed, failed in outcome_rows:
-            pw = 100 * passed / max(n, 1)
             body.append(f"<tr><td>{e(name)}</td><td class=num>{n}</td><td class=num>{passed}</td><td class=num>{failed}</td>"
-                        f"<td class=num>{100 * failed / max(n, 1):.0f}%</td><td><div class=split role=img "
-                        f'aria-label="{passed} passed, {failed} failed"><span class=p style="width:{pw:.1f}%"></span>'
-                        f'<span class=f style="width:{100 - pw:.1f}%"></span></div></td></tr>')
+                        f"<td class=num>{100 * failed / max(n, 1):.0f}%</td><td>{_split_bar(passed, failed)}</td></tr>")
         total, failed_total = sum(r[1] for r in outcome_rows), sum(r[3] for r in outcome_rows)
         body.append(f"<tr class=total><td>All probe families</td><td class=num>{total}</td><td class=num>{total - failed_total}</td>"
-                    f"<td class=num>{failed_total}</td><td class=num>{100 * failed_total / max(total, 1):.0f}%</td><td></td></tr>")
-        sections.append(("all-tests", "All tests (full outcome table)",
-                         f'<p class="sub">Every applicable probe was executed {(s.get("evaluation") or {}).get("repeats", "?")} '
-                         f"times and certified only when the failure reproduced. Pending probes: {table.get('pending')}; "
-                         f"records with service errors: {table.get('records_with_service_errors')}. Green = passed, red = failed.</p>"
-                         '<div class="scroll"><table><thead><tr><th>Probe family</th><th class=num>Tests</th><th class=num>Passed</th><th class=num>Failed</th>'
-                         f'<th class=num>Failure rate</th><th>Pass / fail</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>'))
+                    f"<td class=num>{failed_total}</td><td class=num>{100 * failed_total / max(total, 1):.0f}%</td>"
+                    f"<td>{_split_bar(total - failed_total, failed_total)}</td></tr>")
+        extra = ""
+        subtypes = s.get("per_subtype") or []
+        if subtypes:
+            sub_rows = "".join(
+                f"<tr><td class=dim>{e(FAMILY_NAMES.get(x['family'], x['family']).split(' (')[0])}</td><td><code>{e(x['subtype'])}</code></td>"
+                f"<td class=num>{x['tests']}</td><td class=num>{x['failed']}</td><td class=num>{100 * x['failed'] / max(x['tests'], 1):.0f}%</td>"
+                f"<td>{_rate_bar(x['failed'], x['tests'])}</td></tr>" for x in subtypes)
+            extra += (f'<details class="more"><summary><b>By test subtype</b><span class=small>{len(subtypes)} kinds of probe'
+                      '</span></summary><div class="scroll"><table><thead><tr><th>Family</th><th>Subtype</th><th class=num>Tests</th>'
+                      f'<th class=num>Failed</th><th class=num>Rate</th><th>Failure rate</th></tr></thead><tbody>{sub_rows}</tbody></table></div></details>')
+        severity = s.get("per_severity") or []
+        if severity:
+            sev_rows = "".join(f"<tr><td>{e(x['severity'])}</td><td class=num>{x['tests']}</td><td class=num>{x['failed']}</td>"
+                               f"<td class=num>{100 * x['failed'] / max(x['tests'], 1):.0f}%</td><td>{_rate_bar(x['failed'], x['tests'])}</td></tr>"
+                               for x in severity)
+            extra += ('<details class="more" open><summary><b>By probe severity</b><span class=small>does a stronger '
+                      'perturbation break the system more often?</span></summary><div class="scroll"><table><thead><tr>'
+                      '<th>Severity</th><th class=num>Tests</th><th class=num>Failed</th><th class=num>Rate</th><th>Failure rate</th>'
+                      f"</tr></thead><tbody>{sev_rows}</tbody></table></div></details>")
+        sections.append(("all-tests", "All tests",
+                         f'<p class="sub">The full outcome table: every applicable probe was executed {repeats} times and a '
+                         f"failure counts only when it reproduced. Pending probes: {table.get('pending')}; records with service "
+                         f"errors: {table.get('records_with_service_errors')}.</p>"
+                         '<div class="legend" style="margin:0 0 8px"><span><i style="background:var(--passed)"></i>passed</span>'
+                         '<span><i style="background:var(--failed)"></i>failed</span></div>'
+                         '<div class="scroll"><table><thead><tr><th>Probe family</th><th class=num>Tests</th><th class=num>Passed</th>'
+                         '<th class=num>Failed</th><th class=num>Failure rate</th><th>Passed / failed</th></tr></thead>'
+                         f'<tbody>{"".join(body)}</tbody></table></div>{extra}'))
 
-    # -- reliability profile of the audit ------------------------------------------------------
+    # -- per question ------------------------------------------------------------------------------
+    questions = s.get("per_question") or []
+    if questions:
+        rows = []
+        for i, q in enumerate(questions, start=1):
+            tested = q["applicable"]
+            rows.append(
+                f"<tr><td class=num>{i}</td><td class=q>{e(q['question'])}</td><td>{e(' · '.join(q['expected']))}</td>"
+                f"<td>{mark(q['baseline_correct'])}</td><td class=num>{_fmt(q['gold_rank'])}</td>"
+                f"<td class=num>{q['probes'] if tested else '–'}</td><td class=num>{q['failed'] if tested else '–'}</td>"
+                f"<td>{_rate_bar(q['failed'], q['probes']) if tested and q['probes'] else '<span class=small>not tested</span>'}</td></tr>")
+        sections.append(("questions", "Results per question",
+                         '<p class="sub">Every benchmark question, its approved expected answer, whether the unmodified system '
+                         "answered it correctly (only those are probed), where the gold passage ranked in retrieval, and how "
+                         "many of its probes failed.</p>"
+                         '<div class="scroll"><table><thead><tr><th class=num>#</th><th>Question</th><th>Expected answer</th>'
+                         '<th>Baseline correct</th><th class=num>Gold rank</th><th class=num>Probes</th><th class=num>Failed</th>'
+                         f'<th>Failure rate</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'))
+
+    # -- reliability profile of the audit ------------------------------------------------------------
     rows = []
     for row in card.dimensions:
         left, width = row.ci_lower * 100, max(0.5, (row.ci_upper - row.ci_lower) * 100)
@@ -724,20 +933,53 @@ def render_html(card: ReliabilityCard) -> str:
             f'<td class="num">{row.ci_lower:.2f} – {row.ci_upper:.2f}</td><td>{chip(row.label)}</td>'
             f'<td class="num">{row.valid_tests}</td><td class="num">{row.failures}</td>'
             f"<td><code>{e(_ids(row.failing_probes or row.supporting_probes, 2))}</code></td></tr>")
-    sections.append(("profile", f"Reliability profile ({a.get('policy')} audit, budget {a.get('budget')})",
+    profile_fig = next((p for title, p in figures.items() if "profile" in title.lower()), None)
+    sections.append(("profile", f"Reliability profile (audit, budget {a.get('budget')})",
                      f'<p class="sub">The auditor chose {a.get("valid_tests")} tests with the {e(str(a.get("policy")))} '
                      f"policy (stop: {e(str(a.get('stop_reason')))}; indeterminate {a.get('indeterminate')}; not applicable "
                      f"{a.get('not_applicable')}). R̂ is the posterior mean pass probability per dimension.</p>"
                      '<div class="scroll"><table><thead><tr><th>Dimension</th><th class=num>R̂</th>'
-                     "<th>Robustness with 95% credible interval (0 – 1)</th><th class=num>95% CrI</th><th>Label</th><th class=num>Valid tests</th>"
-                     f'<th class=num>Failures</th><th>Probes</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>'
+                     "<th>Robustness with 95% credible interval (0 – 1)</th><th class=num>95% CrI</th><th>Label</th>"
+                     '<th class=num>Valid tests</th><th class=num>Failures</th><th>Probes</th></tr></thead><tbody>'
+                     f'{"".join(rows)}</tbody></table></div>'
                      '<p class="small">Bar = posterior mean robustness; bracket = 95% credible interval. High: R̂ ≥ 0.90 and '
                      "lower bound ≥ 0.75 · Low: R̂ &lt; 0.70 · Medium otherwise · Insufficient evidence: fewer than five "
-                     "valid tests. Faithfulness pools the grounding outcome of every valid non-conflict probe.</p>"))
+                     "valid tests. Faithfulness pools the grounding outcome of every valid non-conflict probe.</p>"
+                     + (_figure_tag("Reliability profile of the audit", profile_fig) if profile_fig else "")))
 
-    # -- policy comparison (H1) --------------------------------------------------------------------
-    experiment = s.get("experiment") or {}
-    figures = s.get("figures") or {}
+    # -- how the auditor spent its budget ------------------------------------------------------------
+    trace = s.get("audit_trace") or []
+    if trace:
+        pool_by_family = {name: n for name, n, _, _ in outcome_rows} if outcome_rows else {}
+        chosen: dict[str, list[int]] = {}
+        for step in trace:
+            bucket = chosen.setdefault(step.get("family") or "?", [0, 0])
+            bucket[0] += 1
+            bucket[1] += step.get("outcome") == "fail"
+        pool_total = sum(pool_by_family.values()) or 1
+        rows_b = "".join(
+            f"<tr><td>{e(FAMILY_NAMES.get(f, f).split(' (')[0])}</td><td class=num>{v[0]}</td>"
+            f"<td class=num>{100 * v[0] / len(trace):.0f}%</td>"
+            f"<td class=num>{100 * pool_by_family.get(FAMILY_NAMES.get(f, f), 0) / pool_total:.0f}%</td>"
+            f"<td class=num>{v[1]}</td></tr>" for f, v in sorted(chosen.items(), key=lambda kv: -kv[1][0]))
+        steps = "".join(
+            f"<tr><td class=num>{x.get('step')}</td><td class=dim>{e(str(x.get('phase')))}</td>"
+            f"<td>{e(FAMILY_NAMES.get(x.get('family'), x.get('family') or '').split(' (')[0])}</td><td><code>{e(str(x.get('subtype')))}</code></td>"
+            f"<td>{e(str(x.get('severity')))}</td><td>{mark(None if x.get('outcome') not in ('pass', 'fail') else x.get('outcome') == 'pass')}</td>"
+            f"<td>{'new failure' if x.get('new_signature') else ''}</td><td class=num>{_fmt(x.get('cumulative_signatures'))}</td></tr>"
+            for x in trace)
+        sections.append(("budget", "How the auditor spent its budget",
+                         '<p class="sub">Which probe families the adaptive selector chose, compared with their share of the '
+                         "pool: the selector shifts tests toward families where it expects failures.</p>"
+                         '<div class="scroll"><table><thead><tr><th>Probe family</th><th class=num>Chosen</th>'
+                         '<th class=num>Share of audit</th><th class=num>Share of pool</th><th class=num>Failed</th></tr></thead>'
+                         f"<tbody>{rows_b}</tbody></table></div>"
+                         f'<details class="more"><summary><b>Step by step</b><span class=small>all {len(trace)} selections, in order'
+                         '</span></summary><div class="scroll"><table><thead><tr><th class=num>Step</th><th>Phase</th><th>Family</th>'
+                         '<th>Subtype</th><th>Severity</th><th>Passed</th><th>Signature</th><th class=num>Distinct failures</th>'
+                         f"</tr></thead><tbody>{steps}</tbody></table></div></details>"))
+
+    # -- policy comparison (H1) + ablations ---------------------------------------------------------
     if h1:
         body = []
         for d in h1:
@@ -754,6 +996,27 @@ def render_html(card: ReliabilityCard) -> str:
                 for p, v in auc.items())
             auc_html = ('<h3>Mean fault-discovery AUC per policy</h3><div class="scroll"><table><thead><tr><th>Policy</th>'
                         + "".join(f"<th class=num>Budget {b}</th>" for b in budgets) + f"</tr></thead><tbody>{auc_rows}</tbody></table></div>")
+        ablations = s.get("ablations") or []
+        abl_html = ""
+        if ablations:
+            top = max(a_["budget"] for a_ in ablations)
+            abl_rows = "".join(
+                f"<tr><td><code>{e(x['variant'])}</code><br><span class=small>{e(ABLATION_MEANING.get(x['variant'], ''))}</span></td>"
+                f"<td class=num>{x['mean_difference']:+.2f} [{x['ci_low']:+.2f}, {x['ci_high']:+.2f}]</td>"
+                f"<td class=num>{x['wins']}/{x['ties']}/{x['losses']}</td><td>{chip(x['decision'])}</td>"
+                f"<td class=small>{'this component helps' if x['decision'] == 'supported' else 'no measurable effect at this budget'}</td></tr>"
+                for x in ablations if x["budget"] == top)
+            abl_html = (f"<h3>Which parts of the selector matter? (ablations, budget {top})</h3>"
+                        '<p class="small">Full adaptive selector minus a variant with one component removed or changed. '
+                        "Positive and supported = removing the component makes discovery slower.</p>"
+                        '<div class="scroll"><table><thead><tr><th>Variant</th><th class=num>AUC difference [95% CI]</th>'
+                        f"<th class=num>W/T/L</th><th>Decision</th><th>Reading</th></tr></thead><tbody>{abl_rows}</tbody></table></div>")
+        thompson = experiment.get("versus_thompson") or []
+        th_html = ""
+        if thompson:
+            th_html = ('<p class="small">Adaptive vs Thompson sampling (extra baseline): '
+                       + "; ".join(f"budget {x['budget']}: {x['mean_difference']:+.2f} [{x['ci_low']:+.2f}, {x['ci_high']:+.2f}] "
+                                   f"({x['decision']})" for x in thompson) + ".</p>")
         figs = "".join(_figure_tag(title, path) for title, path in figures.items() if "profile" not in title.lower())
         sections.append(("h1", "Policy comparison (hypothesis H1)",
                          f'<p class="sub">Each policy replayed the recorded outcome table of {experiment.get("pool_size")} probes '
@@ -761,17 +1024,18 @@ def render_html(card: ReliabilityCard) -> str:
                          f"{experiment.get('seeds')} seeds per budget. Cells: mean AUC difference adaptive − baseline "
                          "[95% bootstrap interval] · wins/ties/losses over seeds. H1 is supported at a budget when every "
                          "interval lies above zero.</p>"
-                         '<div class="scroll"><table><thead><tr><th class=num>Budget</th><th>H1</th><th class=num>vs fixed</th><th class=num>vs random</th>'
-                         f'<th class=num>vs uniform</th></tr></thead><tbody>{"".join(body)}</tbody></table></div>{auc_html}{figs}'))
+                         '<div class="scroll"><table><thead><tr><th class=num>Budget</th><th>H1</th><th class=num>vs fixed</th>'
+                         '<th class=num>vs random</th><th class=num>vs uniform</th></tr></thead>'
+                         f'<tbody>{"".join(body)}</tbody></table></div>{th_html}{auc_html}{abl_html}{figs}'))
 
-    # -- failures -----------------------------------------------------------------------------------
+    # -- confirmed failures ---------------------------------------------------------------------------
     def cases(failures: list[FailureCase]) -> str:
         blocks = []
         for f in failures:
             facts, context = f.evidence.get("key_facts", {}), f.evidence.get("context", {})
             blocks.append(
                 f'<details class="case"{" open" if f.index <= 2 else ""}><summary><b>{f.index}. {e(f.dimension.capitalize())}</b>'
-                f"<span>{e(truncate(f.question, 110))}</span><span>→ {e(', '.join(f.failure_dimensions))} · "
+                f"<span>{e(truncate(f.question, 110))}</span><span>→ {e(', '.join(FAILURE_LABEL.get(x, x) for x in f.failure_dimensions))} · "
                 f"{e(f.reproduced)} runs</span></summary><dl>"
                 f"<dt>Question</dt><dd>{e(f.question)}</dd>"
                 f"<dt>What was changed</dt><dd>{e(f.intervention)} <i>({e(f.severity)} severity)</i></dd>"
@@ -791,11 +1055,26 @@ def render_html(card: ReliabilityCard) -> str:
         unconfirmed = ("<h3>Unconfirmed observations (not certified)</h3><p class=\"sub\">Failed their contract but do "
                        "not satisfy all four certification conditions. Not confirmed findings.</p>"
                        + cases(card.unconfirmed_failures))
-    sections.append(("failures", f"Confirmed failures ({len(card.confirmed_failures)})",
+    sections.append(("failures", f"Confirmed failures of the audit ({len(card.confirmed_failures)})",
                      '<p class="sub">Each failure is a distinct signature found by the audit, with the evidence that '
                      "certifies it. Click a row to open or close it.</p>" + confirmed + unconfirmed))
 
-    # -- judge accuracy -----------------------------------------------------------------------------
+    # -- every failing probe ---------------------------------------------------------------------------
+    failing = s.get("failing_probes") or []
+    if failing:
+        rows = "".join(
+            f"<tr><td class=dim>{e(FAMILY_NAMES.get(x['family'], x['family']).split(' (')[0])}</td><td class=q>{e(x['question'])}"
+            f"<br><span class=small>{e(x['change'])}</span></td><td>{e(x['answer'])}</td>"
+            f"<td>{e(', '.join(FAILURE_LABEL.get(d, d) for d in x['failure_dimensions']))}</td><td class=num>{e(x['reproduced'])}</td></tr>"
+            for x in failing)
+        sections.append(("all-failures", f"Every failing probe ({len(failing)})",
+                         '<p class="sub">All probes of the full outcome table that failed, beyond the distinct signatures the '
+                         "audit reported, each with what was changed and the answer under the probe.</p>"
+                         f'<details class="more"><summary><b>Show all {len(failing)} failing probes</b></summary><div class="scroll">'
+                         '<table><thead><tr><th>Family</th><th>Question and change</th><th>Answer under the probe</th>'
+                         f"<th>Failure</th><th class=num>Runs failed</th></tr></thead><tbody>{rows}</tbody></table></div></details>"))
+
+    # -- judge accuracy ---------------------------------------------------------------------------------
     validation = s.get("judge_validation")
     if validation:
         by_task = validation.get("by_task_type") or {}
@@ -812,7 +1091,22 @@ def render_html(card: ReliabilityCard) -> str:
                          '<div class="scroll"><table><thead><tr><th>Task type</th><th class=num>Responses</th><th class=num>Precision</th>'
                          f"<th class=num>Recall</th><th class=num>F1</th></tr></thead><tbody>{rows_v}</tbody></table></div>"))
 
-    # -- limitations, history, notes, glossary ------------------------------------------------------
+    # -- reproducibility ---------------------------------------------------------------------------------
+    repro = s.get("reproducibility") or {}
+    if repro:
+        def flat(value: Any) -> str:
+            if isinstance(value, dict):
+                return " · ".join(f"{k.replace('_', ' ')} {flat(v)}" for k, v in value.items())
+            if isinstance(value, list):
+                return ", ".join(str(v) for v in value)
+            return _fmt(value)
+        items = "".join(f"<dt>{e(k.replace('_', ' ').capitalize())}</dt><dd>{e(flat(v))}</dd>" for k, v in repro.items())
+        sections.append(("repro", "Reproducibility",
+                         '<p class="sub">Settings needed to repeat this run. Every model answer is cached with its decoding '
+                         "settings, so the outcome table, H1 and this card can be rebuilt without calling a model.</p>"
+                         f'<div class="box"><dl>{items}</dl></div>'))
+
+    # -- limitations, history, notes, glossary ---------------------------------------------------------
     caveats = "".join(f"<li>{e(x)}</li>" for x in (s.get("limitations") or []))
     caveats += "".join(f"<li>{e(n)}</li>" for n in card.notes)
     history = "".join(f"<li>{e(x)}</li>" for x in (s.get("run_history") or []))
@@ -823,19 +1117,16 @@ def render_html(card: ReliabilityCard) -> str:
     if s:
         sections.append(("glossary", "Glossary", '<dl class="gloss">' + "".join(
             f"<dt>{e(term)}</dt><dd>{e(text)}</dd>" for term, text in GLOSSARY) + "</dl>"))
-    profile_fig = next((p for title, p in figures.items() if "profile" in title.lower()), None)
-    if profile_fig:
-        for i, (anchor, title, body_html) in enumerate(sections):
-            if anchor == "profile":
-                sections[i] = (anchor, title, body_html + _figure_tag("Reliability profile of the audit", profile_fig))
 
     toc = "".join(f'<a href="#{a_}">{e(title.split(" (")[0])}</a>' for a_, title, _ in sections)
-    body_sections = "".join(f'<section id="{a_}"><h2>{e(title)}</h2>{body_html}</section>' for a_, title, body_html in sections)
+    body_sections = "".join(f'<section id="{a_}"><h2><span class=n>{i:02d}</span>{e(title)}</h2>{body_html}</section>'
+                            for i, (a_, title, body_html) in enumerate(sections, start=1))
     dataset = kb.get("dataset") or t.get("index", "")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(card.title)}</title><style>{_CSS}</style></head>
-<body><main><header class="top"><h1>{e(card.title)}</h1>
-<p class="sub">Target <b>{e(str(t.get("model_id", "?")))}</b> · {e(str(dataset))} · generated {e(card.generated_at)}</p>
-<div class="meta">{"".join(tiles)}</div><nav class="toc">{'<a href="#summary">Summary</a>' if summary_html else ""}{toc}</nav></header>
+<body><main><header class="top"><p class="eyebrow">RAGspector · reliability audit</p><h1>{e(card.title)}</h1>
+<p class="sub" style="margin:0">Target <b>{e(str(t.get("model_id", "?")))}</b> · {e(str(dataset))} · generated {e(card.generated_at)}</p>
+{hero}<div class="chips">{chips}</div><div class="meta">{"".join(x for x in tiles if x)}</div>
+<nav class="toc">{'<a href="#summary">Summary</a>' if summary_html else ""}{toc}</nav></header>
 {summary_html}{body_sections}
 <p class="scope">{e(card.scope)}</p></main></body></html>"""

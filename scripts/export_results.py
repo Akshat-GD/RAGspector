@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import argparse
 import re
-import shutil
+import time
 from pathlib import Path
 
 SKIP_DIRS = {"index"}
@@ -23,24 +23,50 @@ SKIP_SUFFIXES = {".zip", ".partial", ".sqlite", ".sqlite3"}
 KEY_PATTERN = re.compile(rb"sk-or-v1-[0-9a-f]{20,}|sk-ant-[A-Za-z0-9_-]{20,}|hf_[A-Za-z0-9]{30,}")
 
 
+def _retry(action, attempts: int = 10):
+    """Synced folders (OneDrive, Dropbox) briefly lock files they are uploading: retry."""
+    for attempt in range(attempts):
+        try:
+            return action()
+        except PermissionError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(0.5 * (attempt + 1))
+
+
 def export_run(source: Path, target: Path) -> tuple[int, int]:
+    """Mirror ``source`` into ``target`` file by file (overwrite in place, then drop stale files).
+
+    Never deletes the whole target first, so an interrupted export leaves the previous copy usable."""
     if not (source / "run_manifest.json").exists():
         raise SystemExit(f"{source} has no run_manifest.json: is the run finished?")
-    if target.exists():
-        shutil.rmtree(target)
-    files = size = 0
+    selected = {}
     for path in sorted(source.rglob("*")):
         rel = path.relative_to(source)
         if not path.is_file() or rel.parts[0] in SKIP_DIRS or path.name in SKIP_FILES or path.suffix in SKIP_SUFFIXES:
             continue
         data = path.read_bytes()
-        if KEY_PATTERN.search(data):
+        if KEY_PATTERN.search(data):  # check everything before writing anything
             raise SystemExit(f"refusing to export {path}: it looks like it contains an API key")
+        selected[rel] = data
+    size = 0
+    for rel, data in selected.items():
         destination = target / rel
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_bytes(data)
-        files, size = files + 1, size + len(data)
-    return files, size
+        if not destination.exists() or destination.read_bytes() != data:
+            _retry(lambda: destination.write_bytes(data))
+        size += len(data)
+    if target.exists():
+        for path in sorted(target.rglob("*"), reverse=True):
+            rel = path.relative_to(target)
+            if path.is_file() and rel not in selected and path.suffix not in SKIP_SUFFIXES:
+                _retry(path.unlink)
+            elif path.is_dir() and not any(path.iterdir()):
+                try:
+                    path.rmdir()
+                except OSError:
+                    pass  # an empty folder held open by a sync client is harmless
+    return len(selected), size
 
 
 def main() -> None:

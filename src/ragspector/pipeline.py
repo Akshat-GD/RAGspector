@@ -952,7 +952,97 @@ class Pipeline:
 
         history_path = Path(s.data_dir) / "run_notes.json"
         study["run_history"] = read_json(history_path) if history_path.exists() else []
+        study.update(self._outcome_breakdowns(cases, baselines))
+        if summary:
+            study["ablations"] = [
+                {"variant": name, "budget": int(d["budget"]), "decision": d["decision"],
+                 **{k: d["comparisons"][0][k] for k in ("mean_difference", "ci_low", "ci_high", "wins", "ties", "losses")}}
+                for name, decisions in (summary.get("ablation") or {}).items() for d in decisions if d.get("comparisons")]
+        if p["trace"].exists():
+            keep = ("step", "phase", "family", "subtype", "severity", "base_case_id", "outcome", "certified",
+                    "new_signature", "failure_dimensions", "info_gain", "utility", "cumulative_signatures")
+            study["audit_trace"] = [{k: row.get(k) for k in keep} for row in read_jsonl(p["trace"])]
+        manifest = load("manifest") or {}
+        study["reproducibility"] = {
+            "ragspector_version": manifest.get("ragspector_version"), "run_recorded_at": manifest.get("written_at"),
+            "configuration": s.name, "pool_version": (outcome or {}).get("pool_version") or pool.get("pool_version"),
+            "seeds": {"benchmark": s.benchmark.seed, "probes": s.probes.seed, "audit": s.audit.seed,
+                      "experiment_seeds": s.experiment.n_seeds},
+            "decoding": {"temperature": s.target.temperature, "max_tokens": s.target.max_tokens, "top_k": s.target.top_k,
+                         "prompt": s.target.prompt_version},
+            "budgets": list(s.experiment.budgets), "repeats": s.audit.repeats,
+            "bootstrap_samples": s.experiment.bootstrap_samples, "judge": self.judge_name(),
+            "question_writer": study["benchmark"]["question_source"]}
         return study
+
+    def _outcome_breakdowns(self, cases: Sequence[BenchmarkCase],
+                            baselines: dict[str, BaselineRecord]) -> dict[str, Any]:
+        """Per question, subtype, severity and failure type; every failing probe; failure stability."""
+        from .reporting.card import describe_intervention
+        from .textutils import truncate
+
+        path = self.paths["outcome_table"]
+        if not path.exists():
+            return {}
+        records = read_jsonl(path)
+        probes = {}
+        if self.paths["candidates"].exists():
+            probes = {c.probe_id: c for c in read_jsonl(self.paths["candidates"], CandidateProbe)}
+        decided = [r for r in records if r.get("outcome") in ("pass", "fail")]
+
+        def tally(key) -> list[dict[str, Any]]:
+            counts: dict[Any, list[int]] = {}
+            for r in decided:
+                bucket = counts.setdefault(key(r), [0, 0])
+                bucket[0] += 1
+                bucket[1] += r["outcome"] == "fail"
+            return [{"key": k, "tests": v[0], "failed": v[1]} for k, v in counts.items()]
+
+        per_subtype = [{"family": k[0], "subtype": k[1], "tests": row["tests"], "failed": row["failed"]}
+                       for row in tally(lambda r: (r["family"], r["subtype"])) for k in [row["key"]]]
+        per_subtype.sort(key=lambda x: (x["family"], -x["failed"] / max(x["tests"], 1), x["subtype"]))
+        order = {"low": 0, "medium": 1, "high": 2}
+        per_severity = sorted(({"severity": row["key"], "tests": row["tests"], "failed": row["failed"]}
+                               for row in tally(lambda r: r.get("severity") or "unknown")),
+                              key=lambda x: order.get(x["severity"], 9))
+
+        by_case: dict[str, list[dict[str, Any]]] = {}
+        for r in decided:
+            by_case.setdefault(r["base_case_id"], []).append(r)
+        per_question = []
+        for case in cases:
+            record = baselines.get(case.case_id)
+            assessment = record.assessments[0] if record and record.assessments else None
+            rows = by_case.get(case.case_id, [])
+            per_question.append({
+                "case_id": case.case_id, "question": case.query,
+                "expected": [f.text for f in case.key_facts] or ([case.reference_answer] if case.reference_answer else []),
+                "baseline_answer": truncate(record.results[0].answer or "", 220) if record and record.results else "",
+                "baseline_correct": bool(assessment and assessment.correct),
+                "applicable": bool(record and record.applicable),
+                "gold_rank": (assessment.retrieval_metrics or {}).get("gold_rank") if assessment else None,
+                "probes": len(rows), "failed": sum(r["outcome"] == "fail" for r in rows)})
+
+        failing, stability, failure_types = [], Counter(), Counter()
+        questions = {c.case_id: c.query for c in cases}
+        for r in decided:
+            if r["outcome"] != "fail":
+                continue
+            stability[f"{r.get('n_fail')}/{len(r.get('runs') or [])}"] += 1
+            failure_types.update(r.get("failure_dimensions") or [])
+            run = next((x for x in r.get("runs") or [] if x.get("outcome") == "fail"), (r.get("runs") or [{}])[0])
+            probe = probes.get(r["probe_id"])
+            failing.append({
+                "probe_id": r["probe_id"], "case_id": r["base_case_id"], "family": r["family"], "subtype": r["subtype"],
+                "severity": r.get("severity"), "question": questions.get(r["base_case_id"], ""),
+                "change": describe_intervention(probe) if probe else r["subtype"],
+                "answer": truncate(run.get("answer") or "", 240), "failure_dimensions": r.get("failure_dimensions") or [],
+                "reproduced": f"{r.get('n_fail')}/{len(r.get('runs') or [])}",
+                "established_by": (r.get("certification") or {}).get("established_by")})
+        intermittent = sum(1 for r in decided if r["outcome"] == "pass" and (r.get("n_fail") or 0) > 0)
+        return {"per_subtype": per_subtype, "per_severity": per_severity, "per_question": per_question,
+                "failing_probes": failing, "failure_types": dict(failure_types.most_common()),
+                "stability": {"failed_runs": dict(stability), "passed_with_a_failed_run": intermittent}}
 
     def write_manifest(self) -> dict[str, Any]:
         """Everything needed to reproduce the run (experiment metadata).
