@@ -1,0 +1,6 @@
+# Extra packages needed only for the real Wikipedia experiment
+# (notebooks 01-07 with real embeddings and a real LLM).
+-r requirements.txt
+sentence-transformers>=3.0
+chromadb>=1.0
+datasets>=3.0

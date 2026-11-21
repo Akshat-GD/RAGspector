@@ -1,0 +1,117 @@
+/* Design tokens. Series and status colours come from a colour-blind-validated
+   palette; the dark values are the same hues stepped for the dark surface. */
+:root {
+  color-scheme: light;
+  --surface: #fcfcfb;
+  --panel: #ffffff;
+  --text: #0b0b0b;
+  --text-2: #52514e;
+  --muted: #8a8984;
+  --grid: #e4e3df;
+  --track: #edecea;
+  --accent: #2a78d6;
+  --series-adaptive: #2a78d6;
+  --series-fixed: #eb6834;
+  --series-random: #1baf7a;
+  --series-uniform: #eda100;
+  --good: #0ca30c;
+  --warning: #fab219;
+  --critical: #d03b3b;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #1a1a19;
+    --panel: #222221;
+    --text: #f0efec;
+    --text-2: #c3c2b7;
+    --muted: #8f8e86;
+    --grid: #383835;
+    --track: #2c2c2a;
+    --accent: #3987e5;
+    --series-adaptive: #3987e5;
+    --series-fixed: #d95926;
+    --series-random: #199e70;
+    --series-uniform: #c98500;
+  }
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+  font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 17px; margin: 28px 0 10px; }
+p.sub { color: var(--text-2); margin: 4px 0 16px; }
+code { font: 13px ui-monospace, Consolas, monospace; }
+
+header.top { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; justify-content: space-between; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select, input, button {
+  font: inherit; color: var(--text); background: var(--panel);
+  border: 1px solid var(--grid); border-radius: 8px; padding: 6px 10px;
+}
+button { cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+button:disabled { opacity: 0.55; cursor: default; }
+label { color: var(--text-2); font-size: 13px; display: inline-flex; flex-direction: column; gap: 2px; }
+
+nav.tabs { display: flex; gap: 4px; margin: 20px 0 4px; border-bottom: 1px solid var(--grid); overflow-x: auto; }
+nav.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--text-2); padding: 8px 12px; white-space: nowrap; }
+nav.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tile { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; padding: 10px 12px; }
+.tile b { display: block; font-size: 11px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.tile span { word-break: break-word; }
+
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+th { font-size: 11px; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr:last-child td { border-bottom: 0; }
+
+/* Robustness meter: bar = posterior mean, bracket = 95% credible interval. */
+.meter { position: relative; height: 14px; min-width: 170px; background: var(--track); border-radius: 4px; }
+.meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); border-radius: 4px; }
+.meter u { position: absolute; top: 6px; height: 2px; background: var(--text); }
+.meter u::before, .meter u::after { content: ""; position: absolute; top: -4px; width: 2px; height: 10px; background: var(--text); }
+.meter u::before { left: 0; }
+.meter u::after { right: 0; }
+
+/* Status is never colour alone: icon + text label. */
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+.chip em { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font-style: normal; font-size: 12px; color: #fff; background: var(--muted); }
+.chip.good em { background: var(--good); }
+.chip.warning em { background: var(--warning); color: #0b0b0b; }
+.chip.critical em { background: var(--critical); }
+
+.case { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; padding: 12px 14px; margin: 10px 0; }
+.case h3 { margin: 0 0 8px; font-size: 15px; }
+.case dl { display: grid; grid-template-columns: 140px 1fr; gap: 4px 12px; margin: 0; }
+.case dt { color: var(--text-2); }
+.case dd { margin: 0; word-break: break-word; }
+@media (max-width: 600px) { .case dl { grid-template-columns: 1fr; } }
+
+.notes { color: var(--text-2); font-size: 13px; padding-left: 18px; }
+.scope { color: var(--text-2); font-size: 13px; border-top: 1px solid var(--grid); padding-top: 12px; margin-top: 28px; }
+.error { color: var(--critical); font-weight: 600; }
+.empty { color: var(--text-2); padding: 24px; text-align: center; border: 1px dashed var(--grid); border-radius: 10px; }
+
+/* Chart */
+.chart { background: var(--panel); border: 1px solid var(--grid); border-radius: 10px; padding: 12px; position: relative; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .axis { fill: var(--text-2); font-size: 11px; }
+.chart .end-label { fill: var(--text); font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 0 0 6px 4px; color: var(--text-2); font-size: 13px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
+.tooltip { position: absolute; pointer-events: none; background: var(--panel); border: 1px solid var(--grid); border-radius: 8px; padding: 6px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12); white-space: nowrap; }
+.tooltip div { display: flex; align-items: center; gap: 6px; }
+.tooltip i { width: 10px; height: 3px; border-radius: 2px; display: inline-block; }
