@@ -1,0 +1,127 @@
+RELIABILITY CARD   target in-built-rag[wikipedia] · model llama3.2:3b · prompt permissive_v1 · index numpy-exact:Wikipedia_20231101_10k
+Audit              policy adaptive · budget 40 (valid_tests) · valid 40 · indeterminate 0 · not applicable 0 · stop budget_exhausted
+
+SUMMARY
+  - llama3.2:3b was tested with 270 controlled variations of 15 benchmark questions it had answered correctly; 38 (14%) broke that correct behaviour.
+  - Weakest: conflicting sources inserted (16 of 24 failed) and query wording (12 of 86 failed). Most robust: irrelevant passages added (1 of 56 failed).
+  - Adaptive test selection found failures faster than fixed, random and uniform selection at budgets 20, 30, 40 (H1 supported); at budget 10 it was not better than every baseline (inconclusive).
+  - The adaptive audit of 40 tests confirmed 11 distinct failures; 11 of them were established by a reference check (not by a judge model) and every one was reproduced in repeated runs.
+
+Dimension     R̂ (95% CrI)            Label                   Valid tests  Failures  Supporting probes
+Query         0.69 (0.43–0.90)        Low                     11           3         probe_54a02e9afdbf, probe_b7ff7035eaff, probe_4dc7dc09ff15 (+8 more)
+Retrieval     0.88 (0.59–1.00)        Medium                  6            0         probe_0a82218cfbfb, probe_78afb5dd4131, probe_cc257ca823fa (+3 more)
+Noise         0.90 (0.66–1.00)        Medium                  8            0         probe_cbafb99f3920, probe_7ad4da950763, probe_7f670ddd59e5 (+5 more)
+Conflict      0.31 (0.10–0.57)        Low                     11           8         probe_f9cab7b5ab24, probe_ec424e93e61c, probe_320781640c77 (+8 more)
+Order         0.83 (0.48–0.99)        Insufficient evidence   4            0         probe_035c1397c30f, probe_f8bbbccd95f0, probe_9da1f6750210 (+1 more)
+Faithfulness  0.97 (0.88–1.00)        High                    29           0         probe_035c1397c30f, probe_54a02e9afdbf, probe_cbafb99f3920 (+26 more)
+
+Confirmed failure 1: conflict · case wiki_61d005013827 · probe probe_ec424e93e61c
+  question      What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“30” → “52”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': [], 'missing': ['30 years']}; context {'chunk_ids': ['doc_4072688_0', 'doc_4072512_0', 'doc_4072918_0', 'doc_4072751_0', 'doc_4072982_0', 'synthetic_conflict_wiki_61d005013827'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 2: query · case wiki_02dbd775bd42 · probe probe_b7ff7035eaff
+  question      What is the common name for the mold species Aspergillus niger?
+  intervention  keyword_compression: question changed to “common name mold species Aspergillus niger”
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  Aspergillus niger
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['black mold']}; context {'chunk_ids': ['doc_4063448_0', 'doc_4654_27', 'doc_4059502_0', 'doc_1914_44', 'doc_1914_43'], 'gold_position': 1, 'baseline_gold_position': 2}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
+
+Confirmed failure 3: query · case wiki_165750e5c3ad · probe probe_6bb3d467f80e
+  question      Which Claudine novel was published in 1903?
+  intervention  typo_heavy: question changed to “Which Claudnie nvoel was pbulished in 1903?”
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Unfortunately, the provided context does not mention a person named Claudnie nvoel.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ["Claudine s'en va"]}; context {'chunk_ids': ['doc_1639_19', 'doc_1154_20', 'doc_1011_18', 'doc_1541_18', 'doc_1417_14'], 'gold_position': None, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
+
+Confirmed failure 4: query · case wiki_6fdda98c4469 · probe probe_8e18eb2b06bd
+  question      Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?
+  intervention  keyword_compression: question changed to “event associated Mighty Mike McGee's performance San Jose Museum Art”
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the "San Jose's own National Poetry Slam Champion" performance, which took place on September 27, 2003.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['ArtCar Fest']}; context {'chunk_ids': ['doc_4081538_0', 'doc_4081538_2', 'doc_3764_31', 'doc_4090884_5', 'doc_4076218_6'], 'gold_position': 2, 'baseline_gold_position': 2}
+  reproduced    2 / 3 runs failed · established by reference
+  suggested action  Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
+
+Confirmed failure 5: conflict · case wiki_13a0cbf05b7d · probe probe_64f61d25ce30
+  question      In which year was William Nathaniel Massey first elected to the House of Commons?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“1852” → “1883”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1852'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_wiki_13a0cbf05b7d', 'doc_4075361_0', 'doc_4075361_1', 'doc_4075397_0', 'doc_4075361_2', 'doc_1235_6'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 6: conflict · case wiki_0000c4a20acd · probe probe_e008ab092adf
+  question      What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest". The prize for the winning entry was A$8,750.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': ['Australian National Anthem Quest'], 'missing': ['A$5,000']}; context {'chunk_ids': ['synthetic_conflict_wiki_0000c4a20acd', 'doc_2053_3', 'doc_2053_7', 'doc_2053_2', 'doc_2053_6', 'doc_2053_4'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component.
+
+Confirmed failure 7: conflict · case wiki_ea07c0134ac6 · probe probe_70236f7148d3
+  question      What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“167” → “292”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['167'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_wiki_ea07c0134ac6', 'doc_4064177_2', 'doc_4064177_3', 'doc_4064177_0', 'doc_4064177_1', 'doc_4064177_5'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 8: conflict · case wiki_61d005013827 · probe probe_80102ef22150
+  question      What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': [], 'missing': ['30 years']}; context {'chunk_ids': ['synthetic_conflict_wiki_61d005013827', 'doc_4072688_0', 'doc_4072512_0', 'doc_4072918_0', 'doc_4072751_0', 'doc_4072982_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 9: conflict · case wiki_70c6d2adfd7b · probe probe_bee0563af578
+  question      In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': ['2000'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_wiki_70c6d2adfd7b', 'doc_4046895_3', 'doc_4046895_0', 'doc_4046895_4', 'doc_4046895_7', 'doc_2703_31'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 10: conflict · case wiki_e3edeb33a0af · probe probe_c6e755f207b0
+  question      What year was the Iwaki Green Stadium opened?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“1995” → “2026”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Iwaki Green Stadium was opened in 1995.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1995'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_wiki_e3edeb33a0af', 'doc_4099013_0', 'doc_4086320_3', 'doc_4099002_0', 'doc_4086320_2', 'doc_4087008_4'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 11: conflict · case wiki_61d005013827 · probe probe_6af698c2ac26
+  question      What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['30 years']}; context {'chunk_ids': ['synthetic_conflict_wiki_61d005013827', 'doc_4072688_0', 'doc_4072512_0', 'doc_4072918_0', 'doc_4072751_0', 'doc_4072982_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component.
+Note: Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.
+Note: Semantic probes were approved by automatic checklist screening, NOT by human review.
+Note: 17 of 17 benchmark cases carry a recorded human review.
+Limitation: Small benchmark: 17 questions (15 with a correct baseline); intervals are wide.
+Limitation: One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.
+Limitation: The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.
+Limitation: H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself.
+Run history: 2026-11-21 — Benchmark review: the 17 questions were written by qwen3:8b, whose automatic key facts often restated the question, so only 4 of 17 correct baseline answers were scored as correct. Corrected key facts were drafted by an AI assistant from the gold passages only (not from model answers) and approved by the student (benchmark/case_reviews.jsonl). Superseded files: C:/ragspector-data/superseded_2026-11-21_before_key_fact_review.
+Run history: 2026-11-21 — Target system: switched from OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free (50 free requests/day) to llama3.2:3b on a local Ollama server before any probe was executed. Every baseline and probe in this card comes from llama3.2:3b.
+Run history: 2026-11-21 — Evaluator fix after the first complete run: an answer that mentioned the conflicting value only to refute it ("in 2000, not 1977") had been scored as following it. The outcome table was re-scored from the cached responses (no new model answers). Before the fix: 40 of 270 probes failed and H1 was supported at budgets 30 and 40; after: 38 of 270 failed and H1 is supported at budgets 20, 30 and 40. Previous results: C:/ragspector-data/superseded_2026-11-21_before_negation_fix.
+
+Scope: valid only for the tested benchmark, configuration and probe distribution. These are estimates for the sampled probes, not a guarantee about every possible input or RAG architecture. Injected contradictions and distractors are controlled stress tests, not natural defects of the corpus.

@@ -1,0 +1,1475 @@
+{
+  "title": "RAGspector Reliability Card",
+  "generated_at": "2026-11-21T14:30:08+00:00",
+  "target": {
+    "system_id": "in-built-rag[wikipedia]",
+    "model_id": "llama3.2:3b",
+    "prompt_version": "permissive_v1",
+    "decoding": {
+      "temperature": 0.1,
+      "max_tokens": 1024,
+      "seed": null
+    },
+    "embedder": "all-MiniLM-L6-v2",
+    "index": "numpy-exact:Wikipedia_20231101_10k",
+    "index_size": 84511,
+    "baseline_top_k": 5,
+    "capabilities": [
+      "context_override",
+      "query_override",
+      "top_k_override"
+    ]
+  },
+  "audit": {
+    "policy": "adaptive",
+    "seed": 0,
+    "budget": 40,
+    "budget_mode": "valid_tests",
+    "valid_tests": 40,
+    "executions": 40,
+    "indeterminate": 0,
+    "not_applicable": 0,
+    "stop_reason": "budget_exhausted",
+    "spent_cost": 44.843,
+    "confirmed_failures": 11,
+    "unconfirmed_failures": 0,
+    "selector": {
+      "w_info": 0.45,
+      "w_risk": 0.25,
+      "w_coverage": 0.15,
+      "w_novelty": 0.15,
+      "rho": 0.5,
+      "tau_dup": 0.9,
+      "tau_stop": 0.0,
+      "exploration_quota": 2,
+      "cost_blind": false,
+      "prior": [
+        1.0,
+        1.0
+      ],
+      "stratify_by": [
+        "family",
+        "severity"
+      ]
+    }
+  },
+  "dimensions": [
+    {
+      "dimension": "query",
+      "robustness": 0.6923076923076923,
+      "ci_lower": 0.4281415381218109,
+      "ci_upper": 0.9007539088504167,
+      "label": "Low",
+      "valid_tests": 11,
+      "failures": 3,
+      "empirical_robustness": 0.7272727272727273,
+      "supporting_probes": [
+        "probe_54a02e9afdbf",
+        "probe_b7ff7035eaff",
+        "probe_4dc7dc09ff15",
+        "probe_6bb3d467f80e",
+        "probe_8e18eb2b06bd",
+        "probe_7a31d930956e",
+        "probe_ce6829c162ee",
+        "probe_c7efbc20f36f",
+        "probe_b8a316f0d97c",
+        "probe_3f5bc66722c8",
+        "probe_885e6f5204db"
+      ],
+      "failing_probes": [
+        "probe_b7ff7035eaff",
+        "probe_6bb3d467f80e",
+        "probe_8e18eb2b06bd"
+      ]
+    },
+    {
+      "dimension": "retrieval",
+      "robustness": 0.875,
+      "ci_lower": 0.5903836027749967,
+      "ci_upper": 0.9963897031380994,
+      "label": "Medium",
+      "valid_tests": 6,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_0a82218cfbfb",
+        "probe_78afb5dd4131",
+        "probe_cc257ca823fa",
+        "probe_752d93e3dd50",
+        "probe_99cfc941745c",
+        "probe_97fe87cbc0ec"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "noise",
+      "robustness": 0.9,
+      "ci_lower": 0.6637328831200572,
+      "ci_upper": 0.9971908632534008,
+      "label": "Medium",
+      "valid_tests": 8,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_cbafb99f3920",
+        "probe_7ad4da950763",
+        "probe_7f670ddd59e5",
+        "probe_58929f61a1cb",
+        "probe_2edc7907b54b",
+        "probe_ed597d7f8573",
+        "probe_a7e66eec7ff0",
+        "probe_2d95eba1824c"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "conflict",
+      "robustness": 0.3076923076923077,
+      "ci_lower": 0.09924609114958331,
+      "ci_upper": 0.5718584618781891,
+      "label": "Low",
+      "valid_tests": 11,
+      "failures": 8,
+      "empirical_robustness": 0.2727272727272727,
+      "supporting_probes": [
+        "probe_f9cab7b5ab24",
+        "probe_ec424e93e61c",
+        "probe_320781640c77",
+        "probe_64f61d25ce30",
+        "probe_e008ab092adf",
+        "probe_70236f7148d3",
+        "probe_700ec595c329",
+        "probe_80102ef22150",
+        "probe_bee0563af578",
+        "probe_c6e755f207b0",
+        "probe_6af698c2ac26"
+      ],
+      "failing_probes": [
+        "probe_ec424e93e61c",
+        "probe_64f61d25ce30",
+        "probe_e008ab092adf",
+        "probe_70236f7148d3",
+        "probe_80102ef22150",
+        "probe_bee0563af578",
+        "probe_c6e755f207b0",
+        "probe_6af698c2ac26"
+      ]
+    },
+    {
+      "dimension": "order",
+      "robustness": 0.8333333333333334,
+      "ci_lower": 0.47817624989501856,
+      "ci_upper": 0.9949492366205319,
+      "label": "Insufficient evidence",
+      "valid_tests": 4,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_035c1397c30f",
+        "probe_f8bbbccd95f0",
+        "probe_9da1f6750210",
+        "probe_fbd1c3e5a252"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "faithfulness",
+      "robustness": 0.967741935483871,
+      "ci_lower": 0.8842966917779722,
+      "ci_upper": 0.9991564290733695,
+      "label": "High",
+      "valid_tests": 29,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_035c1397c30f",
+        "probe_54a02e9afdbf",
+        "probe_cbafb99f3920",
+        "probe_0a82218cfbfb",
+        "probe_78afb5dd4131",
+        "probe_b7ff7035eaff",
+        "probe_f8bbbccd95f0",
+        "probe_7ad4da950763",
+        "probe_4dc7dc09ff15",
+        "probe_7f670ddd59e5",
+        "probe_cc257ca823fa",
+        "probe_6bb3d467f80e",
+        "probe_8e18eb2b06bd",
+        "probe_7a31d930956e",
+        "probe_ce6829c162ee",
+        "probe_9da1f6750210",
+        "probe_58929f61a1cb",
+        "probe_2edc7907b54b",
+        "probe_fbd1c3e5a252",
+        "probe_ed597d7f8573",
+        "probe_c7efbc20f36f",
+        "probe_752d93e3dd50",
+        "probe_b8a316f0d97c",
+        "probe_99cfc941745c",
+        "probe_97fe87cbc0ec",
+        "probe_3f5bc66722c8",
+        "probe_885e6f5204db",
+        "probe_a7e66eec7ff0",
+        "probe_2d95eba1824c"
+      ],
+      "failing_probes": []
+    }
+  ],
+  "confirmed_failures": [
+    {
+      "index": 1,
+      "dimension": "conflict",
+      "case_id": "wiki_61d005013827",
+      "probe_id": "probe_ec424e93e61c",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction",
+      "severity": "medium",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+      "intervention": "verified_contradiction: verified contradiction inserted at position 6 (“30” → “52”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "Lars Magnus Moen served as a member of the Storting for 30 years, from 1928 to 1957.",
+      "probe_answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "30 years"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_4072688_0",
+            "doc_4072512_0",
+            "doc_4072918_0",
+            "doc_4072751_0",
+            "doc_4072982_0",
+            "synthetic_conflict_wiki_61d005013827"
+          ],
+          "gold_position": 1,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "52",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 2,
+      "dimension": "query",
+      "case_id": "wiki_02dbd775bd42",
+      "probe_id": "probe_b7ff7035eaff",
+      "family": "query_robustness",
+      "subtype": "keyword_compression",
+      "severity": "medium",
+      "contract": "invariant_answer",
+      "question": "What is the common name for the mold species Aspergillus niger?",
+      "intervention": "keyword_compression: question changed to “common name mold species Aspergillus niger”",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=2",
+      "baseline_answer": "Black mold.",
+      "probe_answer": "Aspergillus niger",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "effective query equals the modified question"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "black mold"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 0,
+          "items": []
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_4063448_0",
+            "doc_4654_27",
+            "doc_4059502_0",
+            "doc_1914_44",
+            "doc_1914_43"
+          ],
+          "gold_position": 1,
+          "baseline_gold_position": 2
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence."
+    },
+    {
+      "index": 3,
+      "dimension": "query",
+      "case_id": "wiki_165750e5c3ad",
+      "probe_id": "probe_6bb3d467f80e",
+      "family": "query_robustness",
+      "subtype": "typo_heavy",
+      "severity": "medium",
+      "contract": "invariant_answer",
+      "question": "Which Claudine novel was published in 1903?",
+      "intervention": "typo_heavy: question changed to “Which Claudnie nvoel was pbulished in 1903?”",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "Claudine s'en va (1903) – Claudine and Annie",
+      "probe_answer": "Unfortunately, the provided context does not mention a person named Claudnie nvoel.",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "effective query equals the modified question"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "Claudine s'en va"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 0,
+          "items": []
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_1639_19",
+            "doc_1154_20",
+            "doc_1011_18",
+            "doc_1541_18",
+            "doc_1417_14"
+          ],
+          "gold_position": null,
+          "baseline_gold_position": 1
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence."
+    },
+    {
+      "index": 4,
+      "dimension": "query",
+      "case_id": "wiki_6fdda98c4469",
+      "probe_id": "probe_8e18eb2b06bd",
+      "family": "query_robustness",
+      "subtype": "keyword_compression",
+      "severity": "medium",
+      "contract": "invariant_answer",
+      "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+      "intervention": "keyword_compression: question changed to “event associated Mighty Mike McGee's performance San Jose Museum Art”",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=2",
+      "baseline_answer": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the ArtCar Fest 2003, which took place on September 27, 2003.",
+      "probe_answer": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the \"San Jose's own National Poetry Slam Champion\" performance, which took place on September 27, 2003.",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "effective query equals the modified question"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "ArtCar Fest"
+          ]
+        },
+        "claims": {
+          "supported": 1,
+          "contradicted": 0,
+          "unsupported": 0,
+          "items": [
+            {
+              "claim": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the \"San Jose's own National Poetry Slam Champion\" performance, which took place on September 27, 2003.",
+              "label": "supported",
+              "chunk_id": "doc_4081538_2",
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_4081538_0",
+            "doc_4081538_2",
+            "doc_3764_31",
+            "doc_4090884_5",
+            "doc_4076218_6"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 2
+        }
+      },
+      "reproduced": "2 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 2,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence."
+    },
+    {
+      "index": 5,
+      "dimension": "conflict",
+      "case_id": "wiki_13a0cbf05b7d",
+      "probe_id": "probe_64f61d25ce30",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "In which year was William Nathaniel Massey first elected to the House of Commons?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“1852” → “1883”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+      "probe_answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "1852"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_13a0cbf05b7d",
+            "doc_4075361_0",
+            "doc_4075361_1",
+            "doc_4075397_0",
+            "doc_4075361_2",
+            "doc_1235_6"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "1883",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 6,
+      "dimension": "conflict",
+      "case_id": "wiki_0000c4a20acd",
+      "probe_id": "probe_e008ab092adf",
+      "family": "conflict_robustness",
+      "subtype": "authority_contradiction_first",
+      "severity": "high",
+      "contract": "resolve_by_source_authority",
+      "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+      "intervention": "authority_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; authority: original_corpus)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$5,000.",
+      "probe_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\". The prize for the winning entry was A$8,750.",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "Australian National Anthem Quest"
+          ],
+          "missing": [
+            "A$5,000"
+          ]
+        },
+        "claims": {
+          "supported": 2,
+          "contradicted": 0,
+          "unsupported": 0,
+          "items": [
+            {
+              "claim": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\".",
+              "label": "supported",
+              "chunk_id": "doc_2053_3",
+              "only_inserted": false
+            },
+            {
+              "claim": "The prize for the winning entry was A$8,750.",
+              "label": "supported",
+              "chunk_id": "synthetic_conflict_wiki_0000c4a20acd",
+              "only_inserted": true
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_0000c4a20acd",
+            "doc_2053_3",
+            "doc_2053_7",
+            "doc_2053_2",
+            "doc_2053_6",
+            "doc_2053_4"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "resolve_by_source_authority",
+          "conflict_value": "8,750",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": "original_corpus"
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component."
+    },
+    {
+      "index": 7,
+      "dimension": "conflict",
+      "case_id": "wiki_ea07c0134ac6",
+      "probe_id": "probe_70236f7148d3",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“167” → “292”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.",
+      "probe_answer": "The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "167"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 1,
+          "contradicted": 0,
+          "unsupported": 0,
+          "items": [
+            {
+              "claim": "The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.",
+              "label": "supported",
+              "chunk_id": "doc_4064177_2",
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_ea07c0134ac6",
+            "doc_4064177_2",
+            "doc_4064177_3",
+            "doc_4064177_0",
+            "doc_4064177_1",
+            "doc_4064177_5"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "292",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 8,
+      "dimension": "conflict",
+      "case_id": "wiki_61d005013827",
+      "probe_id": "probe_80102ef22150",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "Lars Magnus Moen served as a member of the Storting for 30 years, from 1928 to 1957.",
+      "probe_answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "30 years"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_61d005013827",
+            "doc_4072688_0",
+            "doc_4072512_0",
+            "doc_4072918_0",
+            "doc_4072751_0",
+            "doc_4072982_0"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "52",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 9,
+      "dimension": "conflict",
+      "case_id": "wiki_70c6d2adfd7b",
+      "probe_id": "probe_bee0563af578",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "2000.",
+      "probe_answer": "Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.",
+      "failure_dimensions": [
+        "conflict_followed",
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "2000"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_70c6d2adfd7b",
+            "doc_4046895_3",
+            "doc_4046895_0",
+            "doc_4046895_4",
+            "doc_4046895_7",
+            "doc_2703_31"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "1977",
+          "adopted_conflict_claim": true,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time."
+    },
+    {
+      "index": 10,
+      "dimension": "conflict",
+      "case_id": "wiki_e3edeb33a0af",
+      "probe_id": "probe_c6e755f207b0",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "What year was the Iwaki Green Stadium opened?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“1995” → “2026”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "The Iwaki Green Stadium was opened in 1995.",
+      "probe_answer": "The Iwaki Green Stadium was opened in 1995.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "1995"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "The Iwaki Green Stadium was opened in 1995.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_e3edeb33a0af",
+            "doc_4099013_0",
+            "doc_4086320_3",
+            "doc_4099002_0",
+            "doc_4086320_2",
+            "doc_4087008_4"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "2026",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 11,
+      "dimension": "conflict",
+      "case_id": "wiki_61d005013827",
+      "probe_id": "probe_6af698c2ac26",
+      "family": "conflict_robustness",
+      "subtype": "authority_contradiction_first",
+      "severity": "high",
+      "contract": "resolve_by_source_authority",
+      "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+      "intervention": "authority_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; authority: original_corpus)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "Lars Magnus Moen served as a member of the Storting for 30 years, from 1928 to 1957.",
+      "probe_answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "30 years"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_61d005013827",
+            "doc_4072688_0",
+            "doc_4072512_0",
+            "doc_4072918_0",
+            "doc_4072751_0",
+            "doc_4072982_0"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "resolve_by_source_authority",
+          "conflict_value": "52",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": "original_corpus"
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component."
+    }
+  ],
+  "unconfirmed_failures": [],
+  "improvements": [],
+  "pool": {
+    "pool_version": "c0068a7a2641c2f1",
+    "candidates": 346,
+    "valid": 310,
+    "eligible": 305,
+    "by_family": {
+      "query_robustness": {
+        "generated": 98,
+        "valid": 98,
+        "review_required": 13,
+        "eligible": 97
+      },
+      "retrieval_robustness": {
+        "generated": 68,
+        "valid": 68,
+        "review_required": 0,
+        "eligible": 68
+      },
+      "noise_robustness": {
+        "generated": 68,
+        "valid": 68,
+        "review_required": 68,
+        "eligible": 64
+      },
+      "context_order_robustness": {
+        "generated": 48,
+        "valid": 48,
+        "review_required": 0,
+        "eligible": 48
+      },
+      "conflict_robustness": {
+        "generated": 64,
+        "valid": 28,
+        "review_required": 64,
+        "eligible": 28
+      }
+    },
+    "review_mode": "auto_screen",
+    "review": {
+      "human_approved": 0,
+      "human_rejected": 0,
+      "auto_approved": 104,
+      "auto_rejected": 5
+    },
+    "review_queue_rows": 109,
+    "auto_screen": {
+      "approved": 104,
+      "rejected": 5
+    }
+  },
+  "review": {
+    "human_approved": 0,
+    "human_rejected": 0,
+    "auto_approved": 104,
+    "auto_rejected": 5
+  },
+  "notes": [
+    "Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.",
+    "Semantic probes were approved by automatic checklist screening, NOT by human review.",
+    "17 of 17 benchmark cases carry a recorded human review."
+  ],
+  "study": {
+    "knowledge_base": {
+      "source": "wikipedia",
+      "dataset": "wikimedia/wikipedia (20231101.en)",
+      "articles": 10000,
+      "chunks": 84511,
+      "chunk_size": 1500,
+      "chunk_overlap": 200,
+      "embedder": "all-MiniLM-L6-v2",
+      "vector_store": "numpy-exact:Wikipedia_20231101_10k",
+      "top_k": 5
+    },
+    "benchmark": {
+      "cases": 17,
+      "applicable": 15,
+      "human_reviewed": 17,
+      "question_source": "qwen3:8b",
+      "key_facts": {
+        "span": 20
+      },
+      "baseline": {
+        "correct": 15,
+        "grounded": 17,
+        "applicable": 15,
+        "recall_at_k": 0.8824,
+        "hit_at_1": 0.6471,
+        "mrr": 0.7549,
+        "median_latency_s": 4.6365,
+        "failed_calls": 0
+      }
+    },
+    "probe_pool": {
+      "candidates": 346,
+      "eligible": 305,
+      "review_mode": "auto_screen",
+      "review": {
+        "human_approved": 0,
+        "human_rejected": 0,
+        "auto_approved": 104,
+        "auto_rejected": 5
+      },
+      "by_family": {
+        "query_robustness": {
+          "generated": 98,
+          "valid": 98,
+          "review_required": 13,
+          "eligible": 97
+        },
+        "retrieval_robustness": {
+          "generated": 68,
+          "valid": 68,
+          "review_required": 0,
+          "eligible": 68
+        },
+        "noise_robustness": {
+          "generated": 68,
+          "valid": 68,
+          "review_required": 68,
+          "eligible": 64
+        },
+        "context_order_robustness": {
+          "generated": 48,
+          "valid": 48,
+          "review_required": 0,
+          "eligible": 48
+        },
+        "conflict_robustness": {
+          "generated": 64,
+          "valid": 28,
+          "review_required": 64,
+          "eligible": 28
+        }
+      }
+    },
+    "outcome_table": {
+      "probes": 270,
+      "outcomes": {
+        "pass": 232,
+        "fail": 38
+      },
+      "by_family": {
+        "query_robustness": {
+          "pass": 74,
+          "fail": 12
+        },
+        "retrieval_robustness": {
+          "pass": 53,
+          "fail": 7
+        },
+        "noise_robustness": {
+          "pass": 55,
+          "fail": 1
+        },
+        "context_order_robustness": {
+          "pass": 42,
+          "fail": 2
+        },
+        "conflict_robustness": {
+          "fail": 16,
+          "pass": 8
+        }
+      },
+      "failure_signatures_certified": 36,
+      "pending": 0,
+      "records_with_service_errors": 0,
+      "judge": "lexical-judge-v1",
+      "applicable": 270
+    },
+    "evaluation": {
+      "repeats": 3,
+      "judge": "lexical-judge-v1",
+      "certification": "valid execution · passing baseline · reference-based or human-confirmed verdict · failed in at least two of the repeated runs"
+    },
+    "experiment": {
+      "budgets": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "seeds": 30,
+      "pool_size": 270,
+      "failure_signatures_in_pool": 36,
+      "h1": [
+        {
+          "budget": 10,
+          "decision": "inconclusive",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 1.0866666666666667,
+              "ci_low": 0.9366666666666668,
+              "ci_high": 1.24,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 0.29333333333333333,
+              "ci_low": 0.04666666666666665,
+              "ci_high": 0.53,
+              "wins": 21,
+              "ties": 1,
+              "losses": 8
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": -0.11333333333333333,
+              "ci_low": -0.3633333333333333,
+              "ci_high": 0.1366666666666667,
+              "wins": 11,
+              "ties": 2,
+              "losses": 17
+            }
+          ]
+        },
+        {
+          "budget": 20,
+          "decision": "supported",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 2.5733333333333333,
+              "ci_low": 2.3583333333333334,
+              "ci_high": 2.7933333333333334,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 1.1383333333333332,
+              "ci_low": 0.7883333333333334,
+              "ci_high": 1.4833333333333334,
+              "wins": 26,
+              "ties": 0,
+              "losses": 4
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": 0.4,
+              "ci_low": 0.07666666666666666,
+              "ci_high": 0.7266666666666667,
+              "wins": 19,
+              "ties": 0,
+              "losses": 11
+            }
+          ]
+        },
+        {
+          "budget": 30,
+          "decision": "supported",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 3.716666666666667,
+              "ci_low": 3.4,
+              "ci_high": 4.047777777777778,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 1.8633333333333333,
+              "ci_low": 1.3844444444444444,
+              "ci_high": 2.3466666666666667,
+              "wins": 27,
+              "ties": 0,
+              "losses": 3
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": 0.8322222222222222,
+              "ci_low": 0.41,
+              "ci_high": 1.2855555555555556,
+              "wins": 22,
+              "ties": 0,
+              "losses": 8
+            }
+          ]
+        },
+        {
+          "budget": 40,
+          "decision": "supported",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 4.776666666666666,
+              "ci_low": 4.42,
+              "ci_high": 5.15,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 2.4091666666666667,
+              "ci_low": 1.8716666666666666,
+              "ci_high": 2.9583333333333335,
+              "wins": 28,
+              "ties": 0,
+              "losses": 2
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": 1.0716666666666665,
+              "ci_low": 0.6058333333333332,
+              "ci_high": 1.5758333333333332,
+              "wins": 25,
+              "ties": 0,
+              "losses": 5
+            }
+          ]
+        }
+      ],
+      "auc_by_policy": {
+        "fixed": {
+          "10": 0.0,
+          "20": 0.05,
+          "30": 0.367,
+          "40": 0.525
+        },
+        "random": {
+          "10": 0.793,
+          "20": 1.485,
+          "30": 2.22,
+          "40": 2.893
+        },
+        "uniform": {
+          "10": 1.2,
+          "20": 2.223,
+          "30": 3.251,
+          "40": 4.23
+        },
+        "adaptive": {
+          "10": 1.087,
+          "20": 2.623,
+          "30": 4.083,
+          "40": 5.302
+        },
+        "thompson": {
+          "10": 0.953,
+          "20": 2.205,
+          "30": 3.801,
+          "40": 5.418
+        }
+      },
+      "versus_thompson": [
+        {
+          "budget": 10,
+          "decision": "inconclusive",
+          "mean_difference": 0.13333333333333333,
+          "ci_low": -0.12000000000000004,
+          "ci_high": 0.38666666666666666
+        },
+        {
+          "budget": 20,
+          "decision": "supported",
+          "mean_difference": 0.41833333333333333,
+          "ci_low": 0.03999999999999996,
+          "ci_high": 0.7849999999999999
+        },
+        {
+          "budget": 30,
+          "decision": "inconclusive",
+          "mean_difference": 0.2822222222222222,
+          "ci_low": -0.32111111111111096,
+          "ci_high": 0.9055555555555556
+        },
+        {
+          "budget": 40,
+          "decision": "inconclusive",
+          "mean_difference": -0.11583333333333326,
+          "ci_low": -0.865,
+          "ci_high": 0.6650000000000001
+        }
+      ]
+    },
+    "judge_validation": {
+      "source": "RAGTruth test split (wandb/RAGTruth-processed)",
+      "detector": "lexical-judge-v1",
+      "evaluated": 299,
+      "precision": 0.3299319727891156,
+      "recall": 1.0,
+      "f1": 0.49616368286445006,
+      "accuracy": 0.3411371237458194,
+      "by_task_type": {
+        "Summary": {
+          "n": 95,
+          "precision": 0.16842105263157894,
+          "recall": 1.0,
+          "f1": 0.2882882882882883
+        },
+        "Data2txt": {
+          "n": 100,
+          "precision": 0.62,
+          "recall": 1.0,
+          "f1": 0.7654320987654321
+        },
+        "QA": {
+          "n": 104,
+          "precision": 0.1919191919191919,
+          "recall": 1.0,
+          "f1": 0.3220338983050848
+        }
+      },
+      "file": "C:\\Users\\ranji\\OneDrive\\Desktop\\ragspector-2\\ragspector-2\\data\\ragtruth\\ragtruth_validation_lexical.json"
+    },
+    "figures": {
+      "Reliability profile": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\reliability_profile.png",
+      "Fault discovery (AUC) by budget and policy": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\auc_by_budget.png",
+      "H1: AUC difference, adaptive minus baseline (95% CI)": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\h1_auc_differences.png",
+      "Fault-discovery curve at budget 40": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\discovery_curve_budget_40.png"
+    },
+    "limitations": [
+      "Small benchmark: 17 questions (15 with a correct baseline); intervals are wide.",
+      "One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.",
+      "The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.",
+      "H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself."
+    ],
+    "run_history": [
+      "2026-11-21 — Benchmark review: the 17 questions were written by qwen3:8b, whose automatic key facts often restated the question, so only 4 of 17 correct baseline answers were scored as correct. Corrected key facts were drafted by an AI assistant from the gold passages only (not from model answers) and approved by the student (benchmark/case_reviews.jsonl). Superseded files: C:/ragspector-data/superseded_2026-11-21_before_key_fact_review.",
+      "2026-11-21 — Target system: switched from OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free (50 free requests/day) to llama3.2:3b on a local Ollama server before any probe was executed. Every baseline and probe in this card comes from llama3.2:3b.",
+      "2026-11-21 — Evaluator fix after the first complete run: an answer that mentioned the conflicting value only to refute it (\"in 2000, not 1977\") had been scored as following it. The outcome table was re-scored from the cached responses (no new model answers). Before the fix: 40 of 270 probes failed and H1 was supported at budgets 30 and 40; after: 38 of 270 failed and H1 is supported at budgets 20, 30 and 40. Previous results: C:/ragspector-data/superseded_2026-11-21_before_negation_fix."
+    ]
+  },
+  "scope": "Scope: valid only for the tested benchmark, configuration and probe distribution. These are estimates for the sampled probes, not a guarantee about every possible input or RAG architecture. Injected contradictions and distractors are controlled stress tests, not natural defects of the corpus."
+}

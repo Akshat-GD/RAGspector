@@ -1,0 +1,15 @@
+{
+  "articles": 10000,
+  "chunks": 84511,
+  "chunks_per_article": 8.4511,
+  "chunk_size": 1500,
+  "chunk_overlap": 200,
+  "embedder": "all-MiniLM-L6-v2",
+  "dimension": 384,
+  "vector_store": "numpy-exact:Wikipedia_20231101_10k",
+  "seconds": 2736.122827299987,
+  "index_articles": 10000,
+  "index_chunks": 84511,
+  "source": "wikipedia",
+  "built_at": "2026-11-21T12:12:51+00:00"
+}

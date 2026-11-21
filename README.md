@@ -11,6 +11,10 @@ faithfulness. It does not repair the target system; it measures it.
 > **Research question.** Under a fixed test budget, can adaptive, information-guided test selection discover
 > RAG reliability weaknesses more efficiently than fixed, random or uniform test selection?
 
+> **Results:** see **[RESULTS.md](RESULTS.md)**. It covers the experiments run on 2026-11-21, the Reliability Cards, the H1
+> answer, the limitations and how to reproduce every number. The run data is in [`results/`](results/)
+> (open `results/<experiment>/reports/reliability_card.html`, or run `ragspector serve --data-dir results`).
+
 ```text
 benchmark case + target RAG
         │
