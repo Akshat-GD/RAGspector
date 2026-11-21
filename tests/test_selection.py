@@ -270,6 +270,16 @@ def test_adaptive_policy_rotates_families_for_small_budgets():
     assert max(Counter(s.probe.family for s in chosen).values()) == 2
 
 
+def test_small_budget_rotates_once_then_uses_utility():
+    # B < 10 (report §3.6.6): one rotation through the families, then the utility decides.
+    # Before the fix the rotation never ended, so the argmax was never reached.
+    outcomes = lambda probe: "fail" if probe.family == FAMILY_CONFLICT else "pass"  # noqa: E731
+    chosen, _ = drive("adaptive", pool(12), outcomes, 9, seed=0)
+    assert all(s.phase == "exploration" for s in chosen[:5])
+    assert all(s.phase == "exploitation" for s in chosen[5:])
+    assert Counter(s.probe.family for s in chosen[5:]).most_common(1)[0][0] == FAMILY_CONFLICT
+
+
 def test_adaptive_policy_skips_exhausted_families():
     probes = [p for p in pool() if p.family != FAMILY_NOISE] + [make_probe("solo", FAMILY_NOISE)]
     chosen, state = drive("adaptive", probes, always_pass, 14, seed=0)

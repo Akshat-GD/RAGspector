@@ -303,7 +303,8 @@ class AdaptivePolicy(_BasePolicy):
         if self.total_budget >= cfg.quota_min_budget:
             pending = [f for f in self.enabled_families if f in available and counts.get(f, 0) < cfg.exploration_quota]
         else:
-            pending = self._least_tested_families(candidates, state)
+            # One rotation (each family tested once), then utility takes over (report §3.6.6).
+            pending = [f for f in self.enabled_families if f in available and counts.get(f, 0) < 1]
         if pending:
             fewest = min(counts.get(f, 0) for f in pending)
             family = self.rng.choice([f for f in pending if counts.get(f, 0) == fewest])

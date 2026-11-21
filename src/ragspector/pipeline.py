@@ -422,6 +422,11 @@ class Pipeline:
         latencies = [records[c.case_id].result.latency_seconds for c in cases
                      if records[c.case_id].result.latency_seconds is not None]
         rounded = lambda v: None if v is None else round(v, 4)  # noqa: E731
+        # ArticleHit@k (Eq. 3.8): a retrieved chunk from a gold article counts, even if it is not the gold chunk.
+        from .evaluation.metrics import article_hit
+        article_hits = [article_hit([str((d.metadata or {}).get("article_id", "")) for d in
+                                     (records[c.case_id].result.retrieved_documents or [])], sorted(c.gold_article_ids))
+                        for c in cases]
         return {
             "cases": n, "top_k": self.settings.target.top_k,
             "recall_at_k": rounded(mean([m.get("recall_at_k") for m in metrics])),
@@ -435,6 +440,7 @@ class Pipeline:
             "hit_at_1": rounded(first / n) if n else None,
             "hit_at_1_wilson_95": [round(x, 3) for x in wilson_interval(first, n)] if n else None,
             "precision_at_k": rounded(mean([m.get("precision_at_k") for m in metrics])),
+            "article_hit_at_k": rounded(mean(article_hits)),
             "mrr": rounded(mean([m.get("reciprocal_rank") for m in metrics])),
             "correct": sum(records[c.case_id].assessment.correct is True for c in cases),
             "grounded": sum(records[c.case_id].assessment.grounded is True for c in cases),
@@ -518,15 +524,18 @@ class Pipeline:
             fixture_tools.save_fixtures(drafted, self.paths["fixtures"])
             fixtures = {f["case_id"]: f for f in drafted}
 
+        docs = {case_id: record.documents for case_id, record in baselines.items()}
         extra: list[CandidateProbe] = []
         if p.llm_paraphrases:
             client = self.auxiliary_client()
             paraphrases = generate_llm_paraphrases(cases, client, log=self.log)
             if not paraphrases:
                 self.log("WARNING: no LLM paraphrase was produced; the pool has no llm_paraphrase probes.")
-            extra = llm_paraphrase_probes(cases, paraphrases, seed=p.seed)
-
-        docs = {case_id: record.documents for case_id, record in baselines.items()}
+            # Like every other probe, an LLM paraphrase gets the Eq. 3.25 cost estimate (it used to default
+            # to 1.0, which favoured it in utility-per-cost selection).
+            extra = [probe.model_copy(update={"estimated_cost": generator._cost(probe.modified_query or "",
+                                                                                docs.get(probe.base_case_id) or [])})
+                     for probe in llm_paraphrase_probes(cases, paraphrases, seed=p.seed)]
         candidates = generator.generate(cases, docs, fixtures=fixtures, extra_query_probes=extra)
         candidates = validate_pool(candidates, cases, self.rag.capabilities(), self.settings.target.top_k)
         review_log.apply(candidates)
@@ -547,6 +556,39 @@ class Pipeline:
                  f"(pool version {summary['pool_version']})")
         self._probes, self._table = (candidates, eligible), None
         return candidates, eligible
+
+    def recost_llm_paraphrases(self) -> int:
+        """Give ``llm_paraphrase`` probes of an EXISTING pool their Eq. 3.25 cost estimate.
+
+        Pools built before 2026-11-21 gave these probes the default cost 1.0. Cost is not part of the
+        probe fingerprint, so probe IDs, the outcome table and every cached answer stay valid. Returns
+        the number of probes updated (0 when the pool is already correct)."""
+        if not self.paths["candidates"].exists():
+            return 0
+        cases = self.build_benchmark()
+        baselines = self.run_baselines(cases, retry_errors=False)
+        p = self.settings.probes
+        generator = ProbeGenerator(
+            ProbeGenConfig(seed=p.seed, baseline_top_k=self.settings.target.top_k,
+                           min_distractor_chars=p.min_distractor_chars,
+                           expected_judge_calls=1.0 if self.settings.judge.kind == "llm" else 0.0),
+            cost_model=self.cost_model, retrieve=None)
+        docs = {case_id: record.documents for case_id, record in baselines.items()}
+        changed = 0
+        for key in ("candidates", "eligible"):
+            probes = read_jsonl(self.paths[key], CandidateProbe)
+            updated = []
+            for probe in probes:
+                if probe.subtype == "llm_paraphrase":
+                    cost = generator._cost(probe.modified_query or "", docs.get(probe.base_case_id) or [])
+                    if abs(cost - probe.estimated_cost) > 1e-9:
+                        probe = probe.model_copy(update={"estimated_cost": cost})
+                        changed += key == "candidates"
+                updated.append(probe)
+            write_jsonl(updated, self.paths[key])
+        self._probes, self._table = None, None
+        self.log(f"llm_paraphrase probes re-costed: {changed}")
+        return changed
 
     # ------------------------------------------------------------------ #
     # Stage 5: outcome table

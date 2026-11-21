@@ -101,7 +101,7 @@ is handled explicitly and none of them can silently corrupt a result:
 | Wrong key, misspelt model, stopped Ollama | Notebook 02 starts with a one-request check of every model (`pipe.check_llm()`) and stops with a readable message. |
 | Rate limit (HTTP 429), server error, timeout, dropped connection | Retried with back-off; `Retry-After` is honoured. |
 | Daily quota exhausted (e.g. OpenRouter `free-models-per-day`) | `LLMQuotaError` stops the stage at once (no retries wasted). Re-run after the reset. |
-| A reasoning model spends `max_tokens` thinking and returns no answer | Treated as a failed call (never as an empty, "wrong" answer, and never cached). `configs/wikipedia.toml` sets `max_tokens = 4096` and a low reasoning effort for the configured Nemotron reasoning model. |
+| A reasoning model spends `max_tokens` thinking and returns no answer | Treated as a failed call (never as an empty, "wrong" answer, and never cached). The run of 2026-11-21 used the non-reasoning `llama3.2:3b` with `max_tokens = 1024`; for an OpenRouter reasoning model such as Nemotron, `configs/wikipedia.toml` documents `max_tokens = 4096` and a low reasoning effort. |
 | `<think>…</think>` in a reply | Stripped before the answer is evaluated. |
 | Five cases / probes in a row without one usable call | The stage stops (circuit breaker) instead of filling the results with `indeterminate` records. |
 | Interrupted run (kernel restart, power cut) | Every finished case and probe is saved at once; re-running resumes. Calls that failed are retried on resume; successful responses come from the cache, so nothing is paid twice. |

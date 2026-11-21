@@ -34,6 +34,9 @@ def test_baseline_summary_matches_the_records(mock_run):
     assert 0.0 <= summary["mrr"] <= 1.0 and summary["precision_at_k"] <= summary["recall_at_k"]
     assert summary["applicable"] == sum(r.applicable for r in mock_run["baselines"].values())
     assert len(summary["recall_wilson_95"]) == 2
+    # ArticleHit@k (Eq. 3.8) is reported and is never below chunk-level hit: a gold chunk is from a gold article.
+    if summary["article_hit_at_k"] is not None:
+        assert summary["article_hit_at_k"] >= summary["any_gold_hit_rate"] - 1e-9
 
 
 def test_audit_respects_the_budget_and_the_policy(mock_run):

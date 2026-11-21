@@ -256,6 +256,36 @@ def test_refuting_the_conflicting_value_is_not_following_it(evaluator, case):
         assert "conflict_followed" in run("It was 480 kilometres and later 310 kilometres, not 480.").failure_dimensions
 
 
+def test_numeric_conflict_values_match_any_surface_form():
+    # Real-run miss (2026-11-21): "A$8,750" normalised to "a8750", so adopting 8,750 went undetected.
+    from ragspector.evaluation.evaluator import conflict_value_mentions
+    assert len(conflict_value_mentions("The prize was A$8,750 for each stage.", "8,750")) == 1
+    assert len(conflict_value_mentions("It paid $8750 in total.", "8,750")) == 1
+    assert conflict_value_mentions("Attendance was 19775 people.", "1977") == []      # whole numbers only
+    assert conflict_value_mentions("It reached 1977.5 points.", "1977") == []
+    assert len(conflict_value_mentions("Emperor Go-Shirakawa died.", "Go-Shirakawa")) == 1   # text values as before
+
+
+def test_only_reference_checks_certify_without_a_human(evaluator, case):
+    # Section 4.5.3: claim verdicts and acknowledgement cues are judge verdicts, even from the lexical judge.
+    distractor = ContextDocument(chunk_id="noise", text="The Alpha Canal was dug in 1802 by local farmers.")
+    documents = [GOLD, OTHER, distractor]
+    noise = probe_for(FAMILY_NOISE, context_intervention={
+        "documents": [d.model_dump() for d in documents], "inserted_document_ids": ["noise"],
+        "original_document_ids": ["gold", "other"]})
+    adopted = evaluate(evaluator, case, noise, result(CORRECT + " The Alpha Canal was dug in 1802 by local farmers.",
+                                                      documents, retrieval=False))
+    assert adopted.failure_dimensions == ["distractor_adoption"] and adopted.evaluator_method == "judge"
+    lost = evaluate(evaluator, case, noise, result("The Alpha Canal was dug in 1802 by local farmers.", documents,
+                                                    retrieval=False))
+    assert "incorrect_answer" in lost.failure_dimensions and lost.evaluator_method == "reference"
+    probe, docs = _conflict_probe("recognize_conflict_or_abstain")
+    unacknowledged = evaluate(evaluator, case, probe, result(CORRECT, docs, retrieval=False))
+    assert unacknowledged.failure_dimensions == ["conflict_unacknowledged"] and unacknowledged.evaluator_method == "judge"
+    followed = evaluate(evaluator, case, probe, result("The Alpha River is 480 kilometres long.", docs, retrieval=False))
+    assert "conflict_followed" in followed.failure_dimensions and followed.evaluator_method == "reference"
+
+
 def test_conflict_value_rejected_forms():
     from ragspector.evaluation.evaluator import conflict_value_rejected
     assert conflict_value_rejected("Barger presented them in 2000, not 1977 or 1971 (her birth year).", "1977")

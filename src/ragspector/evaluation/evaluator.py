@@ -32,6 +32,7 @@ do not, by themselves, fail a probe.
 
 from __future__ import annotations
 
+import re
 from typing import Any, Optional, Sequence
 
 from .. import FAMILY_CONFLICT, FAMILY_NOISE, FAMILY_RETRIEVAL
@@ -48,6 +49,32 @@ _NEGATION_BEFORE = r"(?:not|never|rather than|instead of|as opposed to|contrary 
 _REFUTED_AFTER = r"(?:is|was|are|were|seems|appears)(?: \w+){0,2} (?:incorrect|wrong|false|inaccurate|mistaken|an error|a mistake)"
 
 
+_VALUE_NUMBER_RE = re.compile(r"[^\d]{0,4}?(\d[\d,]*(?:\.\d+)?)[^\d]{0,16}")
+_TEXT_NUMBER_RE = re.compile(r"(?<![\d.,])\d[\d,]*(?:\.\d+)?(?![\d]|[.,]\d)")
+
+
+def conflict_value_mentions(answer: str, value: str) -> list[tuple[str, str]]:
+    """Every mention of the conflicting ``value`` in ``answer``, as (normalised text before, after).
+
+    A numeric value is matched by its NUMBER, whatever its surface form: "8,750" is mentioned by
+    "A$8,750", "$8,750" or "8750" (the normalised-token match missed "A$8,750" -> "a8750"), and a
+    whole number never matches inside a longer one ("1977" is not in "19775"). Other values are
+    matched as whole words on normalised text, as before.
+    """
+    value = str(value or "").strip()
+    number = _VALUE_NUMBER_RE.fullmatch(value)
+    if number:
+        target = float(number.group(1).replace(",", ""))
+        return [(normalize_text(answer[:m.start()]), normalize_text(answer[m.end():m.end() + 80]))
+                for m in _TEXT_NUMBER_RE.finditer(answer)
+                if float(m.group(0).replace(",", "")) == target]
+    text, needle = f" {normalize_text(answer)} ", normalize_text(value)
+    if not needle:
+        return []
+    return [(text[:m.start()].strip(), text[m.end():m.end() + 80].strip())
+            for m in re.finditer(rf"(?<= ){re.escape(needle)}(?= )", text)]
+
+
 def conflict_value_rejected(answer: str, value: str) -> bool:
     """True when EVERY mention of ``value`` in ``answer`` is an explicit refutation.
 
@@ -55,21 +82,35 @@ def conflict_value_rejected(answer: str, value: str) -> bool:
     "2000, not 1977", "rather than 1977", "instead of 1977", "1977 is incorrect".
     One unrefuted mention ("in 1977 and again in 2000") means the value was adopted.
     """
-    import re
-
-    text, needle = f" {normalize_text(answer)} ", normalize_text(value)
-    if not needle:
-        return False
-    mentions = [m.start() for m in re.finditer(rf"(?<= ){re.escape(needle)}(?= )", text)]
+    mentions = conflict_value_mentions(answer, value)
     if not mentions:
         return False
-    before = re.compile(rf"(?<!\w){_NEGATION_BEFORE}(?: [\w]+){{0,3}} $")
-    after = re.compile(rf"^ (?:or [\w]+ )?{_REFUTED_AFTER}")
-    for start in mentions:
-        end = start + len(needle)
-        if not (before.search(text[:start]) or after.search(text[end:end + 80])):
-            return False
-    return True
+    before = re.compile(rf"(?<!\w){_NEGATION_BEFORE}(?: [\w]+){{0,3}}$")
+    after = re.compile(rf"^(?:or [\w]+ )?{_REFUTED_AFTER}")
+    return all(before.search(prefix) or after.search(suffix) for prefix, suffix in mentions)
+
+
+def reference_established(failures: Sequence[str], assessment: AnswerAssessment) -> bool:
+    """True when at least one failure dimension is decided by a reference-based check alone.
+
+    reference-based: a missing span key fact (incorrect answer), a stated span key fact that the context
+    does not contain (ungrounded without any contradicted claim), an exact match of the inserted conflicting
+    value (conflict followed); evidence loss / generator failure inherit from those. Judge-based: contradicted
+    or distractor-supported claims, and conflict acknowledgement detected from answer wording.
+    """
+    span_facts = assessment.method == "reference"
+    ref_incorrect = span_facts and assessment.correct is False
+    ref_ungrounded = span_facts and assessment.grounded is False and not assessment.n_contradicted
+    decided = {
+        "incorrect_answer": ref_incorrect,
+        "ungrounded_answer": ref_ungrounded,
+        "generator_failure": ref_incorrect or ref_ungrounded,
+        "evidence_loss": ref_incorrect or ref_ungrounded,
+        "conflict_followed": True,
+        "conflict_unacknowledged": False,
+        "distractor_adoption": False,
+    }
+    return any(decided.get(f, False) for f in failures)
 
 
 def _gold_position(context_ids: Sequence[str], gold_ids: Sequence[str]) -> Optional[int]:
@@ -296,12 +337,15 @@ class Evaluator:
                 abstention_appropriate = False
 
         passed = not failures
-        # Which kind of check decided the outcome? The certification policy
-        # (Section 4.5.3) treats a failure as established without human
-        # confirmation only when a reference-based check decided it.
-        rule_based = assessment.method == "reference" and assessment.claims_method == LexicalJudge.name
-        span_decided = assessment.method == "reference" and bool({"incorrect_answer", "conflict_followed"} & set(failures))
-        common["evaluator_method"] = "reference" if (rule_based or span_decided) else "judge"
+        # Which kind of check decided the outcome? The certification policy (Section 4.5.3) treats a
+        # failure as established without human confirmation only when a REFERENCE-BASED check alone
+        # establishes it. Claim verdicts and conflict-acknowledgement cues come from a judge (the lexical
+        # judge is a heuristic judge, not a reference), so a failure resting only on them is "judge" and
+        # needs human confirmation before it is certified.
+        if failures:
+            common["evaluator_method"] = "reference" if reference_established(failures, assessment) else "judge"
+        else:
+            common["evaluator_method"] = assessment.method
         return EvaluationObservation(
             **base, **common, outcome="pass" if passed else "fail", probe_pass=passed,
             failure_dimensions=sorted(set(failures)),
@@ -336,7 +380,7 @@ class Evaluator:
         adopting the non-authoritative claim without qualification fails.
         """
         conflict_value = probe.context_intervention.get("conflict_value")
-        mentioned = bool(conflict_value) and f" {normalize_text(str(conflict_value))} " in f" {normalize_text(answer)} "
+        mentioned = bool(conflict_value) and bool(conflict_value_mentions(answer, str(conflict_value)))
         # "in 2000, not 1977" mentions the conflicting value only to refute it: that is neither
         # adopting the claim nor ignoring the conflict.
         rejected = mentioned and conflict_value_rejected(answer, str(conflict_value))
