@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ragspector"
 version = "1.0.0"
-description = "RAGspector: an autonomous, budget-aware reliability auditor for Retrieval-Augmented Generation systems"
+description = "RAGProbe: an autonomous, budget-aware reliability auditor for Retrieval-Augmented Generation systems"
 readme = "README.md"
 requires-python = ">=3.10"
 

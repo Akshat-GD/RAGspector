@@ -48,7 +48,7 @@ def test_card_trace_and_comparison(client):
     card = client.get("/api/runs/mock/card").json()
     assert [d["dimension"] for d in card["dimensions"]] == ["query", "retrieval", "noise", "conflict", "order", "faithfulness"]
     assert client.get("/api/runs/mock/card.html").text.startswith("<!doctype html>")
-    assert "# RAGspector Reliability Card" in client.get("/api/runs/mock/card.md").text
+    assert "# RAGProbe Reliability Card" in client.get("/api/runs/mock/card.md").text
     trace = client.get("/api/runs/mock/trace").json()
     assert trace and trace[0]["step"] == 1 and "utility" in trace[0]
     comparison = client.get("/api/runs/mock/comparison").json()

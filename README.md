@@ -1,8 +1,8 @@
-# RAGspector
+# RAGProbe
 
 **An autonomous, budget-aware reliability auditor for Retrieval-Augmented Generation (RAG) systems.**
 
-RAGspector treats a RAG pipeline as a black-box system under test. It generates controlled perturbation
+RAGProbe treats a RAG pipeline as a black-box system under test. It generates controlled perturbation
 experiments ("probes"), each with a behavioural contract declared *before* it is run, selects the next most
 informative probe under a fixed budget, evaluates the outcome against the contract, and produces an
 evidence-backed **Reliability Card** across six dimensions: query, retrieval, noise, conflict, order and
@@ -14,6 +14,10 @@ faithfulness. It does not repair the target system; it measures it.
 > **Results:** see **[RESULTS.md](RESULTS.md)**. It covers the experiments run on 2026-11-21, the Reliability Cards, the H1
 > answer, the limitations and how to reproduce every number. The run data is in [`results/`](results/)
 > (open `results/<experiment>/reports/reliability_card.html`, or run `ragspector serve --data-dir results`).
+
+> **Name.** This project is RAGProbe, the B.Tech project of group 26PB20. It is not related to the tool of the same name by
+> Sivasothy et al. ("RAGProbe: Breaking RAG Pipelines with Evaluation Scenarios", CAIN 2025). The Python package, the
+> command and the settings keep their original identifier, `ragspector`.
 
 ```text
 benchmark case + target RAG
@@ -100,7 +104,7 @@ Then run the notebooks in order (each one is commented and resumable):
 The LLM stages (notebooks 02–04) can take days on a rate-limited free tier, so every failure mode of a long run
 is handled explicitly and none of them can silently corrupt a result:
 
-| Situation | What RAGspector does |
+| Situation | What RAGProbe does |
 |---|---|
 | Wrong key, misspelt model, stopped Ollama | Notebook 02 starts with a one-request check of every model (`pipe.check_llm()`) and stops with a readable message. |
 | Rate limit (HTTP 429), server error, timeout, dropped connection | Retried with back-off; `Retry-After` is honoured. |

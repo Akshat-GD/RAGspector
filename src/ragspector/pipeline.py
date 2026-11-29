@@ -1049,7 +1049,7 @@ class Pipeline:
             study["audit_trace"] = [{k: row.get(k) for k in keep} for row in read_jsonl(p["trace"])]
         manifest = load("manifest") or {}
         study["reproducibility"] = {
-            "ragspector_version": manifest.get("ragspector_version"), "run_recorded_at": manifest.get("written_at"),
+            "software_version": manifest.get("ragspector_version"), "run_recorded_at": manifest.get("written_at"),
             "configuration": s.name, "pool_version": (outcome or {}).get("pool_version") or pool.get("pool_version"),
             "seeds": {"benchmark": s.benchmark.seed, "probes": s.probes.seed, "audit": s.audit.seed,
                       "experiment_seeds": s.experiment.n_seeds},

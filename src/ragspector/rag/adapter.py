@@ -200,7 +200,7 @@ class InBuiltRAG:
 class QueryOnlyAdapter:
     """A black box that accepts only a question and returns only an answer.
 
-    Wrapping any adapter with this class shows how RAGspector degrades
+    Wrapping any adapter with this class shows how RAGProbe degrades
     gracefully: only query probes are eligible, and retrieval metrics are
     reported as unavailable rather than estimated.
     """

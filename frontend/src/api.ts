@@ -1,4 +1,4 @@
-// Typed client for the RAGspector FastAPI backend (see src/ragspector/api/app.py).
+// Typed client for the RAGProbe FastAPI backend (see src/ragspector/api/app.py).
 
 export interface DimensionRow {
   dimension: string;
