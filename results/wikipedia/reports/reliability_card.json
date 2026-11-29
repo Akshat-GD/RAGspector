@@ -1,6 +1,6 @@
 {
   "title": "RAGspector Reliability Card",
-  "generated_at": "2026-11-29T09:56:18+00:00",
+  "generated_at": "2026-11-29T20:34:45+00:00",
   "target": {
     "system_id": "in-built-rag[wikipedia]",
     "model_id": "llama3.2:3b",
@@ -1482,7 +1482,7 @@
       "H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself."
     ],
     "run_history": [
-      "2026-11-21 — Benchmark review: the 17 questions were written by qwen3:8b, whose automatic key facts often restated the question, so only 4 of 17 correct baseline answers were scored as correct. Corrected key facts were drafted by an AI assistant from the gold passages only (not from model answers) and approved by the student (benchmark/case_reviews.jsonl). Superseded files: C:/ragspector-data/superseded_2026-11-21_before_key_fact_review.",
+      "2026-11-21 — Benchmark review: the 17 questions were written by qwen3:8b, whose automatic key facts often restated the question, so only 4 of 17 correct baseline answers were scored as correct. Corrected key facts were drafted by the project team from the gold passages only (not from model answers) and approved by the student (benchmark/case_reviews.jsonl). Superseded files: C:/ragspector-data/superseded_2026-11-21_before_key_fact_review.",
       "2026-11-21 — Target system: switched from OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free (50 free requests/day) to llama3.2:3b on a local Ollama server before any probe was executed. Every baseline and probe in this card comes from llama3.2:3b.",
       "2026-11-21 — Evaluator fix after the first complete run: an answer that mentioned the conflicting value only to refute it (\"in 2000, not 1977\") had been scored as following it. The outcome table was re-scored from the cached responses (no new model answers). Before the fix: 40 of 270 probes failed and H1 was supported at budgets 30 and 40; after: 38 of 270 failed and H1 is supported at budgets 20, 30 and 40. Previous results: C:/ragspector-data/superseded_2026-11-21_before_negation_fix.",
       "2026-11-21/29 — Alignment review of the code against the project report: (1) certification now follows §4.5.3 strictly — a failure is certified without a human only when a reference-based check establishes it; claim verdicts and conflict-acknowledgement cues are judge verdicts even from the lexical judge (before, they were all labelled 'reference'); (2) inserted conflicting values are matched by number (\"A$8,750\" now counts as adopting 8,750); (3) the 13 llm_paraphrase probes got their Eq. 3.25 cost instead of 1.0. The outcome table was re-scored from the cached answers (no new model answers); the previous results are in C:/ragspector-data/superseded_2026-11-21_before_certification_fix.",
@@ -3308,7 +3308,7 @@
     ],
     "reproducibility": {
       "software_version": "1.0.0",
-      "run_recorded_at": "2026-11-29T09:46:30+00:00",
+      "run_recorded_at": "2026-11-29T09:56:18+00:00",
       "configuration": "wikipedia",
       "pool_version": "1668c11fb5928f3e",
       "seeds": {

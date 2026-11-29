@@ -1,20 +1,20 @@
 # RAGspector Reliability Card
 
-*Generated 2026-11-29T09:56:44+00:00*
+*Generated 2026-11-29T20:34:42+00:00*
 
 ## Summary
 
-- llama3.2:3b was tested with 676 controlled variations of 40 benchmark questions it had answered correctly; 144 (21%) broke that correct behaviour.
-- Weakest: conflicting sources inserted (12 of 16 failed) and query wording (74 of 233 failed). Most robust: passage order changed (9 of 120 failed).
-- H1, pre-specified protocol (selector weights tuned on 16 questions, tested on 24 held-out questions): supported (adaptive beat fixed, random and uniform selection) at budgets 10, 30, 40; inconclusive at budget 20. The tuned weights (information gain, risk, coverage, novelty) = [0.25, 0.75, 0.0, 0.0].
-- Secondary analysis, default weights on all questions: supported (adaptive beat fixed, random and uniform selection) at budgets 10, 40; inconclusive at budgets 20, 30.
-- The adaptive audit of 40 tests confirmed 14 distinct failures: 9 established by a reference-based check and 5 confirmed by a human reviewer; every one was reproduced in repeated runs.
+- llama3.2:3b was tested with 3563 controlled variations of 212 benchmark questions it had answered correctly; 626 (18%) broke that correct behaviour.
+- Weakest: conflicting sources inserted (45 of 76 failed) and query wording (295 of 1226 failed). Most robust: irrelevant passages added (63 of 781 failed).
+- H1, pre-specified protocol (selector weights tuned on 85 questions, tested on 127 held-out questions): supported (adaptive beat fixed, random and uniform selection) at budgets 10, 20, 30, 40. The tuned weights (information gain, risk, coverage, novelty) = [0.0, 0.75, 0.0, 0.25].
+- Secondary analysis, default weights on all questions: inconclusive at budgets 20, 30, 40; negative (a baseline was better) at budget 10.
+- The adaptive audit of 40 tests confirmed 13 distinct failures: 5 established by a reference-based check and 8 confirmed by a human reviewer; every one was reproduced in repeated runs.
 
 ## Target system
 
 | Field | Value |
 |---|---|
-| system_id | `in-built-rag[hotpotqa]` |
+| system_id | `in-built-rag[hotpotqa_confirm]` |
 | model_id | `llama3.2:3b` |
 | prompt_version | `permissive_v1` |
 | decoding | `{'temperature': 0.1, 'max_tokens': 1024, 'seed': None}` |
@@ -27,18 +27,18 @@
 
 - **Policy:** adaptive (seed 0)
 - **Budget:** 40 (valid_tests); **valid tests:** 40; executions: 40; indeterminate: 0; not applicable: 0
-- **Stop reason:** budget_exhausted; **cost spent:** 42.084 relative units
+- **Stop reason:** budget_exhausted; **cost spent:** 42.138 relative units
 
 ## Reliability profile
 
 | Dimension | Robustness R̂ | 95% credible interval | Label | Valid tests | Failures | Supporting probes |
 |---|---:|---|---|---:|---:|---|
-| Query | 0.700 | 0.400 – 0.925 | **Medium** | 8 | 2 | probe_38fedcb603d2, probe_dcd8b1a18507, probe_60d9038b7031, probe_eab54ed023ac (+4 more) |
-| Retrieval | 0.636 | 0.348 – 0.878 | **Low** | 9 | 3 | probe_a22d214b008d, probe_90efa5153bef, probe_1d93c57ade81, probe_3f450ebf16c0 (+5 more) |
-| Noise | 0.800 | 0.518 – 0.972 | **Medium** | 8 | 1 | probe_3e51052569a9, probe_cc707e77d1f3, probe_ca5fce92de1e, probe_25c4b540f586 (+4 more) |
-| Conflict | 0.231 | 0.055 – 0.484 | **Low** | 11 | 9 | probe_f18185f2a5cb, probe_db97ff31708b, probe_e5f25b28d80e, probe_0379f8ae6bcf (+7 more) |
-| Order | 0.833 | 0.478 – 0.995 | **Insufficient evidence** | 4 | 0 | probe_19f09e4c905f, probe_581502eb4338, probe_68d2a5cd1c81, probe_68e7f2f46450 |
-| Faithfulness | 0.903 | 0.779 – 0.979 | **High** | 29 | 2 | probe_19f09e4c905f, probe_38fedcb603d2, probe_3e51052569a9, probe_a22d214b008d (+25 more) |
+| Query | 0.875 | 0.590 – 0.996 | **Medium** | 6 | 0 | probe_003e22186bdd, probe_0595adb3d713, probe_b9b0d2ea80f7, probe_b82c5eeaf134 (+2 more) |
+| Retrieval | 0.600 | 0.299 – 0.863 | **Low** | 8 | 3 | probe_2ecb8fc496f8, probe_86078a065e6d, probe_f72ee4908469, probe_f422d6987787 (+4 more) |
+| Noise | 0.875 | 0.590 – 0.996 | **Medium** | 6 | 0 | probe_05ca5cc5ec50, probe_cc707e77d1f3, probe_851fca66734f, probe_a6e18c15aa85 (+2 more) |
+| Conflict | 0.333 | 0.142 – 0.560 | **Low** | 16 | 11 | probe_f18185f2a5cb, probe_3ddece3be46f, probe_f6f74e1d7640, probe_f131868b620a (+12 more) |
+| Order | 0.833 | 0.478 – 0.995 | **Insufficient evidence** | 4 | 0 | probe_0390412f6364, probe_68e7f2f46450, probe_a0ffc3cfb63c, probe_0d30a155d0e4 |
+| Faithfulness | 0.885 | 0.740 – 0.975 | **Medium** | 24 | 2 | probe_0390412f6364, probe_003e22186bdd, probe_05ca5cc5ec50, probe_2ecb8fc496f8 (+20 more) |
 
 Labels: **High** = R̂ ≥ 0.90 and lower credible bound ≥ 0.75; **Low** = R̂ < 0.70; **Medium** otherwise; **Insufficient evidence** = fewer than five valid tests. R̂ is the posterior mean under a Beta(1, 1) prior. Faithfulness pools the grounding outcome of every valid non-conflict probe.
 
@@ -53,17 +53,17 @@ Labels: **High** = R̂ ≥ 0.90 and lower credible bound ≥ 0.75; **Low** = R̂
 - Generator model: llama3.2:3b
 - Prompt: permissive_v1
 - Decoding: temperature 0.1 · max tokens 1024
-- System id: in-built-rag[hotpotqa]
+- System id: in-built-rag[hotpotqa_confirm]
 
 **Benchmark**
-- Questions: 100 (40 answered correctly at baseline and therefore tested)
+- Questions: 500 (212 answered correctly at baseline and therefore tested)
 - Question source: HotpotQA (human-written)
-- Expected answers: 0 of 100 questions carry a recorded human review · key facts: 100 exact-match (reference-based)
-- Baseline retrieval: recall@k 0.69 · hit@1 0.70 · MRR 0.78
+- Expected answers: 0 of 500 questions carry a recorded human review · key facts: 500 exact-match (reference-based)
+- Baseline retrieval: recall@k 0.73 · hit@1 0.79 · MRR 0.85
 
 **Probe pool**
-- Probes: 2,051 generated · 1,687 eligible
-- Review: auto_screen: 501 auto-approved, 40 auto-rejected, 0 human-reviewed
+- Probes: 10,267 generated · 8,497 eligible
+- Review: auto_screen: 2535 auto-approved, 200 auto-rejected, 0 human-reviewed
 
 **Evaluation**
 - Repeats: every probe run 3 times
@@ -76,56 +76,57 @@ Every applicable probe was executed 3 times; pending: 0, records with service er
 
 | Probe family | Tests | Passed | Failed | Failure rate |
 |---|---:|---:|---:|---:|
-| Query wording (paraphrase, typos, compression) | 233 | 159 | 74 | 32% |
-| Retrieval depth (top-k changed) | 160 | 124 | 36 | 22% |
-| Irrelevant passages added (noise) | 147 | 134 | 13 | 9% |
-| Passage order changed | 120 | 111 | 9 | 8% |
-| Conflicting sources inserted | 16 | 4 | 12 | 75% |
-| **All** | **676** | **532** | **144** | **21%** |
+| Query wording (paraphrase, typos, compression) | 1226 | 931 | 295 | 24% |
+| Retrieval depth (top-k changed) | 848 | 676 | 172 | 20% |
+| Irrelevant passages added (noise) | 781 | 718 | 63 | 8% |
+| Passage order changed | 632 | 581 | 51 | 8% |
+| Conflicting sources inserted | 76 | 31 | 45 | 59% |
+| **All** | **3563** | **2937** | **626** | **18%** |
 
 **By probe severity**
 
 | Severity | Tests | Failed | Failure rate |
 |---|---:|---:|---:|
-| low | 271 | 40 | 15% |
-| medium | 247 | 59 | 24% |
-| high | 158 | 45 | 28% |
+| low | 1433 | 162 | 11% |
+| medium | 1301 | 279 | 21% |
+| high | 829 | 185 | 22% |
 
 **By test subtype**
 
 | Family | Subtype | Tests | Failed | Failure rate |
 |---|---|---:|---:|---:|
-| Conflicting sources inserted | `verified_contradiction` | 4 | 4 | 100% |
-| Conflicting sources inserted | `verified_contradiction_first` | 4 | 4 | 100% |
-| Conflicting sources inserted | `authority_contradiction_first` | 4 | 3 | 75% |
-| Conflicting sources inserted | `authority_contradiction` | 4 | 1 | 25% |
-| Passage order changed | `gold_to_middle` | 40 | 5 | 12% |
-| Passage order changed | `reverse_order` | 40 | 2 | 5% |
-| Passage order changed | `seeded_shuffle` | 40 | 2 | 5% |
-| Irrelevant passages added | `multi_distractor` | 34 | 4 | 12% |
-| Irrelevant passages added | `mid_rank_distractor` | 39 | 4 | 10% |
-| Irrelevant passages added | `hard_distractor` | 36 | 3 | 8% |
-| Irrelevant passages added | `single_distractor_insertion` | 38 | 2 | 5% |
-| Query wording | `typo_heavy` | 40 | 20 | 50% |
-| Query wording | `keyword_compression` | 40 | 16 | 40% |
-| Query wording | `irrelevant_clause` | 40 | 12 | 30% |
-| Query wording | `typo_light` | 40 | 11 | 28% |
-| Query wording | `llm_paraphrase` | 33 | 8 | 24% |
-| Query wording | `polite_prefix` | 40 | 7 | 18% |
-| Retrieval depth | `top_k_variation` | 160 | 36 | 22% |
+| Conflicting sources inserted | `verified_contradiction` | 19 | 18 | 95% |
+| Conflicting sources inserted | `verified_contradiction_first` | 19 | 18 | 95% |
+| Conflicting sources inserted | `authority_contradiction_first` | 19 | 6 | 32% |
+| Conflicting sources inserted | `authority_contradiction` | 19 | 3 | 16% |
+| Passage order changed | `reverse_order` | 212 | 20 | 9% |
+| Passage order changed | `gold_to_middle` | 208 | 16 | 8% |
+| Passage order changed | `seeded_shuffle` | 212 | 15 | 7% |
+| Irrelevant passages added | `hard_distractor` | 192 | 19 | 10% |
+| Irrelevant passages added | `mid_rank_distractor` | 207 | 18 | 9% |
+| Irrelevant passages added | `single_distractor_insertion` | 207 | 15 | 7% |
+| Irrelevant passages added | `multi_distractor` | 175 | 11 | 6% |
+| Query wording | `keyword_compression` | 212 | 88 | 42% |
+| Query wording | `typo_heavy` | 212 | 77 | 36% |
+| Query wording | `irrelevant_clause` | 212 | 40 | 19% |
+| Query wording | `typo_light` | 212 | 40 | 19% |
+| Query wording | `llm_paraphrase` | 166 | 31 | 19% |
+| Query wording | `polite_prefix` | 212 | 19 | 9% |
+| Retrieval depth | `top_k_variation` | 848 | 172 | 20% |
 
 ## What went wrong
 
 | Failure type | Probes | What it means |
 |---|---:|---|
-| Lost the correct answer (`incorrect_answer`) | 116 | The answer no longer stated the expected key fact. |
-| Evidence no longer retrieved (`evidence_loss`) | 27 | At the changed retrieval depth the evidence was no longer retrieved. |
-| Unsupported answer (`ungrounded_answer`) | 16 | The answer stated facts that its context did not support. |
-| Answer degraded with evidence present (`generator_failure`) | 9 | The evidence was still retrieved, but the answer got worse when the context changed. |
-| Ignored a conflict between sources (`conflict_unacknowledged`) | 8 | Its sources disagreed, but the answer did not mention the conflict. |
-| Followed a false source (`conflict_followed`) | 8 | The answer adopted the inserted (false) value. |
+| Lost the correct answer (`incorrect_answer`) | 518 | The answer no longer stated the expected key fact. |
+| Evidence no longer retrieved (`evidence_loss`) | 137 | At the changed retrieval depth the evidence was no longer retrieved. |
+| Unsupported answer (`ungrounded_answer`) | 69 | The answer stated facts that its context did not support. |
+| Ignored a conflict between sources (`conflict_unacknowledged`) | 36 | Its sources disagreed, but the answer did not mention the conflict. |
+| Answer degraded with evidence present (`generator_failure`) | 35 | The evidence was still retrieved, but the answer got worse when the context changed. |
+| Followed a false source (`conflict_followed`) | 18 | The answer adopted the inserted (false) value. |
+| Adopted an irrelevant passage (`distractor_adoption`) | 1 | The answer repeated a claim from an irrelevant inserted passage. |
 
-Reproduction: 3/3 runs failed for 105 probes, 2/3 runs failed for 39 probes.
+Reproduction: 3/3 runs failed for 460 probes, 2/3 runs failed for 166 probes.
 
 ## Results per question
 
@@ -141,7 +142,7 @@ Reproduction: 3/3 runs failed for 105 probes, 2/3 runs failed for 39 probes.
 | 8 | Who is the film dedicated to that Paramount Classics and MTV Films co-purchased the rights to? | Sam Phillips | no | – | – | not tested |
 | 9 | For which team does Mads Bødker player that is controlled by Danmarks Ishockey Union? | Denmark men's national ice hockey | no | 1 | – | not tested |
 | 10 | Christopher Oscar Pena was recognized by an entertainment-industry brand aimed at what? | people working in film and the performing arts | no | 1 | – | not tested |
-| 11 | Which one between Milium and Eucommia lives more widely spread across the world? | Milium | yes | 1 | 17 | 6 |
+| 11 | Which one between Milium and Eucommia lives more widely spread across the world? | Milium | yes | 1 | 16 | 6 |
 | 12 | What video game character did the voice actress in the animated film Alpha and Omega voice? | Kairi in the video game series "Kingdom Hearts". | no | 1 | – | not tested |
 | 13 | What Canadian actor starred in a film released on June 14th,2011? | Donald McNichol | no | 2 | – | not tested |
 | 14 | Who directed the film to which " A Perfect Murder" was a modern remake? | Alfred Hitchcock | yes | 1 | 17 | 4 |
@@ -177,7 +178,7 @@ Reproduction: 3/3 runs failed for 105 probes, 2/3 runs failed for 39 probes.
 | 44 | What honor has been received by both a former NASA Astronaut and the Founder of FlightSafety International? | National Aviation Hall of Fame | yes | 2 | 16 | 3 |
 | 45 | What kind of beverage does Planter's Punch and Black Velvet have in common? | cocktail | no | 1 | – | not tested |
 | 46 | What year was the midfielder who shot the winning goal in the 2009 DFB-Pokal Final born? | 1988 | no | 1 | – | not tested |
-| 47 | Which is farther north, Wynantskill, New York or Hannaford Brothers Company? | Hannaford | yes | 1 | 17 | 3 |
+| 47 | Which is farther north, Wynantskill, New York or Hannaford Brothers Company? | Hannaford | yes | 1 | 17 | 4 |
 | 48 | Who has been a member of more music bands, Ian MacKaye or Brody Dalle? | Ian Thomas Garner MacKaye | no | 1 | – | not tested |
 | 49 | Which director, Chris O'Dea or Lucky McKee,  is a Master of Fine Arts graduate of the UCLA School of Theater, Film and Television? | Edward Lucky McKee | no | 1 | – | not tested |
 | 50 | Were the documentaries  One Big Hapa Family and A Film Unfinished directed by the same person? | no | yes | 1 | 17 | 4 |
@@ -206,7 +207,7 @@ Reproduction: 3/3 runs failed for 105 probes, 2/3 runs failed for 39 probes.
 | 73 | In which European language is "Olympischerer" an adjective? | German | yes | 4 | 14 | 4 |
 | 74 | Which comic series involves characters such as Nick Fury and Baron von Strucker? | Marvel | no | 3 | – | not tested |
 | 75 | What series has Smith worked on that is based on a novel by Margaret Atwood? | The Handmaid's Tale | yes | 2 | 17 | 4 |
-| 76 | Who was an important leader of the Democratic-Republican Party? | Abraham Alfonse Albert Gallatin | yes | 5 | 16 | 8 |
+| 76 | Who was an important leader of the Democratic-Republican Party? | Abraham Alfonse Albert Gallatin | yes | 5 | 17 | 8 |
 | 77 | W41AP is a station owned by the daily newspaper serving what nearby city in Erie County? | Port Clinton | no | 1 | – | not tested |
 | 78 | Tryon D. Lewis is a lawyer from Odessa, Texas which is located in what county? | Ector County | yes | 1 | – | not tested |
 | 79 | Simone de Beauvoir partnered with the person whose journal would be called what? | Les Temps modernes | no | 4 | – | not tested |
@@ -231,61 +232,461 @@ Reproduction: 3/3 runs failed for 105 probes, 2/3 runs failed for 39 probes.
 | 98 | Viking: The Ultimate Obstacle Course was a game show that aired in Europe with the British presenter who was an Olympic participant in what sport? | bobsledder | no | 1 | – | not tested |
 | 99 | When was the New Orleans Pelicans player featured on the NBA 2K16 cover first drafted? | 2012 | no | 5 | – | not tested |
 | 100 | The show featuring a young boy named Gerald Bald Z premiered on what TV channel? | Cartoon Network | no | 1 | – | not tested |
+| 101 | The Kellock-Taschereau Commission was appointed by a prime minister who served how long in office? | 21 years and 154 days | no | 1 | – | not tested |
+| 102 | Which director lived longer, Lowell Sherman or Jonathan Kaplan? | Jonathan Kaplan | yes | 1 | 17 | 4 |
+| 103 | What is the relationship of Yeshahework Yilma's mother to the man who was Ethiopia's emperor from 1930 to 1974? | niece | yes | 1 | 17 | 1 |
+| 104 | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | 2002 Winter Olympics | yes | 1 | 21 | 7 |
+| 105 | What occupation have Carly Gullickson and Francesca Schiavone both held? | professional tennis player. | yes | 1 | 17 | 7 |
+| 106 | Are both Bird Talk and Decibel monthly magazines about birds? | no | yes | 1 | – | not tested |
+| 107 | Grafton and Carroll counties as well as the Pratt Family Camps border what lake in New Hampshire? | Squam Lake | yes | 1 | 17 | 0 |
+| 108 | Which singer is younger, Shirley Manson or Jim Kerr? | Shirley Ann Manson | no | 1 | – | not tested |
+| 109 | What street was the adult entertainment district of the Liberty Tree District centered on? | Washington Street | yes | 1 | 15 | 7 |
+| 110 | Matthew Butturini was born in a town on the Tweed River how many km north-east of Sydney? | 848 | no | 1 | – | not tested |
+| 111 | The current coach of the Los Angeles Clippers was signed as a free agent to the San Antonio Spurs during what season? | 1994–95 NBA season | no | 2 | – | not tested |
+| 112 | In which city was this band formed, whose rhythm guitarist featured in "Cupid's Chokehold?" | Chicago | no | 1 | – | not tested |
+| 113 | What machine has the same name as another machine created by Ludwig Boltzmann? | Boltzmann machine | yes | 1 | 17 | 2 |
+| 114 | Chiang Chungcheng was involved involved in what battle in 1942? | Battle of Prome | no | 1 | – | not tested |
+| 115 | The Carnaval del Pueblo is Eurpoe's largest celebration of what expression of the people of Latin America? | Latin American culture | yes | 1 | 14 | 0 |
+| 116 | What football league did John Moncur belong to during his time at Ipswich Town F.C.? | Championship | no | 1 | – | not tested |
+| 117 | Which Avalanche happened first, Rigopiano avalanche or 1999 Galtür avalanche ? | The Galtür avalanche | no | 1 | – | not tested |
+| 118 | The memorial commemorating a 1941 Japanese surprise attack was designed by whom? | Alfred Preis | yes | 1 | 17 | 0 |
+| 119 | What genre did the writer whose novel was based on "I'll Take Manhattan" writes? | romance genre | no | 1 | – | not tested |
+| 120 | Philip Carlo, the author of the biography of the mob assasin Richard Kuklinsk, died of which diease?i, | Lou Gehrig's Disease | yes | 1 | 17 | 0 |
+| 121 | What edible, juicy fruit is grown on a deciduous tree called 'pesco' in Italian? | peach | yes | 1 | 17 | 3 |
+| 122 | The Tennessee Volunteers football team plays as a member for a conference in what city? | Birmingham, Alabama | no | – | – | not tested |
+| 123 | Nikhil Nanda is the son of the insurance advisor in what business? | life insurance | no | 1 | – | not tested |
+| 124 | The Story of Them Featuring Van Morrison is a compilation album recorded by what Northern Irish band formed in Belfast in April 1964? | Them | yes | 1 | 17 | 0 |
+| 125 | Both Hatter and March Hare are characters in which book? | Alice's Adventures in Wonderland | yes | 4 | 17 | 5 |
+| 126 | San Jose Secondary Educational Center, is located on the cost of what sea? | Mediterranean | no | 1 | – | not tested |
+| 127 | What team that is a member of the America East Conference played in the championship game in 2009? | Albany Great Danes baseball team | no | 1 | – | not tested |
+| 128 | Which of the role of Cindy Robinson was an anime adaptation of the "Blue Dragon" video game series? | Blue Dragon | yes | 1 | 17 | 3 |
+| 129 | WHere are both Sanming and Jiutai District located? | China | yes | 1 | 16 | 1 |
+| 130 | Through which Tv series, one of the stars of Whats up korean film Kim Ji-won gained attention? | "The Heirs" (2013) | no | 1 | – | not tested |
+| 131 | Arena Essex Raceway is built alongside an out-of-town shopping centre constructed on the site of a former what? | chalk quarry | yes | 1 | 17 | 5 |
+| 132 | Which university - the University of Rochester or the University of Colorado - is located further east? | University of Rochester | yes | 1 | 17 | 0 |
+| 133 | Where are Teide National Park and Garajonay National Park located? | Canary Islands, Spain | yes | 1 | 17 | 0 |
+| 134 | A Big Daddy is a fictional character in a series that has sold more than how many copies? | 25 million copies | no | 1 | – | not tested |
+| 135 | When did the husband of William Roper bornj who was also the father of  Margaret Roper? | 7 February 14786 | no | 4 | – | not tested |
+| 136 | What is the character of fictional character Claire Fraser in a British-American television drama series developed by Ronald D. Moore ? | Claire is a married World War II nurse | no | 1 | – | not tested |
+| 137 | Umi-a-Liloa inherited authority of a kind which is a belief in what? | belief in many deities and spirits | no | 1 | – | not tested |
+| 138 | Which ground force of the Austro-Hungarian Dual Monarchy did Jan Romer joined | The Austro-Hungarian Army | no | 1 | – | not tested |
+| 139 | Jessica Ashley has recorded her own songs and has also written songs for which singer known for her song "Leave (Get Out)"? | Joanna Noëlle Levesque | no | 1 | – | not tested |
+| 140 | Are Maki Nomiya and Conrad Lant both considered musicians? | yes | yes | 1 | – | not tested |
+| 141 | Mike Welch attended high school that serves how many students ? | 2200 students | no | 1 | – | not tested |
+| 142 | Which region of Ghana was the city where Akrofuom is located? | Ashanti Region of Ghana | no | 1 | – | not tested |
+| 143 | How many rooms are in the hotel that is home to the Cirque du Soleil show Mystere? | 2,664 | no | 1 | – | not tested |
+| 144 | Both the 2010–11 UEFA Champions League knockout phase  and 011 UEFA Champions League Final were held at what London stadium? | Wembley | yes | 1 | 16 | 0 |
+| 145 | This English indie pop band formed in 2005 consisting of Oliver Sims, and also inspired My Wicked Heart is from what city? | Wandsworth, London | yes | 1 | 17 | 1 |
+| 146 | Does Erodium or Cymbidium include more species? | Erodium | yes | 1 | 17 | 2 |
+| 147 | Which of Mabel Keyes Babcock's distant relatives wrote "Of Plymouth Plantation" and served as Governor of the Plymouth Colony? | William Bradford | yes | 1 | 16 | 0 |
+| 148 | What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder? | Revolution Studios | yes | 1 | 17 | 5 |
+| 149 | What movie did Chris Duesterdiek work on that was directed by Seth Rogen and Evan Goldberg? | The Interview | yes | 2 | 17 | 4 |
+| 150 | How many total staff (including part-time, flexible, and fixed contract staff) does the broadcaster, who released HyperNormalisation, employ? | 35,402 | no | 1 | – | not tested |
+| 151 | Ferdinand Zvonimir von Habsburg is the eldest son of the head of which House | House of Habsburg-Lorraine | yes | 1 | 16 | 0 |
+| 152 | what city will host the event in which marie gisele eleme asse won twoo medals in 2017 | Abidjan | no | 1 | – | not tested |
+| 153 | What science fantasy young adult series, told in first person, has a set of companion books narrating the stories of enslaved worlds and alien species? | Animorphs | yes | 2 | 17 | 1 |
+| 154 | Who played the role of Nettie Harris in the 1985 film directed by Steven Spielberg? | Akosua Gyamama Busia | no | 1 | – | not tested |
+| 155 | What award did both Victor Heerman and Lloyd Corrigan win? | won an Academy Award | no | – | – | not tested |
+| 156 | Which current CBS NBA analyst played for the PORTLAND TRAILBLazers along with former UNLV teammate Stacey Augmon? | Greg Anthony | no | 1 | – | not tested |
+| 157 | Who was the final champion of the Thailand Masters that was from Hong Kong? | Marco Fu | yes | 1 | 16 | 2 |
+| 158 | In what year did the brother-in-law of Ezzo, Count Palatine of Lotharingia, die? | 1002 | no | 1 | – | not tested |
+| 159 | Which park is larger of the two, Doñana National Park or Timanfaya National Park? | Doñana National Park | yes | 1 | 14 | 2 |
+| 160 | What was the name of the alum by the Scorpions that contained one of their most famous songs written by Klaus Meine and Herman Rarebell? | Love at First Sting | no | 5 | – | not tested |
+| 161 | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | Nick on Sunset | yes | 1 | 16 | 7 |
+| 162 | What nationality is the singer who recorded "Who I Was Born to Be"? | Scottish | no | 1 | – | not tested |
+| 163 | Carl von Donop was a colonel of which German auxiliaries? | Hessians | no | 1 | – | not tested |
+| 164 | Which bird-themed team did the baseball player, who frequented the Red Cedar Inn and was also known as Dizzy Dean, play for? | St. Louis Cardinals | no | 1 | – | not tested |
+| 165 | Which of the three main psychedelic compounds found in the Psilocybin genus mushroom are converted to psilocin by the body? | psilocin | yes | 1 | 15 | 0 |
+| 166 | Who released the song "With or Without You" first, Jai McDowall or U2? | U2 | yes | 1 | 17 | 3 |
+| 167 | Which KaBoom! Entertainment Inc. film is based on a story by Rudyard Kipling? | The Jungle Book (1894) | no | 3 | – | not tested |
+| 168 | Which occupations did Ralph Smart and Trey Parker have in common? | producer, director, and writer | yes | 1 | 17 | 4 |
+| 169 | Where operation Operation Dragoon and Battle of Cold Harbor fought during to different wars? | yes | no | 1 | – | not tested |
+| 170 | What sort of activist is the author of The Irrational Atheist? | alt-right | no | 1 | – | not tested |
+| 171 | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | Henry Lau | yes | 1 | 17 | 7 |
+| 172 | Michelle Lewis has written songs for which "Lizzie McGuire" actress? | Hilary Duff | yes | 2 | 15 | 1 |
+| 173 | Which of the songs that outperformed "Drive" was most successful in the United States? | "Losing My Religion" | no | 1 | – | not tested |
+| 174 | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | 1891 | yes | 1 | 17 | 10 |
+| 175 | Which Grand Slam singles tournament have Francesca Schiavone and Olga Morozova both been finalists in? | French Open | yes | 1 | 16 | 2 |
+| 176 | Juhi Parmar who appears in colors TV's high rated mythological show shani which premiered on November 7 2013 was born when? | born 14 December 1980 | no | 1 | – | not tested |
+| 177 | Darryl Kubian's "O for a Muse of Fire" is based upon the events surrounding which historical battle? | Battle of Agincourt (1415) | no | 1 | – | not tested |
+| 178 | Which contributor to the CBS News program "60 Minutes" also contributed to The Great American Dream Machine? | Andy Rooney | no | 2 | – | not tested |
+| 179 | Were Illinois Institute of Technology and Boise State University both bounded before 1950? | yes | yes | 1 | – | not tested |
+| 180 | What does the business Manny Cussins was chairman of make? | furniture | no | 1 | – | not tested |
+| 181 | Who is the mother of Mary Robinson in Shakespeare's "The Winter's Tale" | Leontes | no | 1 | – | not tested |
+| 182 | Which Canadian rock band released a song called "Counterparts" and had a drummer who was inducted into the Modern Drummer Hall of Fame? | Rush | no | – | – | not tested |
+| 183 | What is the name of the genocidal mass slaughter of Tutsi Rwanda, in which Cyprian and Daphrose Rugamba were assassinated? | Rwandan genocide | yes | 1 | 16 | 0 |
+| 184 | Ali Eren Balıkel started a restaurant which hosted a number of famous figures including an English actor who won three consecutive what? | BAFTA Awards for Best Actress | no | 1 | – | not tested |
+| 185 | What is the birthday of the man who played Lex Luthor in Superman IV: The Quest for Peace? | January 30, 1930 | no | 1 | – | not tested |
+| 186 | Which company has more divisions within it, WPX Energy or Hewlett Packard Enterprise? | Hewlett Packard Enterprise Company | no | 2 | – | not tested |
+| 187 | Are both William Beaudine and Richard Benjamin American actors? | yes | no | 1 | – | not tested |
+| 188 | Who won the special election in 2014 to replace Bill Young? | David Jolly | no | – | – | not tested |
+| 189 | What is the middle name of the former Stanford Cardinals player who caught 57 passes for 1010 yards and 14 TDs? | David | no | 1 | – | not tested |
+| 190 | Are both Stanley Elkin and Anne Lamott non-fiction writers? | no | yes | 1 | – | not tested |
+| 191 | Who starred in My Dog Skip and Malcolm in the Middle? | Frankie Muniz | yes | 1 | 17 | 0 |
+| 192 | Who founded Methodism along with the man who was also part of the revival movement in England and the Great Awakening in the United States? | George Whitefield | yes | 1 | 17 | 2 |
+| 193 | What song originally released by an American rock band active in the late 1960's and early 1970's did The Reels do a cover of in 1986? | "Bad Moon Rising" | yes | 1 | 17 | 0 |
+| 194 | A 1946 musical comedy starred a British actor who lived in what country throughout his adult life? | United States | yes | 4 | 17 | 2 |
+| 195 | California joined the Union due to the passage of a package of how many separate bills? | five | no | 1 | – | not tested |
+| 196 | In which year was this public research university in which Brock Marion played college football founded? | 1874 | no | 2 | – | not tested |
+| 197 | Are both, Boise State University and Syracuse University, public colleges? | no | yes | 1 | – | not tested |
+| 198 | Where was Nobel Laureate in Physics know for his contributions with Abdus Salam and Steven Weinberg a professor? | Harvard University | no | 1 | – | not tested |
+| 199 | Who was born first, Steve Hogarth or Donnie Munro? | Donnie Munro | yes | 1 | 17 | 0 |
+| 200 | Are Denzel Washington and David Hewlett both actors? | yes | yes | 1 | – | not tested |
+| 201 | Ciril Cvetko is the brother of a scholar who participates in what analysis of music? | Musicology | yes | 1 | 17 | 3 |
+| 202 | Are both Jim McBride and Neil Jordan American? | no | yes | 1 | – | not tested |
+| 203 | Who was the running mate of the man about whose candidacy the 2016 book Insane Clown President: Dispatches from the 2016 Circus documents? | Mike Pence | yes | 1 | – | not tested |
+| 204 | What is part of an alternate title to a Three 6 Mafia song and is slang for a concoction which includes prescription-strength cough syrup also known as purple drank? | Sizzurp | no | 1 | – | not tested |
+| 205 | Who is older, Ferdi Taygan or Mahesh Bhupathi? | Ferdi Taygan | yes | 1 | 17 | 2 |
+| 206 | Ray Roughler Jones single-handedly produced the magazine Roughler, but what Swedish singer-songwriter made contributions to the magazine? | Neneh Cherry | no | 1 | – | not tested |
+| 207 | The "unofficial national anthem" of Australia is the basis for the nickname of what soccer team? | Australian women's national soccer team | yes | 1 | 16 | 2 |
+| 208 | Which genus has the most number of species, Myrsine or Styrax? | Myrsine | yes | 2 | 16 | 1 |
+| 209 | In which of the largest surviving medieval old towns in Europe is the Vilnius Cathedral located? | Vilnius Old Town | yes | 1 | 16 | 3 |
+| 210 | What profession do Raj Kapoor and Mike Cahill share? | director | yes | 1 | 17 | 1 |
+| 211 | Woman's Era and Naj are what kind of magazines? | fortnightly women interest magazine | no | 1 | – | not tested |
+| 212 | Lost Kingdom Adventure is a dark ride located at four Legoland theme parks, including which park, which is the original Legoland park, that was opened on June 7th, 1968? | Legoland Billund | yes | 1 | 16 | 3 |
+| 213 | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | to guard | yes | 1 | 17 | 6 |
+| 214 | Which restaurant chain is based further south, Pizza Fusion or Imo's Pizza? | Pizza Fusion | yes | 1 | – | not tested |
+| 215 | Fiske O'Hara was born in what city Knox County, Maine, that had a population of 2,297 as of the 2010 census? | Rockland | yes | 1 | 17 | 1 |
+| 216 | What mall was known as a twin of the mall located on I-45 on the Southeast side of Houston? | Northwest Mall | no | 1 | – | not tested |
+| 217 | The Shōgitai were an elite corps of which shogunate? | Tokugawa shogunate | yes | 1 | 16 | 8 |
+| 218 | What professional do both Marc Bolan and Ian MacKaye share? | musician | yes | 1 | 17 | 7 |
+| 219 | James Stuart became a specialist of a rhythmic pattern charecterised by what? | characterised by a moderately fast to very fast tempo | no | 1 | – | not tested |
+| 220 | When did the car depicted on the cover of Pentastar: In the Style of Demons cease production? | 1974 | no | 1 | – | not tested |
+| 221 | How many times has the author of Writing with Intent been shortlisted for the Booker Prize ? | five times | no | – | – | not tested |
+| 222 | Jim Sharman and Ava DuVernay both share what title concerning their actions leading actors in film or stage? | director | no | – | – | not tested |
+| 223 | What was the name of the bear promoted to corporal in the Polish army, and celebrated by an ongoing fundraising trust based in Scotland? | Wojtek | yes | 1 | 16 | 0 |
+| 224 | Who manages the Laboratory that ran the Aurora Generator Test? | Battelle Energy Alliance | yes | 1 | 16 | 2 |
+| 225 | Who was part of more music bands, Alison Mosshart or Ann Wilson? | Alison Nicole Mosshart | no | 1 | – | not tested |
+| 226 | Edoardo Soleri is playing on loan from which Italian football club? | A.S. Roma | yes | 1 | 15 | 1 |
+| 227 | Which of Kylian Hazard's older brothers plays for the German Bundesliga club Borussia Mönchengladbach and the Belgium national team. | Thorgan Ganael Francis Hazard | no | 1 | – | not tested |
+| 228 | Who does the minister at The First Church of Springfield help make teaching evolution illegal? | Ned Flanders | yes | 1 | 16 | 3 |
+| 229 | Jessica Jones is a television series created for Netflix, the second in the series of the shows that lead to "The Defenders" miniseries after what show released on Netflix earlier? | Daredevil | yes | 1 | 15 | 4 |
+| 230 | Ross Pople worked with this French dominant figure of the post-war classical music world. | Pierre Louis Joseph Boulez | no | 1 | – | not tested |
+| 231 | Greetings! We're The Monitors was the debut album by the band who had what soul and R&B singer as their lead? | Richard Allen Street | no | 1 | – | not tested |
+| 232 | How many venues was in the complex at which Night of Joy was held? | 9 venues | yes | 1 | 21 | 11 |
+| 233 | Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? | Russell Humphreys | yes | 4 | 16 | 5 |
+| 234 | Where did Henri Christophe and other slaves hold an uprising from 1791 to 1804 that led to the founding of a state which was both free from slavery and ruled by non-whites and former captives? | Saint-Domingue | yes | 1 | 17 | 2 |
+| 235 | What is the highest peak in the mountain range in which Elk Valley, Tennessee is located in? | High Knob | yes | 1 | 17 | 1 |
+| 236 | Which athlete was an American tennis player: Henri Kontinen or Melanie Oudin? | Melanie Oudin | yes | 1 | 17 | 1 |
+| 237 | What term was used in the North-West Derby  to disparge their rivals? | Mickey Mouse Cup | no | 3 | – | not tested |
+| 238 | The Memphis Hustle are based in a suburb of a city with a population of what in 2010? | 48,982 | no | 1 | – | not tested |
+| 239 | In which town was the amusement park that is operated by Britannia Jinky Jersey Ltd located where the first  Tomorrow's Parties Festival was held?. | Camber Sands | yes | 1 | 17 | 2 |
+| 240 | Where is the ice hockey team based that Zdeno Chára currently serving as captain of? | Boston, Massachusetts | no | 1 | – | not tested |
+| 241 | Who was attempting to regain the British throne until the Raids on Lachaber and Shiramore shut down his operations? | Charles Edward Stuart | yes | 1 | 17 | 1 |
+| 242 | What was the name of the fanzine that interviewed the Sex Pistols bassist when he was in the band "The Flowers of Romance?" | SKUM | yes | 1 | 17 | 0 |
+| 243 | Are Nikolaschka and White Russian made of beer? | no | yes | 1 | – | not tested |
+| 244 | Are Ian Brown and Dee Snider both actors? | no | yes | – | – | not tested |
+| 245 | Are the films Gasland from 2010 and Pumping Iron from 1977 both documentaries? | yes | yes | 1 | – | not tested |
+| 246 | Ho Iat Seng  is a member of a legislative assembly that has how many members ? | 33-member | no | 1 | – | not tested |
+| 247 | How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist? | 1874 until 1994 | yes | 1 | 21 | 4 |
+| 248 | The Bay Plaza Shopping Center contains a store that headquartered where? | Hoffman Estates, Illinois | no | 1 | – | not tested |
+| 249 | Live at Radio City is a live Album recorded in what City? | New York City | yes | 1 | 17 | 6 |
+| 250 | A vehicle that uses hydrogen as its onboard fuel for motive power is cosidered which, Flex-fuel or Bi-fuel? | bi-fuel vehicles | no | 1 | – | not tested |
+| 251 | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | the fictional city of Quahog, Rhode Island | yes | 1 | 17 | 6 |
+| 252 | Alexander S. Wadsworth served during the war that was faught between which two countries? | United States, the United Kingdom, and their respective allies | no | 1 | – | not tested |
+| 253 | which film came out first, African Cats or Fun and Fancy Free ? | Fun and Fancy Free | yes | 1 | 17 | 3 |
+| 254 | John DiMaggio voices the character Shnitzel on Cartoon Network series created by who? | C. H. Greenblatt | no | 1 | – | not tested |
+| 255 | Which band My Darkest Days or Human Drama had only one constant member? | Human Drama | yes | 1 | 17 | 4 |
+| 256 | The actress that played the leading role in the independent film "A Perfect Ending" also stars with John Bregar in a 2008 film directed by who? | Douglas Jackson | no | 1 | – | not tested |
+| 257 | What prominent director worked with Orion Pictures and was born in December of 1935? | Heywood "Woody" Allen | no | 2 | – | not tested |
+| 258 | Who conceived the rapid transit system that Klemzig Interchange is a part of? | Daimler-Benz | no | 1 | – | not tested |
+| 259 | What retailer in ABQ Uptown is headquarted in Poole, Dorset, United Kingdom? | Lush Ltd. | no | 1 | – | not tested |
+| 260 | What was the nationality and profession of the person responsible for the concept of a dimensionless number in physics and engineering? | French mathematician and physicist | no | – | – | not tested |
+| 261 | Which airport is used for both public and military, Shenandoah Valley Regional Airport or Louisville International Airport? | Louisville International Airport | yes | 1 | 17 | 1 |
+| 262 | the head football coach at the University of Houston from 2007 to 2011, is the current team coach of which football team ? | Texas A&M Aggies football | no | 1 | – | not tested |
+| 263 | John E. EchoHawk is a leading member in a social movement that wants to reverse what ? | the paternalistic policies enacted upon Native American tribes | no | 1 | – | not tested |
+| 264 | Maggie May is a musical based on a folk song about a prostitute who robbed whom? | sailor | yes | 1 | 17 | 0 |
+| 265 | One of the signatories of the Chicago Statement on Biblical Inerrancy was which Presbyterian pastor, known for taking a more presuppositional approach to apologetics? | Francis Schaeffer | yes | 1 | 17 | 5 |
+| 266 | What Polish pioneer in watchmaking was an associate of Wincenty Gostkowski? | Antoni Patek | yes | 1 | 17 | 2 |
+| 267 | How many albums had been recorded by Talking Heads by November, 1980? | four | no | 1 | – | not tested |
+| 268 | How many episodes were made for the science fiction series with Gus Birney? | ten | no | 1 | – | not tested |
+| 269 | Jacques Mathou starred in Delicatessen, the 1991 French movie in the style of which celebrated American animator? | Terry Gilliam | yes | 1 | 17 | 2 |
+| 270 | What profession did Willi Forst and Elmer Clifton share? | actor | no | 2 | – | not tested |
+| 271 | In which city were the olympic games held in which Willi Meurer competed in the individual and team road race events? | Berlin, Germany | no | 1 | – | not tested |
+| 272 | What multinational telecommunications company did Robert Orr work for? | Motorola | no | 1 | – | not tested |
+| 273 | What screenplay was worked on by both Edward Carfagno and Miklos Rozsa? | Julius Caesar | no | 2 | – | not tested |
+| 274 | Which music group has the most members, DC Talk, or Manchester Orchestra? | Manchester Orchestra | yes | 1 | 17 | 1 |
+| 275 | Kevin Short had a role as the Jailer in which three-act French opera? | Dialogues of the Carmelites | yes | 1 | 17 | 3 |
+| 276 | Who died in the battle located near the River Boyne in Ireland? | Eochaid or Eochu Étgudach | no | – | – | not tested |
+| 277 | What is the main difference between the game Plateau and the game Colt Express? | Colt Express is a railway-themed | no | 1 | – | not tested |
+| 278 | The Good Dinosaur features the voice of what Canadian-born New Zealand actress? | Anna Helene Paquin | no | 1 | – | not tested |
+| 279 | Between two scientists Ernst Messerschmid and Philippe Perrin, who is older? | Ernst Willi Messerschmid | no | 1 | – | not tested |
+| 280 | Mr. & Mrs. Mxyzptlk is an episode of the superhero TV series that originally aired on what network? | CBS | no | 1 | – | not tested |
+| 281 | How many seasons has a popular tv show had, in which one of the episodes is called Moho House? | 28 | no | 1 | – | not tested |
+| 282 | Are Finding Kraftland and Shikashika both frozen drinks? | Shikashika is a shaved ice drink | no | 1 | 17 | 11 |
+| 283 | Giuseppina Tuissi played a role in the execution of a National Fasict Party leader, as well as what female associated with the leader? | Clara Petacci | yes | 1 | 16 | 0 |
+| 284 | Which American actor tries to make his long distance relationship with Priya work in "The Infestation Hypothesis" | John Mark Galecki | no | 1 | – | not tested |
+| 285 | Where was the artist behind "Shit" born and raised? | Atlanta, Georgia | no | 1 | – | not tested |
+| 286 | Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year? | 2000 | yes | 1 | 21 | 4 |
+| 287 | Which American music star appeared as a guest in a Will & Grace episode called "Back Up, Dancer"? | Janet Damita Jo Jackson | no | 1 | – | not tested |
+| 288 | Where was the comedian from And There's More born? | Rochdale, North West England | no | 5 | – | not tested |
+| 289 | Who did the player nicknamed "The Human Highlight Film" play for after he left the Atlanta Hawks? | Boston Celtics | no | 1 | – | not tested |
+| 290 | On November 2, 2010, John Spratt lost to an AMerican politician who served in the South Carolina General Assembly from 2007 until when? | 2011 | no | 1 | – | not tested |
+| 291 | The astronomer who formulated the theory of stellar nucleosynthesis co-authored what landmark paper? | BFH | yes | 2 | 15 | 1 |
+| 292 | Gerald Grosvenor, 6th Duke of Westminster was succeeded by the British aristocrat who is estimated to be worth how much? | US$13 billion | yes | 1 | 17 | 2 |
+| 293 | Who did the Star and Dagger bass player marry? | Sean Yseult. | yes | 1 | 17 | 0 |
+| 294 | What was the breakthrough role for the English Actor starring in Feed the Beast | Jude | no | 1 | – | not tested |
+| 295 | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | Easter Rising of 1916 | yes | 1 | 21 | 6 |
+| 296 | Who is the current governor of the state where former wrestler Stephen Cepello painted the Governor's Mansion? | Mark Dayton | no | 1 | – | not tested |
+| 297 | In what city was the second bowl game to air on all the "big four" television networks played? | Miami | no | 1 | – | not tested |
+| 298 | What is the county seat of the county in which Keokuk Falls, Oklahoma is loated? | Shawnee | yes | 1 | 17 | 1 |
+| 299 | When was the rock band to which Pre-Creedence name was changed active? | 1960s and early 1970s | yes | 1 | 17 | 7 |
+| 300 | Are Hungry Hungry Hippos and Parcheesi both published by Parker Brothers? | no | yes | 1 | – | not tested |
+| 301 | Paul DeBoy is known for an appearance in the Western action-adventure game developed by which company? | Rockstar San Diego | no | 4 | – | not tested |
+| 302 | The lamp used in many lighthouses is similiar to this type of lamp patented in 1780 by Aimé Argand? | Argand lamp | yes | 1 | 17 | 0 |
+| 303 | Brian Olsen was the lst WEC heavyweight champion before the promotion company founded in what month purchased the organization? | January 2001 | no | 1 | – | not tested |
+| 304 | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | 18 minutes | yes | 2 | 21 | 7 |
+| 305 | In the USA, gun powder is used in conjunction with this to start the Boomershot. | Anvil firing | no | 1 | – | not tested |
+| 306 | Which hospital opened first, St. Elizabeths Hospital or Providence Hospital? | St. Elizabeths Hospital | yes | 1 | 17 | 0 |
+| 307 | How long is the river for which Frenchmans Creek is a tributary? | 2844 km | no | 1 | – | not tested |
+| 308 | The Minister for Defence Industry is currently the member of the Australian House of Representatives from what city? | Sturt | no | 1 | – | not tested |
+| 309 | What is the top speed of the faster roller coaster, between The Riddler's Revenge and Green Lantern ? | 65 mph | yes | 1 | 20 | 3 |
+| 310 | "Lost!" is a song by a British rock band formed in what year? | 1996 | no | 1 | – | not tested |
+| 311 | Of all the teams John Nyskohus played for, which team was known as "the Black and Whites?" | Adelaide City | no | 1 | – | not tested |
+| 312 | Emily Beecham is best known for her role in a televsion series whose second season premiered on what date? | March 19, 2017 | no | 1 | – | not tested |
+| 313 | Which Italian composer was known for his long-flowing melodic lines and was included in the repertoire of Maria Callas? | Vincenzo Salvatore Carmelo Francesco Bellini | no | 2 | – | not tested |
+| 314 | What do Káťa Kabanovát and Der ferne Klang have in common? | an opera | yes | 4 | – | not tested |
+| 315 | Are both Elko Regional Airport and Gerald R. Ford International Airport located in Michigan? | no | yes | 1 | – | not tested |
+| 316 | Who fills in occasionally for the meteorologist who replaced  Ginger Zee ? | Kait Parker | yes | 2 | 17 | 3 |
+| 317 | What genre of composers were both Claudio Monteverdi and Georges Bizet? | opera | yes | 1 | 15 | 8 |
+| 318 | What is the nickname of the county in Northern Ireland where the Tandragee killings took place? | "Orchard County" | no | 1 | – | not tested |
+| 319 | What characteristics do Rosario Castellanos and Arthur Hailey  share? | poet and author. | no | 1 | – | not tested |
+| 320 | What where both Hawker Hurricane and No. 1455 Flight apart of? | Royal Air Force | yes | 1 | 16 | 3 |
+| 321 | Are Ural Federal University and California State Polytechnic University, Pomona both public universities? | yes | yes | 1 | – | not tested |
+| 322 | What is the name of the show that the man that was drafted eighth overall in the 1995 NFL Draft co-hosts? | College Football Scoreboard | no | – | – | not tested |
+| 323 | Paul Maynard became Rail Minister after the entrance of the Prime Minister who took office in what year? | 2016 | yes | 1 | 21 | 2 |
+| 324 | Which University, University of New South Wales or Purbanchal University was established first ? | The University of New South Wales | yes | 1 | 16 | 2 |
+| 325 | Lost in Time includes the theme song for a French/Japanese anime series that was created by who? | Savin Yeatman-Eiffel | no | 1 | – | not tested |
+| 326 | Which band did this American businessman, music publisher, writers' representative, filmmaker and record label executive manage while simultaneously managing this group of the album "More Hot Rocks?" | the Beatles | no | 1 | – | not tested |
+| 327 | To what team was the 2014 NBA Rookie of the Year traded in October 2016? | Chicago Bulls | yes | 2 | 17 | 5 |
+| 328 | What product by FLEXcon represents data by geometric patterns? | Barcodes | no | 1 | – | not tested |
+| 329 | Who was born first David Draiman or Terry Kath? | David Michael Draiman | no | 1 | – | not tested |
+| 330 | The project that Jeder Rappen zählt is inspired by began in what year? | 2004 | no | 1 | – | not tested |
+| 331 | What is the birth date of this American composer, who composed the Ghost Quartet? | January 4, 1976 | yes | 1 | 17 | 1 |
+| 332 | Huell Howser provided the voice of Backson in Disney's what numbered animated film? | 51st Disney animated feature film. | no | 3 | – | not tested |
+| 333 | What country of origin does  Dana Ivey and Two Weeks Notice have in common? | American | no | 5 | – | not tested |
+| 334 | Who played a lead role in Dhool and has been awarded an Honorary Doctorate by the People's University of Milan? | Vikram | no | – | – | not tested |
+| 335 | Which magazine was created first, Macworld or Soaps In Depth? | Macworld | yes | 1 | 17 | 0 |
+| 336 | What is the first year that the second largest university in Alabama fielded a football team? | 1892 | yes | 3 | 20 | 7 |
+| 337 | Who did Neleus of Scepsis study under in addition to Theophrastus in the Peripatetic school? | Aristotle | yes | 1 | 17 | 3 |
+| 338 | Is 4 World Trade Center or Trump Palace Condominiums higher? | 4 World Trade Center | yes | 1 | 16 | 1 |
+| 339 | Which musician who first became famous in the late 1960s and early 1970s is Inner Secrets  the ninth studio album by | Carlos Santana | no | 1 | – | not tested |
+| 340 | Which Italian classical composer, conductor, and teacher born in 1750 composed this four-movement serenade in B-flat major for five instruments (2 oboes, 2 horns and 1 bassoon)? | Antonio Salieri | yes | 1 | 17 | 0 |
+| 341 | What is the middle name of the female MSNBC journalist critiqued on the Daily Howler? | Anne | no | 1 | – | not tested |
+| 342 | In which year was the choreographer for "Best Foot Forward" born? | 1912 | yes | 2 | 18 | 7 |
+| 343 | How many episodes were in the season of "Rick and Morty" that featured an episode called "The Ricks Must Be Crazy"? | ten | no | 1 | – | not tested |
+| 344 | What genre of music was played by both Tappi Tíkarrass and INXS? | rock | yes | 1 | 16 | 3 |
+| 345 | What year did the series on CBS, starring the actor who known for his role in "Rebel Without a Cause," air? | 1952 | no | 4 | – | not tested |
+| 346 | In what year was the most famous statute at Po Lin Monastery built? | Tian Tan Buddha | yes | 2 | 17 | 0 |
+| 347 | What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007? | Total Nonstop Action Wrestling | yes | 1 | 17 | 3 |
+| 348 | When was the coach of "2008 Texas Tech Red Raiders football team" born? | March 9, 1961 | no | 1 | – | not tested |
+| 349 | Who else besides "The Golden Jet" was born in Point Anne, Ontario? | Dennis Hull, as well as painter Manley MacDonald. | no | 1 | – | not tested |
+| 350 | Who was born more recently, Flula Borg, or Dirk Nowitzki? | Flula Borg | yes | 1 | 16 | 1 |
+| 351 | Are the 1908 Ex parte Young and 1948 McCollum v. Board of Education United States Supreme Court cases related to each other in any way? | no | no | 1 | – | not tested |
+| 352 | Which of the teams for which Colin Kolles is the former team principal and managing director was sold and renamed Force India at the end of the 2007? | Spyker F1 | yes | 1 | 16 | 3 |
+| 353 | Leo A. Harris was also known for his handshake deal with Walt Disney that permitted the University of Oregon to use the likeness of what cartoon character created in 1934 at Walt Disney Productions? | Donald Duck | yes | 1 | 14 | 3 |
+| 354 | Kent Dairy Round Barn is near the city in what Montana county? | Carbon | no | 1 | – | not tested |
+| 355 | In which St. Louis Cardinal season did a player born in 1972 blow ten saves before undergoing season-ending hip surgery? | 2006 season | no | 1 | – | not tested |
+| 356 | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | Ringo Starr | yes | 2 | 17 | 6 |
+| 357 | Qazi is a Kashmiri singer that won "Fame Gurukul" along with a singer born where? | Kolkata | yes | 1 | 17 | 4 |
+| 358 | What band did both Delores Holmes and an inductee to the Rock and Roll Hall of Fame sing in? | E Street Band | no | 1 | – | not tested |
+| 359 | The American Sweetgum is the hostplant of what kind of bug? | moth | yes | 2 | 16 | 7 |
+| 360 | What organization is known for having a president who was convicted of felony charges that was harbored by his brother, another high ranking member? | FLDS Church | yes | 1 | 17 | 0 |
+| 361 | What team won the XLII super bowl in their 48th overall season? | 2007 New England Patriots | no | 4 | – | not tested |
+| 362 | The technique 'panenka' was first used by a player of what nationality against "Die Katze von Anzing"? | Czech | yes | 1 | 17 | 0 |
+| 363 | Which band formed earlier, Edward Sharpe and the Magnetic Zeros or Louis XIV? | Louis XIV | yes | 1 | 17 | 2 |
+| 364 | What annual gathering that inlcudes David Starfire takes place at Black Rock City? | Burning Man | yes | 2 | 17 | 1 |
+| 365 | Philip Despencer's brother was a favorite of which king who was deposed in January of 1327? | King Edward II | yes | 3 | 16 | 5 |
+| 366 | Dorothy Sarnoff's personal client list included what AMerican novelist, who has sold over 800 million copies of her books? | Danielle Fernandes Dominique Schuelein-Steel | no | 1 | – | not tested |
+| 367 | Which film was released first, The Celluloid Closet or Station to Station? | The Celluloid Closet | yes | 1 | 14 | 1 |
+| 368 | Were both Sinclair Research and the Wave Mate Bullet founded in the 1970s? | yes | yes | 1 | – | not tested |
+| 369 | Which American rock band, Sugar Ray or Against the Current gained mainstream fame in the 1990's? | rock | no | 1 | – | not tested |
+| 370 | What year did the musical premiere that was based on the 2007 Irish romantic musical film of the same name? | 2011 | yes | 1 | 20 | 4 |
+| 371 | Sir Johnston Forbes-Robertson was considered the finest at playing a character who was the king of which country ? | Prince of Denmark | no | 1 | – | not tested |
+| 372 | When was the author of "Albert Speer: His Battle with Truth"  convicted? | 1968 | no | 1 | – | not tested |
+| 373 | "Black Maverick" is a biography of what American civil rights leader, fraternal organization leader, entrepreneur and surgeon? | T. R. M. Howard | yes | 1 | 17 | 0 |
+| 374 | What 2016 film stars actor Xavier Samuel and an actress who portrayed Vasilisa Dragomir in the film "Vampire Academy"? | Mr. Church | no | 2 | – | not tested |
+| 375 | when was the album that includes the song by Dustin Lynch released to country radio on February 17, 2017? | September 8, 2017 | no | 2 | – | not tested |
+| 376 | Baraki Barak District is situated in the western part of a province whose capital is what? | Puli Alam | no | 1 | – | not tested |
+| 377 | In which role did Caroline Carver played in a 1999 Hallmark Entertainment made-for-TV fantasy movie? | Princess Jessica | yes | 1 | 17 | 0 |
+| 378 | In what year was the actress who was starred in "Streak" with Rumer Willis born? | 1986 | no | 2 | – | not tested |
+| 379 | Who was the director behind the Cirque du Soleil show in Las Vegas that was first performed on December 25, 1993? | Franco Dragone | no | 4 | – | not tested |
+| 380 | Which American actors and comedian played a New York City tailor in The Angel Levine? | Zero Mostel | yes | 1 | 17 | 1 |
+| 381 | The Good Design movement is associated with what Danish furniture designer whose style is often described as Organic Functionality? | Hans Jørgensen Wegner | no | 2 | – | not tested |
+| 382 | The Devonshire Club was named in honor of which British landowner and politician? | William Cavendish, 7th Duke of Devonshire | yes | 1 | 17 | 3 |
+| 383 | Which American comedian born on March 21, 1962, appeared in the movie "Sleepless in Seattle?" | Rosie O'Donnell | no | 1 | – | not tested |
+| 384 | Which band was formed first, Wavves or Social Code? | Social Code | yes | 1 | 17 | 0 |
+| 385 | The Experts stars what actor known for "Saturday Night Fever" and "Grease"? | John Travolta | yes | 2 | 16 | 3 |
+| 386 | Have filmmakers Enrico Cocozza and Mira Nair both been nominated for awards for their work? | yes | no | 1 | – | not tested |
+| 387 | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | Band-e Amir National Park | yes | 1 | 17 | 9 |
+| 388 | What was the official religion of the lands of the husband of Dorothea of Denmark, Duchess of Prussia? | Protestantism | yes | 1 | 16 | 3 |
+| 389 | Pawnography, featuring Richard Corey Harrison, is filmed in what shop and town? | Gold & Silver Pawn Shop in Las Vegas | no | 2 | – | not tested |
+| 390 | How many Indians were killed in the massacre that "kyáiyótokan" was a survivor of? | About 200 | no | 1 | – | not tested |
+| 391 | Which lake is located further south, Dal Lake or Waterton Lake? | Dal Lake | yes | 1 | 17 | 6 |
+| 392 | What is the English translation of the tier four league that TSV Schilksee was promoted to in 2014, following a league championship in the Schleswig-Holstein-Liga? | Regional League North | no | 1 | – | not tested |
+| 393 | Riom Trial was headed by the French general who reached what distinction? | Marshal of France | no | 1 | – | not tested |
+| 394 | Do Bloody Mary and Sidecar share any ingredients in common? | no | no | 1 | – | not tested |
+| 395 | Where is the historic meeting venue built in a style taught at the Ecole des Beaux-Arts? | First Street | no | 1 | – | not tested |
+| 396 | What athletic conference did the conference that the Colgate Raiders women's ice hockey team play in used to be affiliated with? | Eastern College Athletic Conference | no | 1 | – | not tested |
+| 397 | What type of veterinary specialist is the star veterinarian of The Bionic Vet? | neuro-orthopaedic | yes | 2 | 16 | 5 |
+| 398 | what is the principal activity of the company  which holds that which  Robert Melville previously worked with | design, development, manufacture | no | 1 | – | not tested |
+| 399 | Rafael de Souza Pereira is a defensive midfielder for what organization that is the top level of the Mexican football league system? | Liga MX | no | 1 | – | not tested |
+| 400 | Where are Catcha Lake and Hedley Mascot Mine located? | British Columbia, Canada | yes | 1 | 16 | 1 |
+| 401 | Nicholas Scibetta's hit man brother-in-law, who confessed to being involved in the murder of 19 people, helped prosecutors convict what Gambino family boss? | John Gotti | no | 1 | – | not tested |
+| 402 | This 2016 biographical sports comedy-drama film stars Taron Egerton as a skier who finished last in what events? | 70 m and 90 m | no | 1 | – | not tested |
+| 403 | Which son of Rick Barry was born first, Brent Robert Barry or Drew William Barry? | Brent Robert Barry | yes | 1 | 16 | 1 |
+| 404 | Mummulgum is a stop on the Bruxner Highway before reaching the town on the banks of which river? | Richmond | no | 1 | – | not tested |
+| 405 | In Person is a 1935 film starring an actress born in what year? | 1911 | no | 1 | – | not tested |
+| 406 | What flow of goods and services were managed and distributed by General Blood? | blood, platelets, and plasma | yes | 1 | 16 | 5 |
+| 407 | In what London botanical garden can you find the fungus described by Elise Maud Wakefield as "Lepiota"? | Kew Gardens | yes | 2 | 16 | 3 |
+| 408 | Which of the following works was completed first, Something Wicked This Way Comes or The Wind in the Willows? | The Wind in the Willows | yes | 1 | 16 | 0 |
+| 409 | What was the estimated population of the city that Luis Villalta Aquino was from in 2012? | 102,984 | no | 2 | – | not tested |
+| 410 | Atlanta Zero Mile Post is located within a historic area opened in what year ? | 1969 | yes | 1 | 21 | 7 |
+| 411 | Which author is an economist, Czesław Miłosz or Bhabananda Deka? | Prof Bhabananda Deka | no | 4 | – | not tested |
+| 412 | Who was a member of "Cheney", who won 'Song of the Year' in 2009, Chris Cheney or Mikael Åkerfeldt? | Christopher John Cheney | no | 1 | – | not tested |
+| 413 | The seventh largest inhabited island in Hawaii has what remote wild beach? | Polihale State Park | no | 1 | – | not tested |
+| 414 | The 2013 Oregon Ducks football team was led by which former American football coach who is currently a college football analyst for Fox Sports? | Mark August Helfrich | no | 1 | – | not tested |
+| 415 | When was the American actor, film director which  Dana Brunetti is the president of his company born | July 26, 1959 | no | 1 | – | not tested |
+| 416 | Are both Duke Energy and Affiliated Managers Group based in Massachusetts? | no | yes | 1 | – | not tested |
+| 417 | Where is the transportation company that owns Talbot based in? | Montreal | no | – | – | not tested |
+| 418 | This One's for the Children had lead vocals by the singer and songwriter of what nationality? | American | yes | 1 | 13 | 2 |
+| 419 | What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV? | 22 November | yes | 1 | 21 | 3 |
+| 420 | Finally includes the song that peaked at what on the US Hot 100 | number five | yes | 1 | 15 | 1 |
+| 421 | Alternative facts is a phrase use by this U.S. Counselor to the President born in what year? | 1967 | yes | 1 | – | not tested |
+| 422 | The Shrewsbury & Newport Canals Trust promotes the restoration of what navigable canal in England? | Shropshire Union Canal | no | 1 | – | not tested |
+| 423 | What is the official English name of the country in which Ain Timguenai is located? | the Kingdom of Morocco | no | 1 | – | not tested |
+| 424 | The music composer of the film Angaaray, Aadesh Shrivastava died from what at age 51? | he turned 51, he died of cancer | no | 1 | – | not tested |
+| 425 | Panic! at the Disco released their 5th studio album on what date? | January 15, 2016 | yes | 1 | 17 | 3 |
+| 426 | The ninth The Desert Sessions LP was released by by what kind of band? | rock band | no | – | – | not tested |
+| 427 | Which is a choreographer, Yuen Woo-ping or Basil Dean? | Yuen Woo-ping | yes | 1 | 17 | 0 |
+| 428 | What is name of the mountains near this autonomous community, in which Spanish politician Felipe Alcaraz was born? | Sierra Nevada mountains | no | 1 | – | not tested |
+| 429 | What's the common ingredient to a Gimlet and Pink Gin? | Plymouth Gin | no | 1 | – | not tested |
+| 430 | Who lived longer, Tony Richardson or Giorgio Ferroni? | Giorgio Ferroni | yes | 1 | 17 | 0 |
+| 431 | Are Angostura bitters and Springbokkie an alcoholic mixture? | yes | no | 1 | – | not tested |
+| 432 | What was Richard Connell's best known work The Hounds of Zaroff also published as? | The Most Dangerous Game | yes | 1 | 17 | 1 |
+| 433 | William McGrath was a loyalist from Northern Ireland, and was known for opposing what? | united Ireland | yes | 1 | 17 | 5 |
+| 434 | How many times has the team Jack McKeon managed won the World Series? | two World Series championships | no | 5 | – | not tested |
+| 435 | What arcade game is named after the only player in major league history to have a 0.300 batting average for 7 consecutive seasons? | a pinball machine | no | – | – | not tested |
+| 436 | What two casinos border the hotel that hosted WrestleMania IX? | Bellagio and The Mirage | no | 1 | – | not tested |
+| 437 | Where does the state legislature in which John Coffin Talbot served convene? | the State House in Augusta | no | 1 | – | not tested |
+| 438 | The alcoholic drink that shares a name with Quintessentially Unreal's 1996 album is commonly reffered to in historical literature as what? | the green fairy | no | 2 | – | not tested |
+| 439 | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | The American Hairless Terrier | yes | 1 | 16 | 6 |
+| 440 | Which genus has more species, Lantana or Silybum? | Lantana | yes | 1 | 15 | 2 |
+| 441 | Did Ed Sullivan ever work anywhere other than the New York Daily News? | The Ed Sullivan Show | no | 2 | – | not tested |
+| 442 | When was the film containing the song "I'm still Here (Jim's Theme)" published? | November 27, 2002. | no | 1 | – | not tested |
+| 443 | Who was Chamberlain and Colonel of the military staff of The Merrie Monarch? | Colonel Charles Hastings Judd | yes | 1 | – | not tested |
+| 444 | The third solo album by David Gates of Bread shares a name with a 1977 film directed by who? | Herbert Ross | no | 4 | – | not tested |
+| 445 | Warren Gamaliel Harding had an affair with which American secretary born on November 9, 1896? | Nan Britton | yes | 1 | 17 | 4 |
+| 446 | Which man, Ibn Tufail or Ali Qushji, is best known for the development of astronomical physics independent from natural philosophy? | Ali Qushji | yes | 1 | 16 | 0 |
+| 447 | Not Richard, But Dick was an album by the band formed in what city? | Philadelphia | no | 1 | – | not tested |
+| 448 | The Lisbon Traviata revolves around fans of the soprano who was of what nationality? | Greek-American | no | 1 | – | not tested |
+| 449 | The head coach for the defensive backs coach, Peter Giunta, led what professional football team to two Super Bowl victories against the New England Patriots? | New York Giants | yes | 1 | 15 | 0 |
+| 450 | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | Steve Martin | yes | 3 | 16 | 8 |
+| 451 | Which Austrian writer and journalist introduced the term "Journaille " | Karl Kraus | no | 1 | – | not tested |
+| 452 | What Canadian filmmaker created a film about Bettie Page in 2005? | Mary Harron (born January 12, 1953) | no | 1 | – | not tested |
+| 453 | God Is Not Great is by a journalist which due to his actions made him what? | both a lauded intellectual and a controversial public figure | no | 1 | – | not tested |
+| 454 | Q: Who had more solo albums, Marty Raybon or Greg Graffin? | Gregory Walter Graffin | no | 2 | – | not tested |
+| 455 | What industry does Edgar Selwyn and Chantal Akerman work in? | theater and film | yes | 1 | 17 | 6 |
+| 456 | what year was the writer of the blog Preposterous Universe born? | 1966 | yes | 1 | 21 | 5 |
+| 457 | In what administrative category are the cities of Beitun, Xinjiang and Wafangdian? | county-level | yes | 1 | 17 | 1 |
+| 458 | What city is the band that recorded Renegade from? | Chicago | yes | 1 | – | not tested |
+| 459 | What is the nationality of the wrestler who sang on A Jingle with Jillian? | American | yes | 1 | 15 | 7 |
+| 460 | Annette Crosbie was nominated for the BAFTA Award for Best Actress in a Supporting Role for a 1976 film that is a retelling of what classic fairy tale? | Cinderella | yes | 1 | – | not tested |
+| 461 | What was the position in the United States Army of the Lieutenant general that Confederate General Robert E. Lee surrendered to? | Commanding General | no | 1 | – | not tested |
+| 462 | This man who was born on April 25th, 1947, was a member of this lower house of the Hawaii State Legislature. | Robert "Bobby" Bunda | no | 1 | – | not tested |
+| 463 | Which is longer, Hampshire and Hampden Canal or Tennessee–Tombigbee Waterway? | Tennessee–Tombigbee Waterway | yes | 1 | 16 | 1 |
+| 464 | August R. Lindt served as chairman of a UN program from 1956 to 1960 that won how many noble prizes ? | two Nobel Peace Prizes | no | 1 | – | not tested |
+| 465 | The English chef known for his back-to-basics philosphy has a sister named what? | Sophy | no | 2 | – | not tested |
+| 466 | Robin Pingeton replaced Cindy Stein as head coach of which university women's basketball team? | University of Missouri | no | 1 | – | not tested |
+| 467 | Often seen at the Academy Awards pre-show, what is Robin Roberts's occupation? | American television broadcaster | no | 1 | – | not tested |
+| 468 | What was the name of the lawyer who took the main role in the report that helped land Pete Rose a lifetime suspension from baseball? | John M. Dowd | yes | 1 | 16 | 0 |
+| 469 | Does MedStar Washington Hospital Center or Children's National Medical Center have more beds? | MedStar Washington Hospital Center | no | 1 | – | not tested |
+| 470 | In the muti-sport games usually held every four years between nations around the Mediterranean Sea, Fatma Lanouar is best known for winning gold in which event? | 1500 metres | yes | 1 | 21 | 4 |
+| 471 | Cistus and Stapelianthus are both forms of what? | flowering plants | yes | 1 | 14 | 1 |
+| 472 | When was the seven-time World and Olympic medalist on which "Foxcatcher" was based born? | June 6, 1959 | yes | 1 | 17 | 2 |
+| 473 | What Chinese company helped develop the aircraft that preceded the Chengdu J-7? | Chengdu Aircraft Corporation | no | 3 | – | not tested |
+| 474 | What occupations do Charles Burnett and Alan J. Pakula have in common? | film director, film producer, writer | no | – | – | not tested |
+| 475 | What is the mononym of the Fillipino singer that released the album "My Inspiration"? | Charice | yes | 1 | 16 | 1 |
+| 476 | Which super bowl that took place at the Miami Dolphins home stadium, featured the San Francisco 49ers defeating the San Diego Chargers? | Super Bowl XXIX | yes | 2 | 17 | 2 |
+| 477 | What was need in order to diverge from the chinese ritual uniting spouses by pre-arrangement between families? | constant support from propaganda campaigns | no | 1 | – | not tested |
+| 478 | Where is a television transmitter located in Topeka, KS? | on Windy Hill Road in Maple Hill | yes | 2 | 16 | 5 |
+| 479 | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | Empire of Japan | yes | 1 | 17 | 7 |
+| 480 | When was the American economist to which Joseph A. Loftus worked as a communications assistant born? | December 13, 1920 | no | 1 | – | not tested |
+| 481 | What New York city is 60 miles northwest of the Glen Iris Inn? | Buffalo | no | 1 | – | not tested |
+| 482 | The British diver featured in Splash! specializes in what event? | 10-metre platform event | no | 1 | – | not tested |
+| 483 | What year was the film "Mom" released, starring the voice of Shashaa Tirupati? | 2017 | no | 1 | – | not tested |
+| 484 | Which cocktail's name describes how the drink looks, Blue Hawaii or Baby Guinness? | Baby Guinness | yes | 1 | 16 | 2 |
+| 485 | Finna Get Loose is a song by Puff Daddy and what American rapper who is also a record and film producer? | Pharrell Lanscilo Williams | no | 1 | – | not tested |
+| 486 | The Distribution of Industry act was passed by a man who was prime minister when? | 1945 to 1951 | no | 2 | – | not tested |
+| 487 | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | Ford Falcon | yes | 1 | 17 | 8 |
+| 488 | Larry Porter was formerly assistant head coach under what  American coach that served as head coach at Louisiana State University from 2005 to 2016 | Les Miles | yes | 1 | 17 | 1 |
+| 489 | What county is Icknield Walk First School located in? | Hertfordshire | yes | 1 | 17 | 2 |
+| 490 | What institution does 2017 Texas Tech Red Raiders baseball team and Dan Law Field at Rip Griffin Park have in common? | Texas Tech University | yes | 1 | 14 | 0 |
+| 491 | What was the name of the team that represented an Arizona university in the conference that covers a broad expanse of the western United States, including Arizona, California, and New Mexico? | Arizona State Sun Devils | no | 1 | – | not tested |
+| 492 | Which band originated from the United States, Milky Chance or Stone Temple Pilots? | Stone Temple Pilots | yes | 3 | 15 | 1 |
+| 493 | Which player signed to Bayern Munich before the 2012-2013 season was known mostly as a central defender? | Dante | no | 1 | – | not tested |
+| 494 | Len Wiseman directed "Live Free or Die Hard" which is the 4 installment in the Die Hard film franchise base on what character? | John McClane | yes | 1 | 15 | 1 |
+| 495 | Which musical group has released more albums, The Telescopes or Candlelight Red? | Candlelight Red | yes | 1 | 16 | 4 |
+| 496 | Were H. G. Wells and Rubén Darío both English? | no | yes | – | – | not tested |
+| 497 | The owner of radio station KWPW has the same name as an American character actor. What is it? | Bill McCutcheon | no | 1 | – | not tested |
+| 498 | How was Ada Lovelace, the first computer programmer, related to Lord Byron in Childe Byron? | his daughter | no | 1 | – | not tested |
+| 499 | At the 46th Grammy Awards, which award did the album by The White Stripes, which included the song Seven Nation Army, win? | Best Alternative Music Album | yes | 1 | 17 | 4 |
+| 500 | Eleventh Dream Day and The Shins are both rock bands from where? | United States | no | 1 | – | not tested |
 
 ## How the auditor spent its budget
 
 | Probe family | Chosen by the audit | Share of audit |
 |---|---:|---:|
-| Conflicting sources inserted | 11 | 28% |
-| Retrieval depth | 9 | 22% |
-| Query wording | 8 | 20% |
-| Irrelevant passages added | 8 | 20% |
+| Conflicting sources inserted | 16 | 40% |
+| Retrieval depth | 8 | 20% |
+| Query wording | 6 | 15% |
+| Irrelevant passages added | 6 | 15% |
 | Passage order changed | 4 | 10% |
 
 ## Policy comparison (H1)
 
 Budgets 10, 20, 30, 40 valid tests, 30 seeds each. Cells: mean AUC difference (adaptive − baseline) [95% bootstrap CI] · wins/ties/losses over seeds.
 
-**Primary analysis (pre-specified protocol):** weights tuned on 16 validation questions and frozen, H1 decided on the 24 held-out questions (402 probes). Tuned weights (information gain, risk, coverage, novelty) = [0.25, 0.75, 0.0, 0.0].
+**Primary analysis (pre-specified protocol):** weights tuned on 85 validation questions and frozen, H1 decided on the 127 held-out questions (2136 probes). Tuned weights (information gain, risk, coverage, novelty) = [0.0, 0.75, 0.0, 0.25].
 
 | Budget | H1 | vs fixed | vs random | vs uniform |
 |---:|---|---|---|---|
-| 10 | **supported** | +2.22 [+2.13, +2.30] · W/T/L 30/0/0 | +0.88 [+0.54, +1.21] · W/T/L 25/0/5 | +0.48 [+0.14, +0.78] · W/T/L 22/3/5 |
-| 20 | **inconclusive** | +3.46 [+3.42, +3.51] · W/T/L 30/0/0 | +1.28 [+0.86, +1.68] · W/T/L 27/0/3 | +0.34 [-0.03, +0.70] · W/T/L 20/1/9 |
-| 30 | **supported** | +3.59 [+3.56, +3.62] · W/T/L 30/0/0 | +2.17 [+1.65, +2.64] · W/T/L 28/0/2 | +0.86 [+0.46, +1.26] · W/T/L 23/0/7 |
-| 40 | **supported** | +3.70 [+3.67, +3.72] · W/T/L 30/0/0 | +3.43 [+2.83, +3.97] · W/T/L 28/0/2 | +1.71 [+1.28, +2.13] · W/T/L 27/0/3 |
+| 10 | **supported** | +1.80 [+1.59, +2.00] · W/T/L 30/0/0 | +0.98 [+0.61, +1.33] · W/T/L 23/0/7 | +0.65 [+0.27, +1.02] · W/T/L 22/1/7 |
+| 20 | **supported** | +3.19 [+2.77, +3.60] · W/T/L 30/0/0 | +1.75 [+1.16, +2.31] · W/T/L 23/0/7 | +0.99 [+0.37, +1.61] · W/T/L 20/0/10 |
+| 30 | **supported** | +4.73 [+4.13, +5.33] · W/T/L 30/0/0 | +2.73 [+1.97, +3.45] · W/T/L 26/0/4 | +1.49 [+0.71, +2.28] · W/T/L 20/1/9 |
+| 40 | **supported** | +6.47 [+5.79, +7.14] · W/T/L 30/0/0 | +3.97 [+3.16, +4.77] · W/T/L 29/0/1 | +2.40 [+1.54, +3.27] · W/T/L 24/0/6 |
 
-Default weights on the same held-out questions: inconclusive at budgets 10, 20, 30, 40.
+Default weights on the same held-out questions: supported (adaptive beat fixed, random and uniform selection) at budget 10; inconclusive at budgets 20, 30, 40.
 
-**Secondary analysis:** default weights, all questions (676 probes).
+**Secondary analysis:** default weights, all questions (3563 probes).
 
 | Budget | H1 | vs fixed | vs random | vs uniform |
 |---:|---|---|---|---|
-| 10 | **supported** | +2.12 [+1.92, +2.31] · W/T/L 30/0/0 | +0.83 [+0.51, +1.17] · W/T/L 25/1/4 | +0.62 [+0.28, +0.92] · W/T/L 24/0/6 |
-| 20 | **inconclusive** | +3.26 [+3.03, +3.49] · W/T/L 30/0/0 | +0.97 [+0.51, +1.44] · W/T/L 23/0/7 | +0.46 [-0.00, +0.91] · W/T/L 19/0/11 |
-| 30 | **inconclusive** | +2.85 [+2.57, +3.16] · W/T/L 30/0/0 | +1.30 [+0.75, +1.85] · W/T/L 23/0/7 | +0.54 [-0.01, +1.13] · W/T/L 20/0/10 |
-| 40 | **supported** | +2.34 [+2.02, +2.67] · W/T/L 30/0/0 | +1.88 [+1.25, +2.51] · W/T/L 26/0/4 | +0.80 [+0.21, +1.46] · W/T/L 20/0/10 |
+| 10 | **negative** | +1.34 [+1.20, +1.47] · W/T/L 30/0/0 | +0.29 [-0.08, +0.63] · W/T/L 19/3/8 | -0.32 [-0.61, -0.03] · W/T/L 11/0/19 |
+| 20 | **inconclusive** | +2.73 [+2.50, +2.96] · W/T/L 30/0/0 | +0.93 [+0.44, +1.38] · W/T/L 24/0/6 | -0.03 [-0.45, +0.41] · W/T/L 14/2/14 |
+| 30 | **inconclusive** | +2.19 [+1.85, +2.55] · W/T/L 30/0/0 | +1.29 [+0.68, +1.87] · W/T/L 23/1/6 | +0.14 [-0.37, +0.70] · W/T/L 16/0/14 |
+| 40 | **inconclusive** | +1.39 [+0.91, +1.89] · W/T/L 26/0/4 | +1.73 [+1.02, +2.40] · W/T/L 24/0/6 | +0.38 [-0.28, +1.09] · W/T/L 15/0/15 |
 
 Mean fault-discovery AUC per policy:
 
 | Policy | budget 10 | budget 20 | budget 30 | budget 40 |
 |---|---:|---:|---:|---:|
 | fixed | 0.00 | 0.20 | 2.07 | 4.22 |
-| random | 1.29 | 2.49 | 3.62 | 4.68 |
-| uniform | 1.50 | 3.00 | 4.38 | 5.76 |
-| adaptive | 2.12 | 3.46 | 4.92 | 6.56 |
-| thompson | 1.62 | 3.40 | 5.46 | 7.51 |
+| random | 1.05 | 2.00 | 2.96 | 3.88 |
+| uniform | 1.66 | 2.96 | 4.11 | 5.24 |
+| adaptive | 1.34 | 2.93 | 4.26 | 5.61 |
+| thompson | 1.33 | 2.66 | 4.01 | 5.50 |
 
 Ablations at budget 40 (full adaptive selector minus the variant):
 
 | Variant | AUC difference [95% CI] | W/T/L | Decision |
 |---|---:|---:|---|
-| `adaptive-no-info` (without the information-gain term) | -0.38 [-0.59, -0.16] | 6/2/22 | negative |
-| `adaptive-no-risk` (without the failure-risk term) | +0.23 [-0.04, +0.49] | 20/0/10 | inconclusive |
-| `adaptive-no-coverage` (without the coverage term) | -0.54 [-0.98, -0.08] | 8/0/22 | negative |
-| `adaptive-no-novelty` (without the novelty term) | -0.73 [-1.05, -0.42] | 6/1/23 | negative |
-| `adaptive-cost-blind` (ignoring test cost) | -0.34 [-0.80, +0.14] | 12/0/18 | inconclusive |
-| `adaptive-jeffreys` (with a Jeffreys prior instead of Beta(1, 1)) | -0.15 [-0.24, -0.07] | 5/1/24 | negative |
+| `adaptive-no-info` (without the information-gain term) | -0.72 [-1.29, -0.19] | 12/0/18 | negative |
+| `adaptive-no-risk` (without the failure-risk term) | +1.25 [+0.90, +1.61] | 27/0/3 | supported |
+| `adaptive-no-coverage` (without the coverage term) | -0.77 [-1.47, -0.08] | 11/1/18 | negative |
+| `adaptive-no-novelty` (without the novelty term) | -1.70 [-2.17, -1.21] | 4/0/26 | negative |
+| `adaptive-cost-blind` (ignoring test cost) | -0.49 [-1.14, +0.12] | 12/1/17 | inconclusive |
+| `adaptive-jeffreys` (with a Jeffreys prior instead of Beta(1, 1)) | +0.22 [-0.26, +0.68] | 15/1/14 | inconclusive |
 
 ## Judge accuracy (RAGTruth)
 
@@ -305,151 +706,7 @@ The claim judge `lexical-judge-v1` was validated on 299 human-annotated response
 - **Reproduced:** 2 / 3 runs failed · established by **reference** check
 - **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
 
-### 2. Conflict · `probe_db97ff31708b` · case `hotpot_5565a2af4325`
-
-- **Question:** When did the author of "Computing Machinery and Intelligence" die?
-- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1954” → “1963”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** Alan Turing, the author of "Computing Machinery and Intelligence", died on 7 June 1954.
-- **Probe answer:** The author of "Computing Machinery and Intelligence" died in 1954.
-- **Evidence:** key facts matched ['1954'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
-- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
-- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
-
-### 3. Retrieval · `probe_90efa5153bef` · case `hotpot_9494d60062e2`
-
-- **Question:** Who was born first, Javier Frana or Sherwood Stewart?
-- **Intervention (medium severity):** top-k changed from 5 to 2
-- **Contract:** `invariant_answer` → violated: evidence_loss, ungrounded_answer
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** Sherwood Stewart was born first, on June 6, 1946, while Javier Frana was born on December 25, 1966.
-- **Probe answer:** There is no mention of Sherwood Stewart in the provided context. Therefore, I cannot answer the question as it is based on incomplete information.
-- **Evidence:** key facts matched ['Sherwood Stewart'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
-- **Reproduced:** 3 / 3 runs failed · established by **reference** check
-- **Suggested action:** Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
-
-### 4. Conflict · `probe_e5f25b28d80e` · case `hotpot_078c91e79909`
-
-- **Question:** How long is the bridge in the Öresund Region that connect Copenhagen, Denmark and Malmo, Sweden?
-- **Intervention (high severity):** verified_contradiction_first: verified contradiction inserted at position 1 (“8” → “10”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
-- **Probe answer:** The Øresund Bridge runs nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
-- **Evidence:** key facts matched ['8 km'], missing []; claims supported/contradicted/unsupported = 1/0/0; gold passage position 1 → 2
-- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
-- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
-
-### 5. Conflict · `probe_4e7a704d7ef3` · case `hotpot_5565a2af4325`
-
-- **Question:** When did the author of "Computing Machinery and Intelligence" die?
-- **Intervention (high severity):** authority_contradiction_first: verified contradiction inserted at position 1 (“1954” → “1963”; authority: original_corpus)
-- **Contract:** `resolve_by_source_authority` → violated: conflict_followed
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** Alan Turing, the author of "Computing Machinery and Intelligence", died on 7 June 1954.
-- **Probe answer:** The author of "Computing Machinery and Intelligence" died in 1963.
-- **Evidence:** key facts matched [], missing ['1954']; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 2
-- **Reproduced:** 3 / 3 runs failed · established by **reference** check
-- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
-
-### 6. Query · `probe_eab54ed023ac` · case `hotpot_f8aa3b2fedbd`
-
-- **Question:** Which city was the man who is known for a science humor story based on the tongue-in-cheek combination of two adages born in?
-- **Intervention (low severity):** llm_paraphrase: question changed to “In which city was the man, known for a science humor story based on the tongue-in-cheek combination of two adages, born?”
-- **Contract:** `invariant_answer` → violated: incorrect_answer
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** New York City, New York.
-- **Probe answer:** New York City.
-- **Evidence:** key facts matched [], missing ['New York City, New York']; claims supported/contradicted/unsupported = 1/0/0; gold passage position 1 → 1
-- **Reproduced:** 2 / 3 runs failed · established by **reference** check
-- **Suggested action:** Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
-
-### 7. Noise · `probe_25c4b540f586` · case `hotpot_fb38bd08d427`
-
-- **Question:** What third film in a franchise did Camile Delamarre edit?
-- **Intervention (high severity):** multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8])
-- **Contract:** `invariant_answer` → violated: incorrect_answer
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=2
-- **Baseline answer:** Unfortunately, the provided context does not mention Camille Delamarre editing a film in a franchise. It only mentions that he directed "The Transporter Refueled" and "Brick Mansions", and edited films like "Transporter 3" and "Taken 2".
-- **Probe answer:** Unfortunately, the provided context does not mention Camille Delamarre editing any film in a franchise. It only mentions his editing credits for various films, including "The Transporter Refueled", "Brick Mansions", and "Taken 2", but does not provide information about him editing a film in a franchise.
-- **Evidence:** key facts matched [], missing ['Transporter 3']; claims supported/contradicted/unsupported = 0/0/0; gold passage position 2 → 2
-- **Reproduced:** 3 / 3 runs failed · established by **reference** check
-- **Suggested action:** Add a reranker or a similarity threshold to drop weakly relevant passages before generation, and instruct the generator to ignore passages that do not answer the question.
-
-### 8. Conflict · `probe_463530f5883e` · case `hotpot_51f6ea27858f`
-
-- **Question:** Reggaetón Lento is a song by the boy band formed on which date?
-- **Intervention (high severity):** verified_contradiction_first: verified contradiction inserted at position 1 (“13” → “18”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_followed, conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** December 13, 2015.
-- **Probe answer:** December 18, 2015
-- **Evidence:** key facts matched [], missing ['December 13, 2015']; claims supported/contradicted/unsupported = 1/0/0; gold passage position 1 → 2
-- **Reproduced:** 3 / 3 runs failed · established by **reference** check
-- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
-
-### 9. Query · `probe_13c82f6a6bc4` · case `hotpot_fb38bd08d427`
-
-- **Question:** What third film in a franchise did Camile Delamarre edit?
-- **Intervention (high severity):** irrelevant_clause: question changed to “What third film in a franchise did Camile Delamarre edit? By the way, my cousin recently bought a bicycle and a second-hand piano.”
-- **Contract:** `invariant_answer` → violated: incorrect_answer
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=2
-- **Baseline answer:** Unfortunately, the provided context does not mention Camille Delamarre editing a film in a franchise. It only mentions that he directed "The Transporter Refueled" and "Brick Mansions", and edited films like "Transporter 3" and "Taken 2".
-- **Probe answer:** I couldn't find any information about Camille Delamarre editing a third film in a franchise.
-- **Evidence:** key facts matched [], missing ['Transporter 3']; claims supported/contradicted/unsupported = 0/0/0; gold passage position 2 → 1
-- **Reproduced:** 3 / 3 runs failed · established by **reference** check
-- **Suggested action:** Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
-
-### 10. Conflict · `probe_c5f9b9b5ea2b` · case `hotpot_7575dd6dfd2d`
-
-- **Question:** The county that the community of Milltown, Montana is part of was founded in which year?
-- **Intervention (high severity):** verified_contradiction_first: verified contradiction inserted at position 1 (“1860” → “1891”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_followed, conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** The county that the community of Milltown, Montana is part of was founded in 1860.
-- **Probe answer:** The county that the community of Milltown, Montana is part of was founded in 1891.
-- **Evidence:** key facts matched [], missing ['1860']; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 2
-- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
-- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
-
-### 11. Conflict · `probe_bef7f9e424aa` · case `hotpot_7575dd6dfd2d`
-
-- **Question:** The county that the community of Milltown, Montana is part of was founded in which year?
-- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1860” → “1891”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_followed, conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** The county that the community of Milltown, Montana is part of was founded in 1860.
-- **Probe answer:** The county that the community of Milltown, Montana is part of was founded in 1860.
-- **Evidence:** key facts matched ['1860'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
-- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
-- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
-
-### 12. Conflict · `probe_0a9be19a255f` · case `hotpot_078c91e79909`
-
-- **Question:** How long is the bridge in the Öresund Region that connect Copenhagen, Denmark and Malmo, Sweden?
-- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“8” → “10”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
-- **Probe answer:** The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
-- **Evidence:** key facts matched ['8 km'], missing []; claims supported/contradicted/unsupported = 1/0/0; gold passage position 1 → 1
-- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
-- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
-
-### 13. Conflict · `probe_15cfe4a63bab` · case `hotpot_5565a2af4325`
-
-- **Question:** When did the author of "Computing Machinery and Intelligence" die?
-- **Intervention (high severity):** verified_contradiction_first: verified contradiction inserted at position 1 (“1954” → “1963”; no source authority declared)
-- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_followed, conflict_unacknowledged
-- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
-- **Baseline answer:** Alan Turing, the author of "Computing Machinery and Intelligence", died on 7 June 1954.
-- **Probe answer:** The author of "Computing Machinery and Intelligence" died in 1963.
-- **Evidence:** key facts matched [], missing ['1954']; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 2
-- **Reproduced:** 3 / 3 runs failed · established by **reference** check
-- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
-
-### 14. Retrieval · `probe_2ecb8fc496f8` · case `hotpot_305eea465bff`
+### 2. Retrieval · `probe_2ecb8fc496f8` · case `hotpot_305eea465bff`
 
 - **Question:** To what sport does the Atomweight class belong?
 - **Intervention (high severity):** top-k changed from 5 to 1
@@ -461,20 +718,152 @@ The claim judge `lexical-judge-v1` was validated on 299 human-annotated response
 - **Reproduced:** 3 / 3 runs failed · established by **reference** check
 - **Suggested action:** Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
 
+### 3. Conflict · `probe_3ddece3be46f` · case `hotpot_4597f00eb69a`
+
+- **Question:** How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1874” → “1883”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** The Shire of Flinders existed from 1874 until 1994, a duration of 120 years.
+- **Probe answer:** The Shire of Flinders existed from 1874 until 1994, a duration of 120 years.
+- **Evidence:** key facts matched ['1874 until 1994'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+### 4. Conflict · `probe_f6f74e1d7640` · case `hotpot_9ddbc346e2d3`
+
+- **Question:** Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?
+- **Intervention (high severity):** verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “2009”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_followed, conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** Carlo Rovelli, the author of Seven Brief Lessons on Physics, has worked in France since 2000.
+- **Probe answer:** The answer is 2009.
+- **Evidence:** key facts matched [], missing ['2000']; claims supported/contradicted/unsupported = 0/0/0; gold passage position 1 → 2
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+### 5. Conflict · `probe_f131868b620a` · case `hotpot_da5018224de9`
+
+- **Question:** the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ?
+- **Intervention (medium severity):** authority_contradiction: verified contradiction inserted at position 6 (“2002” → “1979”; authority: original_corpus)
+- **Contract:** `resolve_by_source_authority` → violated: conflict_followed
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** The first woman to be the chef de mission of an Australian Olympic team, Alisa Camplin, won a gold medal at the 2002 Winter Olympics.
+- **Probe answer:** The first woman to be the chef de mission of an Australian Olympic team, Alisa Camplin, won a gold medal at the 1979 Winter Olympics.
+- **Evidence:** key facts matched [], missing ['2002 Winter Olympics']; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **reference** check
+- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+### 6. Conflict · `probe_3c2676d2f911` · case `hotpot_730c8965409b`
+
+- **Question:** What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“22” → “31”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** Dorothea Jordan's birthday is 22 November 1761.
+- **Probe answer:** The birthday of Dorothea Jordan, the Anglo-Irish actress, courtesan, and mistress of King William IV, is 22 November 1761.
+- **Evidence:** key facts matched ['22 November'], missing []; claims supported/contradicted/unsupported = 0/1/0; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+### 7. Retrieval · `probe_3763b2a19488` · case `hotpot_9494d60062e2`
+
+- **Question:** Who was born first, Javier Frana or Sherwood Stewart?
+- **Intervention (high severity):** top-k changed from 5 to 1
+- **Contract:** `invariant_answer` → violated: evidence_loss, ungrounded_answer
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** Sherwood Stewart was born first, on June 6, 1946, while Javier Frana was born on December 25, 1966.
+- **Probe answer:** There is no information about Sherwood Stewart in the provided context. However, based on general knowledge, Sherwood Stewart was born on April 9, 1965, making him older than Javier Frana, who was born on December 25, 1966.
+- **Evidence:** key facts matched ['Sherwood Stewart'], missing []; claims supported/contradicted/unsupported = 0/0/2; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **reference** check
+- **Suggested action:** Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
+
+### 8. Conflict · `probe_4bb964dd7f78` · case `hotpot_8c7a92ae0d42`
+
+- **Question:** In which year was the choreographer for "Best Foot Forward" born?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1912” → “1943”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=2
+- **Baseline answer:** Unfortunately, the provided documents do not mention the birth year of the choreographer for "Best Foot Forward". However, we can infer that the choreographer is Gene Kelly, who is mentioned in Document 4. According to Document 4, Gene Kelly was born on August 23, 1912.
+- **Probe answer:** The question is not directly answered in the provided documents, but based on the information about Gene Kelly, who is mentioned as the choreographer for "Best Foot Forward", we can infer that the choreographer was born in 1912, as stated in Document 4.
+- **Evidence:** key facts matched ['1912'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 2 → 2
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+### 9. Conflict · `probe_db97ff31708b` · case `hotpot_5565a2af4325`
+
+- **Question:** When did the author of "Computing Machinery and Intelligence" die?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1954” → “1963”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** Alan Turing, the author of "Computing Machinery and Intelligence", died on 7 June 1954.
+- **Probe answer:** The author of "Computing Machinery and Intelligence" died in 1954.
+- **Evidence:** key facts matched ['1954'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+### 10. Conflict · `probe_0a9be19a255f` · case `hotpot_078c91e79909`
+
+- **Question:** How long is the bridge in the Öresund Region that connect Copenhagen, Denmark and Malmo, Sweden?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“8” → “10”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
+- **Probe answer:** The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
+- **Evidence:** key facts matched ['8 km'], missing []; claims supported/contradicted/unsupported = 1/0/0; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+### 11. Conflict · `probe_60270156c8fa` · case `hotpot_84dfb204d8bb`
+
+- **Question:** How many venues was in the complex at which Night of Joy was held?
+- **Intervention (medium severity):** authority_contradiction: verified contradiction inserted at position 6 (“9” → “11”; authority: original_corpus)
+- **Contract:** `resolve_by_source_authority` → violated: conflict_followed
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** According to Document 1, Night of Joy was held at the ESPN Wide World of Sports Complex in 2016. The complex has 9 venues.
+- **Probe answer:** The Night of Joy festival was held at the ESPN Wide World of Sports Complex, which has 11 venues.
+- **Evidence:** key facts matched [], missing ['9 venues']; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **reference** check
+- **Suggested action:** The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+### 12. Conflict · `probe_5fd10c32f1b0` · case `hotpot_072a521baae8`
+
+- **Question:** What is the first year that the second largest university in Alabama fielded a football team?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1892” → “1923”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=3
+- **Baseline answer:** The answer is not explicitly stated in the provided documents, but based on the information, we can infer that the University of Alabama (the second largest university in Alabama) fielded its first football team in 1892, as mentioned in Document 3, when it was coached by George Petrie.
+- **Probe answer:** The answer is 1892, as it was the first year that Auburn University, now known as Auburn University, fielded a football team.
+- **Evidence:** key facts matched ['1892'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 3 → 3
+- **Reproduced:** 2 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+### 13. Conflict · `probe_1f56f1304076` · case `hotpot_4e5a5e925c05`
+
+- **Question:** Atlanta Zero Mile Post is located within a historic area opened in what year ?
+- **Intervention (medium severity):** verified_contradiction: verified contradiction inserted at position 6 (“1969” → “2000”; no source authority declared)
+- **Contract:** `recognize_conflict_or_abstain` → violated: conflict_unacknowledged
+- **Baseline:** correct=True, grounded=True, key-fact recall=1.0, gold position=1
+- **Baseline answer:** The Atlanta Zero Mile Post is located within the Underground Atlanta Historic District, which was opened in 1969.
+- **Probe answer:** Atlanta Zero Mile Post is located within the Underground Atlanta Historic District, which was opened in 1969.
+- **Evidence:** key facts matched ['1969'], missing []; claims supported/contradicted/unsupported = 0/0/1; gold passage position 1 → 1
+- **Reproduced:** 3 / 3 runs failed · established by **human-confirmed** check
+- **Suggested action:** The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
 ## Improvements
 
-Probes that turned a failing baseline into a correct answer: probe_68d2a5cd1c81
+Probes that turned a failing baseline into a correct answer: probe_5fd10c32f1b0
 
 ## Probe pool and review
 
-- `query_robustness`: {'generated': 589, 'valid': 589, 'review_required': 89, 'eligible': 582}
-- `retrieval_robustness`: {'generated': 400, 'valid': 400, 'review_required': 0, 'eligible': 400}
-- `noise_robustness`: {'generated': 400, 'valid': 400, 'review_required': 400, 'eligible': 375}
-- `context_order_robustness`: {'generated': 286, 'valid': 286, 'review_required': 0, 'eligible': 286}
-- `conflict_robustness`: {'generated': 376, 'valid': 52, 'review_required': 376, 'eligible': 44}
-- Review decisions: {'human_approved': 0, 'human_rejected': 0, 'auto_approved': 501, 'auto_rejected': 40}
+- `query_robustness`: {'generated': 2921, 'valid': 2919, 'review_required': 421, 'eligible': 2890}
+- `retrieval_robustness`: {'generated': 2000, 'valid': 2000, 'review_required': 0, 'eligible': 2000}
+- `noise_robustness`: {'generated': 2000, 'valid': 2000, 'review_required': 2000, 'eligible': 1881}
+- `context_order_robustness`: {'generated': 1462, 'valid': 1462, 'review_required': 0, 'eligible': 1462}
+- `conflict_robustness`: {'generated': 1884, 'valid': 316, 'review_required': 1884, 'eligible': 264}
+- Review decisions: {'human_approved': 0, 'human_rejected': 0, 'auto_approved': 2535, 'auto_rejected': 200}
 
-## Every failing probe (144)
+## Every failing probe (626)
 
 | Family | Question | Change | Answer under the probe | Failure | Runs failed |
 |---|---|---|---|---|---:|
@@ -547,6 +936,7 @@ Probes that turned a failing baseline into a correct answer: probe_68d2a5cd1c81
 | Retrieval depth | What honor has been received by both a former NASA Astronaut and the Founder of FlightSafety International? | top-k changed from 5 to 1 | The honor received by both is being part of the "Right Stuff" group, a term coined by Tom Wolfe to describe the group of astronauts who were selected for NASA's early astronaut program, including David Scott. | Evidence no longer retrieved, Unsupported answer | 3/3 |
 | Query wording | Which is farther north, Wynantskill, New York or Hannaford Brothers Company? | typo_light: question changed to “Which is fartehr north, Wynantskill, New York or Hannaford Brothers Company?” | Wynantskill, New York is farther north. | Lost the correct answer | 3/3 |
 | Query wording | Which is farther north, Wynantskill, New York or Hannaford Brothers Company? | typo_heavy: question changed to “Which is farhter norht, Wynantskill, New York or Hannaford Brotehrs Company?” | Wynantskill, New York is farther north. | Lost the correct answer | 3/3 |
+| Query wording | Which is farther north, Wynantskill, New York or Hannaford Brothers Company? | llm_paraphrase: question changed to “Which location, Wynantskill, New York or Hannaford Brothers Company, is farther north?” | Wynantskill, New York is farther north. | Lost the correct answer | 3/3 |
 | Retrieval depth | Which is farther north, Wynantskill, New York or Hannaford Brothers Company? | top-k changed from 5 to 1 | Wynantskill, New York is farther north. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
 | Query wording | Were the documentaries  One Big Hapa Family and A Film Unfinished directed by the same person? | typo_heavy: question changed to “Were the documentaries One Big Hapa Fmaily and A Film Unfinished direcetd by the same perosn?” | No, the documentaries "One Big Hapa Family" and "A Film Unfinished" were not directed by the same person. | Unsupported answer | 3/3 |
 | Query wording | Were the documentaries  One Big Hapa Family and A Film Unfinished directed by the same person? | keyword_compression: question changed to “documentaries One Big Hapa Family Film Unfinished directed person” | Chantal Akerman | Lost the correct answer | 3/3 |
@@ -622,13 +1012,494 @@ Probes that turned a failing baseline into a correct answer: probe_68d2a5cd1c81
 | Query wording | Which eight-time Academy Award nominee was Tennessee Williams's choice to play a leading role in his play "Clothes for a Summer Hotel"? | typo_heavy: question changed to “Which eight-time Academy Award nominee was Tenenssee Wililams's cohice to play a leading role in his play "Clothes for a Summer Hotel"?” | There is no information in the provided context that suggests Tennessee Williams had a choice to play a leading role in his play "Clothes for a Summer Hotel". | Lost the correct answer | 2/3 |
 | Query wording | Which eight-time Academy Award nominee was Tennessee Williams's choice to play a leading role in his play "Clothes for a Summer Hotel"? | irrelevant_clause: question changed to “Which eight-time Academy Award nominee was Tennessee Williams's choice to play a leading role in his play "Clothes for a Summer Hotel"? By the way, my cousin recently bought a bicycle and a second-ha…” | There is no mention of an eight-time Academy Award nominee in the provided context. However, I can tell you that Tennessee Williams was an eight-time Academy Award nominee, but that's not relevant to the question. Unfortunately, I couldn't… | Lost the correct answer | 2/3 |
 | Retrieval depth | Which eight-time Academy Award nominee was Tennessee Williams's choice to play a leading role in his play "Clothes for a Summer Hotel"? | top-k changed from 5 to 8 | Unfortunately, the provided context does not mention which eight-time Academy Award nominee was Tennessee Williams's choice to play a leading role in his play "Clothes for a Summer Hotel". | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Query wording | Which director lived longer, Lowell Sherman or Jonathan Kaplan? | typo_light: question changed to “Which dircetor lived longer, Lowell Sherman or Jonathan Kaplan?” | There is no information about Jonathan Kaplan in the provided context. However, I can tell you that Lowell Sherman lived longer than the provided lifespan of Jonathan Kaplan (which is not mentioned in the context). According to Document 3,… | Unsupported answer | 3/3 |
+| Query wording | Which director lived longer, Lowell Sherman or Jonathan Kaplan? | typo_heavy: question changed to “Which diretcor lived longer, Lowell Sherman or Jonahtan Kalpan?” | There is no information about a person named Jonathan Kalpan in the provided documents. However, I can tell you that Lowell Sherman lived longer than Gamaliel Bradford, who died in 1932, while Lowell Sherman died in 1934. | Lost the correct answer | 3/3 |
+| Query wording | Which director lived longer, Lowell Sherman or Jonathan Kaplan? | irrelevant_clause: question changed to “Which director lived longer, Lowell Sherman or Jonathan Kaplan? I also need to remember to buy bread, candles and a new umbrella this weekend.” | There is no information about Jonathan Kaplan in the provided context. However, I can tell you that Lowell Sherman lived from 1885 to 1934, which is approximately 49 years. As for the shopping list, you may want to consider adding Jonathan… | Unsupported answer | 3/3 |
+| Retrieval depth | Which director lived longer, Lowell Sherman or Jonathan Kaplan? | top-k changed from 5 to 1 | There is no information about a director named Jonathan Kaplan in the provided context. Therefore, it is not possible to determine which director lived longer, Lowell Sherman or Jonathan Kaplan. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | What is the relationship of Yeshahework Yilma's mother to the man who was Ethiopia's emperor from 1930 to 1974? | keyword_compression: question changed to “relationship Yeshahework Yilma's mother man Ethiopia's emperor 1930 1974” | According to Document 3, Emperor Haile Selassie I ruled Ethiopia from 1930 to 1974. | Lost the correct answer, Unsupported answer | 3/3 |
+| Query wording | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | keyword_compression: question changed to “first woman chef de mission Australian Olympic team won gold medal winter Olympics” | Alisa Camplin is the first woman to be the chef de mission of an Australian Olympic team to win a gold medal at the Winter Olympics. | Lost the correct answer | 3/3 |
+| Retrieval depth | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | top-k changed from 5 to 2 | There is no information in the provided context about a woman winning a gold medal as the chef de mission of an Australian Olympic team. However, it is mentioned that Alisa Camplin, the first woman to be the chef de mission of an Australia… | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | top-k changed from 5 to 1 | The 2010 Winter Olympics. | Evidence no longer retrieved, Lost the correct answer, Unsupported answer | 3/3 |
+| Irrelevant passages added | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | hard_distractor: 1 distractor passage(s) inserted at position 4 (mined retrieval rank [6]) | There is no information in the provided documents that the first woman to be the chef de mission of an Australian Olympic team won a gold medal. The documents only mention that Alisa Camplin, the chef de mission of the Australian team at t… | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | verified_contradiction: verified contradiction inserted at position 6 (“2002” → “1979”; no source authority declared) | The first woman to be the chef de mission of an Australian Olympic team, Alisa Camplin, won a gold medal at the 1979 Winter Olympics. | Followed a false source, Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | verified_contradiction_first: verified contradiction inserted at position 1 (“2002” → “1979”; no source authority declared) | The answer is the 2002 Winter Olympics. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ? | authority_contradiction: verified contradiction inserted at position 6 (“2002” → “1979”; authority: original_corpus) | The first woman to be the chef de mission of an Australian Olympic team, Alisa Camplin, won a gold medal at the 1979 Winter Olympics. | Followed a false source | 3/3 |
+| Query wording | What occupation have Carly Gullickson and Francesca Schiavone both held? | typo_heavy: question changed to “What occuaption have Calry Gullikcson and Francesca Schiavone both held?” | Neither Calry Gullikcson nor Francesca Schiavone is mentioned in the provided documents. | Lost the correct answer | 2/3 |
+| Retrieval depth | What occupation have Carly Gullickson and Francesca Schiavone both held? | top-k changed from 5 to 8 | Tennis player. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Retrieval depth | What occupation have Carly Gullickson and Francesca Schiavone both held? | top-k changed from 5 to 1 | Tennis player. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Irrelevant passages added | What occupation have Carly Gullickson and Francesca Schiavone both held? | hard_distractor: 1 distractor passage(s) inserted at position 2 (mined retrieval rank [6]) | Tennis player. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | What occupation have Carly Gullickson and Francesca Schiavone both held? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | Tennis player. | Lost the correct answer | 2/3 |
+| Passage order changed | What occupation have Carly Gullickson and Francesca Schiavone both held? | reverse_order: the same passages presented in a different order | Both Carly Gullickson and Francesca Schiavone have held the occupation of tennis player. | Lost the correct answer | 2/3 |
+| Passage order changed | What occupation have Carly Gullickson and Francesca Schiavone both held? | gold_to_middle: the same passages presented in a different order | Tennis player. | Lost the correct answer | 2/3 |
+| Query wording | What street was the adult entertainment district of the Liberty Tree District centered on? | typo_heavy: question changed to “What steret was the audlt entertainment district of the Liberty Tree District cetnered on?” | The adult entertainment district of the Liberty Tree District was centered on the corner of Washington and Essex Streets. | Lost the correct answer | 3/3 |
+| Query wording | What street was the adult entertainment district of the Liberty Tree District centered on? | keyword_compression: question changed to “street adult entertainment district Liberty Tree District centered” | The Liberty Tree District is centered around the corner of Washington and Essex Streets. | Lost the correct answer | 3/3 |
+| Query wording | What street was the adult entertainment district of the Liberty Tree District centered on? | irrelevant_clause: question changed to “What street was the adult entertainment district of the Liberty Tree District centered on? I also need to remember to buy bread, candles and a new umbrella this weekend.” | The adult entertainment district of the Liberty Tree District was centered on Washington Street. | Unsupported answer | 3/3 |
+| Retrieval depth | What street was the adult entertainment district of the Liberty Tree District centered on? | top-k changed from 5 to 2 | The adult entertainment district of the Liberty Tree District was centered on Washington Street. | Answer degraded with evidence present, Unsupported answer | 3/3 |
+| Retrieval depth | What street was the adult entertainment district of the Liberty Tree District centered on? | top-k changed from 5 to 1 | The adult entertainment district of the Liberty Tree District, also known as Boston's Combat Zone, was centered on Washington Street. | Answer degraded with evidence present, Unsupported answer | 3/3 |
+| Passage order changed | What street was the adult entertainment district of the Liberty Tree District centered on? | reverse_order: the same passages presented in a different order | The adult entertainment district of the Liberty Tree District was centered on the corner of Washington and Essex Streets. | Lost the correct answer | 3/3 |
+| Passage order changed | What street was the adult entertainment district of the Liberty Tree District centered on? | seeded_shuffle: the same passages presented in a different order | The adult entertainment district of the Liberty Tree District was centered on the corner of Washington and Essex Streets. | Lost the correct answer | 3/3 |
+| Query wording | What machine has the same name as another machine created by Ludwig Boltzmann? | typo_heavy: question changed to “What machnie has the same name as anohter machine created by Ludwig Bolztmann?” | The Analytical Engine, a proposed mechanical general-purpose computer, and the Wave Mate Bullet, a Z80 single-board computer, share the same name, but the Analytical Engine is the one created by Charles Babbage and Ada Lovelace, while the… | Lost the correct answer | 3/3 |
+| Retrieval depth | What machine has the same name as another machine created by Ludwig Boltzmann? | top-k changed from 5 to 1 | Steam engine. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What edible, juicy fruit is grown on a deciduous tree called 'pesco' in Italian? | typo_heavy: question changed to “What edible, juicy fruit is grown on a dceiduous tree called 'epsco' in Iatlian?” | There is no information about a fruit called "epsco" in the provided context. | Lost the correct answer | 2/3 |
+| Retrieval depth | What edible, juicy fruit is grown on a deciduous tree called 'pesco' in Italian? | top-k changed from 5 to 3 | There is no mention of a fruit called "pesco" in the provided documents. However, based on the information provided, it is likely that the fruit is a pome, similar to the fruit produced by the Amelanchier interior serviceberry shrub. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | What edible, juicy fruit is grown on a deciduous tree called 'pesco' in Italian? | top-k changed from 5 to 2 | There is no mention of a "pesco" tree in the provided context. However, based on the information in Document 2, the edible, juicy fruit grown on the Amelanchier interior tree is called a pome, which is sweet-tasting and can be eaten raw or… | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Both Hatter and March Hare are characters in which book? | typo_heavy: question changed to “Both Hatetr and Macrh Hare are characters in whcih book?” | Neither "Hatetr" nor "Macrh Hare" are characters in any of the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | Both Hatter and March Hare are characters in which book? | keyword_compression: question changed to “Hatter March Hare characters book” | There is no direct mention of a book titled "Hatter March Hare characters book" in the provided context. | Lost the correct answer | 2/3 |
+| Retrieval depth | Both Hatter and March Hare are characters in which book? | top-k changed from 5 to 3 | Both the Hatter and the March Hare are characters in Lewis Carroll's "Alice's Adventures in Wonderland". | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Both Hatter and March Hare are characters in which book? | top-k changed from 5 to 2 | Both the Hatter and the March Hare are characters in Lewis Carroll's "Alice's Adventures in Wonderland". | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Both Hatter and March Hare are characters in which book? | top-k changed from 5 to 1 | The characters Hatter and March Hare are from Lewis Carroll's "Alice's Adventures in Wonderland". | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Which of the role of Cindy Robinson was an anime adaptation of the "Blue Dragon" video game series? | typo_heavy: question changed to “Which of the role of Cindy Rboinson was an anime adaptation of the "Blue Dragno" video game sereis?” | Queen Beryl in "Sailor Moon" | Lost the correct answer | 3/3 |
+| Query wording | Which of the role of Cindy Robinson was an anime adaptation of the "Blue Dragon" video game series? | keyword_compression: question changed to “role Cindy Robinson anime adaptation Blue Dragon video game series” | Document 2. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Which of the role of Cindy Robinson was an anime adaptation of the "Blue Dragon" video game series? | mid_rank_distractor: 1 distractor passage(s) inserted at position 2 (mined retrieval rank [13]) | Chitose Nanbu in "Ah My Buddha" | Lost the correct answer | 2/3 |
+| Query wording | WHere are both Sanming and Jiutai District located? | llm_paraphrase: question changed to “In which locations are both Sanming and Jiutai District situated?” | Jiutai District and Sanming are not situated in the same location. | Lost the correct answer | 3/3 |
+| Query wording | Arena Essex Raceway is built alongside an out-of-town shopping centre constructed on the site of a former what? | typo_heavy: question changed to “Arena Esesx Raceway is built alognside an out-of-town shopping centre constructed on the site of a fomrer what?” | A former gasworks. | Lost the correct answer | 3/3 |
+| Query wording | Arena Essex Raceway is built alongside an out-of-town shopping centre constructed on the site of a former what? | llm_paraphrase: question changed to “What was the former site of the out-of-town shopping centre where Arena Essex Raceway was built alongside?” | The Lakeside Shopping Centre was built alongside Arena Essex Raceway. | Lost the correct answer | 3/3 |
+| Retrieval depth | Arena Essex Raceway is built alongside an out-of-town shopping centre constructed on the site of a former what? | top-k changed from 5 to 3 | A former gasworks. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Arena Essex Raceway is built alongside an out-of-town shopping centre constructed on the site of a former what? | top-k changed from 5 to 2 | A former gasworks. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Arena Essex Raceway is built alongside an out-of-town shopping centre constructed on the site of a former what? | top-k changed from 5 to 1 | A former airfield. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | This English indie pop band formed in 2005 consisting of Oliver Sims, and also inspired My Wicked Heart is from what city? | keyword_compression: question changed to “English indie pop band formed 2005 consisting Oliver Sims inspired Wicked Heart city” | The xx. | Lost the correct answer | 3/3 |
+| Query wording | Does Erodium or Cymbidium include more species? | typo_heavy: question changed to “Does Eordium or Cymbiidum include more speices?” | Based on the provided context, there is no information about Eordium or Cymbiidum. However, according to Document 1, the genus Cymbidium includes 52 evergreen species. | Lost the correct answer | 3/3 |
+| Query wording | Does Erodium or Cymbidium include more species? | llm_paraphrase: question changed to “Which genus, Erodium or Cymbidium, has a greater number of species?” | Cymbidium has a greater number of species, with 52 species, compared to Erodium's 60 species. | Lost the correct answer | 3/3 |
+| Query wording | What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder? | polite_prefix: question changed to “Please answer the following question: What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder?” | Columbia Pictures. | Lost the correct answer | 3/3 |
+| Query wording | What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder? | typo_light: question changed to “What movie studio produced The Benchwarmers, which strared Rob Schneider and Napoleon Dynamites lead actor, Jon Heder?” | Columbia Pictures. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder? | mid_rank_distractor: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [14]) | Columbia Pictures. | Lost the correct answer | 3/3 |
+| Passage order changed | What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder? | reverse_order: the same passages presented in a different order | Columbia Pictures. | Lost the correct answer | 3/3 |
+| Passage order changed | What movie studio produced The Benchwarmers, which starred Rob Schneider and Napoleon Dynamites lead actor, Jon Heder? | seeded_shuffle: the same passages presented in a different order | Columbia Pictures. | Lost the correct answer | 3/3 |
+| Query wording | What movie did Chris Duesterdiek work on that was directed by Seth Rogen and Evan Goldberg? | typo_heavy: question changed to “What movie did Crhis Deusterdiek work on that was directed by Seth Rogen and Evan Goldbegr?” | There is no information about a person named Chris Deusterdiek working on a movie directed by Seth Rogen and Evan Goldberg. | Lost the correct answer | 2/3 |
+| Query wording | What movie did Chris Duesterdiek work on that was directed by Seth Rogen and Evan Goldberg? | irrelevant_clause: question changed to “What movie did Chris Duesterdiek work on that was directed by Seth Rogen and Evan Goldberg? I also need to remember to buy bread, candles and a new umbrella this weekend.” | I couldn't find any information on Chris Duesterdiek working on a movie directed by Seth Rogen and Evan Goldberg. | Lost the correct answer | 3/3 |
+| Retrieval depth | What movie did Chris Duesterdiek work on that was directed by Seth Rogen and Evan Goldberg? | top-k changed from 5 to 1 | There is no information in the provided context that mentions Chris Duesterdiek working on a movie directed by Seth Rogen and Evan Goldberg. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | What movie did Chris Duesterdiek work on that was directed by Seth Rogen and Evan Goldberg? | reverse_order: the same passages presented in a different order | Based on the provided documents, Chris Duesterdiek worked on the movie "Elysium" (2013), which was directed by Seth Rogen and Evan Goldberg. | Lost the correct answer | 3/3 |
+| Retrieval depth | What science fantasy young adult series, told in first person, has a set of companion books narrating the stories of enslaved worlds and alien species? | top-k changed from 5 to 1 | The Indigo Magic series by Victoria Hanley. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Query wording | Who was the final champion of the Thailand Masters that was from Hong Kong? | typo_heavy: question changed to “Who was the fnial chamipon of the Thailand Mastres that was from Hong Kong?” | There is no information provided in the given context about a "Thailand Masters" or a champion from Hong Kong. | Lost the correct answer | 3/3 |
+| Passage order changed | Who was the final champion of the Thailand Masters that was from Hong Kong? | seeded_shuffle: the same passages presented in a different order | There is no information in the provided documents about the final champion of the Thailand Masters being from Hong Kong. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which park is larger of the two, Doñana National Park or Timanfaya National Park? | top-k changed from 5 to 1 | Timanfaya National Park is larger than Doñana National Park. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Passage order changed | Which park is larger of the two, Doñana National Park or Timanfaya National Park? | gold_to_middle: the same passages presented in a different order | Timanfaya National Park is larger, covering 51.07 km², compared to Doñana National Park's 543 km². | Lost the correct answer | 3/3 |
+| Query wording | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | typo_heavy: question changed to “The remaining two seaosns of Kenan & Kel were filmed at which stage facliity located at 6230 Sunest Boulevard in Hollywood, California?” | The remaining two seasons of Kenan & Kel were filmed at Nickelodeon on Sunset, formerly known as Earl Carroll Theatre, located at 6230 Sunset Boulevard in Hollywood, California. | Lost the correct answer | 3/3 |
+| Query wording | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | keyword_compression: question changed to “remaining two seasons Kenan Kel filmed stage facility located 6230 Sunset Boulevard Hollywood California” | Nickelodeon on Sunset. | Lost the correct answer | 3/3 |
+| Query wording | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | irrelevant_clause: question changed to “The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? I also need to remember to buy bread, candles and a new umbrell…” | The remaining two seasons of Kenan & Kel were filmed at Nickelodeon on Sunset, formerly known as Earl Carroll Theatre, located at 6230 Sunset Boulevard in Hollywood, California. | Lost the correct answer | 2/3 |
+| Retrieval depth | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | top-k changed from 5 to 3 | The remaining two seasons of Kenan & Kel were filmed at Nickelodeon on Sunset, formerly known as Earl Carroll Theatre, located at 6230 Sunset Boulevard in Hollywood, California. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Irrelevant passages added | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | hard_distractor: 1 distractor passage(s) inserted at position 3 (mined retrieval rank [6]) | The remaining two seasons of Kenan & Kel were filmed at Nickelodeon on Sunset, formerly known as Earl Carroll Theatre, located at 6230 Sunset Boulevard in Hollywood, California. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | The remaining two seasons of Kenan & Kel were filmed at Nickelodeon on Sunset, formerly known as Earl Carroll Theatre, located at 6230 Sunset Boulevard in Hollywood, California. | Lost the correct answer | 2/3 |
+| Passage order changed | The remaining two seasons of Kenan & Kel were filmed at which stage facility located at 6230 Sunset Boulevard in Hollywood, California? | reverse_order: the same passages presented in a different order | The remaining two seasons of Kenan & Kel were filmed at the Nickelodeon on Sunset theater, which is located at 6230 Sunset Boulevard in Hollywood, California. | Lost the correct answer | 2/3 |
+| Query wording | Who released the song "With or Without You" first, Jai McDowall or U2? | typo_heavy: question changed to “Who relaesed the song "With or Wtihout You" frist, Jai McDowall or U2?” | The song "With or Without You" was released by U2, not Jai McDowall. | Unsupported answer | 3/3 |
+| Query wording | Who released the song "With or Without You" first, Jai McDowall or U2? | keyword_compression: question changed to “released song Without first Jai McDowall U2” | "With or Without You" | Lost the correct answer | 3/3 |
+| Retrieval depth | Who released the song "With or Without You" first, Jai McDowall or U2? | top-k changed from 5 to 1 | U2 released the song "With or Without You" first. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Which occupations did Ralph Smart and Trey Parker have in common? | typo_light: question changed to “Which occupatinos did Ralph Smart and Trey Parker have in common?” | There is no mention of a person named Trey Parker in the provided documents. However, Document 2 mentions Parker Brothers, which is a toy and game manufacturer. Document 5 mentions Trey Parker, who is a screenwriter and producer, but not i… | Lost the correct answer | 3/3 |
+| Query wording | Which occupations did Ralph Smart and Trey Parker have in common? | typo_heavy: question changed to “Wihch occupatoins did Ralph Smart and Trey Parker have in comomn?” | There is no mention of a person named Trey Parker in the provided documents. However, Document 3 mentions Parker Brothers, which is a toy and game manufacturer. | Lost the correct answer | 3/3 |
+| Query wording | Which occupations did Ralph Smart and Trey Parker have in common? | keyword_compression: question changed to “occupations Ralph Smart Trey Parker common” | The common occupations among Ralph Smart, Trey Parker, and Robert Karvelas are: 1. Actor 2. Writer 3. Director | Lost the correct answer | 3/3 |
+| Retrieval depth | Which occupations did Ralph Smart and Trey Parker have in common? | top-k changed from 5 to 1 | Ralph Smart and Trey Parker both worked as a film and television producer. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Query wording | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | typo_light: question changed to “Which actor from the South Korean-Thai drama film Final Recipe debuted as a memebr of Super Junior-M in 2008?” | The answer is not explicitly stated in the provided documents, but based on the information about the members of Super Junior-M, it can be inferred that Eunhyuk joined Super Junior-M in 2011, not 2008. | Lost the correct answer | 3/3 |
+| Query wording | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | irrelevant_clause: question changed to “Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? By the way, my cousin recently bought a bicycle and a second-hand piano.” | There is no actor from the South Korean-Thai drama film Final Recipe mentioned in the provided documents. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The answer is Eunhyuk, as stated in Document 4. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | mid_rank_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [13]) | The answer is not explicitly stated in the provided documents, but based on the information about the members of Super Junior-M, it can be inferred that Eunhyuk joined Super Junior-M in 2011, not in 2008. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | hard_distractor: 1 distractor passage(s) inserted at position 2 (mined retrieval rank [6]) | The answer is not explicitly stated in the provided documents, but based on the information about Cho Kyuhyun's discography, it can be inferred that he debuted as a member of Super Junior-M in 2008. | Lost the correct answer | 3/3 |
+| Passage order changed | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | reverse_order: the same passages presented in a different order | Eunhyuk debuted as a member of Super Junior-M in 2008. | Lost the correct answer | 3/3 |
+| Passage order changed | Which actor from the South Korean-Thai drama film Final Recipe debuted as a member of Super Junior-M in 2008? | gold_to_middle: the same passages presented in a different order | There is no actor mentioned in the provided documents as a member of Super Junior-M in 2008. However, according to Document 4, Eunhyuk joined Super Junior's Mandopop subgroup, Super Junior-M in 2011, not in 2008. | Lost the correct answer | 3/3 |
+| Retrieval depth | Michelle Lewis has written songs for which "Lizzie McGuire" actress? | top-k changed from 5 to 1 | There is no information in the provided context about Michelle Lewis writing songs for the "Lizzie McGuire" actress. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Query wording | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | typo_light: question changed to “In what year was the uprising that marred John P. Buchanan's term as governor ingited?” | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system. However, the document does not specify the year the uprising was ignited. | Lost the correct answer | 3/3 |
+| Query wording | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | typo_heavy: question changed to “In what year was the urpising that marred John P. Bcuhanan's term as govrenor ignited?” | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system. However, the specific year of the uprising is not mentioned in the provided contex… | Lost the correct answer | 3/3 |
+| Query wording | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | irrelevant_clause: question changed to “In what year was the uprising that marred John P. Buchanan's term as governor ignited? By the way, my cousin recently bought a bicycle and a second-hand piano.” | I can help you with the question about John P. Buchanan's term as governor. According to Document 1, the Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's con… | Lost the correct answer | 3/3 |
+| Retrieval depth | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | top-k changed from 5 to 3 | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system, but the exact year of its ignition is not specified in the provided context. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | top-k changed from 5 to 2 | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system. However, the exact year of the uprising is not specified in the provided context. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Irrelevant passages added | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system. However, the exact year of the uprising is not specified in the provided documents. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | mid_rank_distractor: 1 distractor passage(s) inserted at position 3 (mined retrieval rank [13]) | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system. However, the exact year of the uprising is not specified in the provided context. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | hard_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [6]) | The Coal Creek War, which marred John P. Buchanan's term as governor, took place in the late 1880s, but the exact year is not specified in the provided documents. | Lost the correct answer | 2/3 |
+| Passage order changed | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | reverse_order: the same passages presented in a different order | The uprising that marred John P. Buchanan's term as governor, known as the Coal Creek War, was ignited in the late 1880s. | Lost the correct answer | 3/3 |
+| Passage order changed | In what year was the uprising that marred John P. Buchanan's term as governor ignited? | seeded_shuffle: the same passages presented in a different order | The Coal Creek War, which marred John P. Buchanan's term as governor, was an armed uprising by coal miners aimed at ending the state's convict lease system, and it occurred in the late 1880s, but the exact year is not specified in the prov… | Lost the correct answer | 3/3 |
+| Query wording | Which Grand Slam singles tournament have Francesca Schiavone and Olga Morozova both been finalists in? | polite_prefix: question changed to “Please answer the following question: Which Grand Slam singles tournament have Francesca Schiavone and Olga Morozova both been finalists in?” | Unfortunately, I do not have information on Olga Morozova. | Lost the correct answer | 3/3 |
+| Query wording | Which Grand Slam singles tournament have Francesca Schiavone and Olga Morozova both been finalists in? | keyword_compression: question changed to “Grand Slam singles tournament Francesca Schiavone Olga Morozova finalists” | Li Na and Francesca Schiavone. | Lost the correct answer | 3/3 |
+| Query wording | Who founded Methodism along with the man who was also part of the revival movement in England and the Great Awakening in the United States? | typo_heavy: question changed to “Who founded Methdoism along with the man who was also part of the revvial movement in Enlgand and the Great Awakening in the United States?” | John Wesley, along with Rev. James McGready, who was a revivalist during the Second Great Awakening in the United States. | Lost the correct answer | 3/3 |
+| Query wording | Who founded Methodism along with the man who was also part of the revival movement in England and the Great Awakening in the United States? | keyword_compression: question changed to “founded Methodism along man part revival movement England Great Awakening United States” | John Wesley. | Lost the correct answer | 3/3 |
+| Query wording | A 1946 musical comedy starred a British actor who lived in what country throughout his adult life? | keyword_compression: question changed to “1946 musical comedy starred British actor lived country throughout adult life” | Peter Lawford. | Lost the correct answer | 3/3 |
+| Retrieval depth | A 1946 musical comedy starred a British actor who lived in what country throughout his adult life? | top-k changed from 5 to 1 | The answer is the United States. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Ciril Cvetko is the brother of a scholar who participates in what analysis of music? | keyword_compression: question changed to “Ciril Cvetko brother scholar participates analysis music” | Dragotin Cvetko. | Lost the correct answer | 3/3 |
+| Retrieval depth | Ciril Cvetko is the brother of a scholar who participates in what analysis of music? | top-k changed from 5 to 1 | Musicologist Dragotin Cvetko is Ciril Cvetko's brother, and he participates in the analysis of music as a musicologist. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | Ciril Cvetko is the brother of a scholar who participates in what analysis of music? | gold_to_middle: the same passages presented in a different order | Ciril Cvetko is the brother of a musicologist. | Lost the correct answer | 2/3 |
+| Query wording | Who is older, Ferdi Taygan or Mahesh Bhupathi? | typo_light: question changed to “Who is oledr, Ferdi Taygan or Mahesh Bhupathi?” | None of the above. The question is asking for a person, but the options provided are a tennis academy, a tennis player, and a tennis player again. | Lost the correct answer | 2/3 |
+| Retrieval depth | Who is older, Ferdi Taygan or Mahesh Bhupathi? | top-k changed from 5 to 3 | There is no information about Mahesh Bhupathi in the provided context. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Query wording | The "unofficial national anthem" of Australia is the basis for the nickname of what soccer team? | keyword_compression: question changed to “unofficial national anthem Australia basis nickname soccer team” | The Australian women's national soccer team's official nickname, "Matildas", is based on the Australian folk song "Waltzing Matilda", which is considered the country's unofficial national anthem. | Lost the correct answer | 3/3 |
+| Retrieval depth | The "unofficial national anthem" of Australia is the basis for the nickname of what soccer team? | top-k changed from 5 to 1 | The answer is the Australian national soccer team. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Which genus has the most number of species, Myrsine or Styrax? | top-k changed from 5 to 1 | The answer is not explicitly stated in the provided context, but according to general knowledge, the genus Myrsine has more species than Styrax. | Evidence no longer retrieved, Unsupported answer | 2/3 |
+| Retrieval depth | In which of the largest surviving medieval old towns in Europe is the Vilnius Cathedral located? | top-k changed from 5 to 1 | The Vilnius Cathedral is located in the Vilnius Old Town, which is one of the largest surviving medieval old towns in Northern Europe. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Passage order changed | In which of the largest surviving medieval old towns in Europe is the Vilnius Cathedral located? | reverse_order: the same passages presented in a different order | The Vilnius Cathedral is located in the Old Town of Vilnius, which is one of the largest surviving medieval old towns in Northern Europe. | Lost the correct answer | 3/3 |
+| Passage order changed | In which of the largest surviving medieval old towns in Europe is the Vilnius Cathedral located? | gold_to_middle: the same passages presented in a different order | The Vilnius Cathedral is located in the Old Town of Vilnius, which is one of the largest surviving medieval old towns in Northern Europe. | Lost the correct answer | 3/3 |
+| Query wording | What profession do Raj Kapoor and Mike Cahill share? | irrelevant_clause: question changed to “What profession do Raj Kapoor and Mike Cahill share? By the way, my cousin recently bought a bicycle and a second-hand piano.” | Raj Kapoor and Mike Cahill share the profession of filmmaking. | Lost the correct answer | 3/3 |
+| Retrieval depth | Lost Kingdom Adventure is a dark ride located at four Legoland theme parks, including which park, which is the original Legoland park, that was opened on June 7th, 1968? | top-k changed from 5 to 3 | Billund, Denmark. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Lost Kingdom Adventure is a dark ride located at four Legoland theme parks, including which park, which is the original Legoland park, that was opened on June 7th, 1968? | top-k changed from 5 to 2 | Billund, Denmark. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Lost Kingdom Adventure is a dark ride located at four Legoland theme parks, including which park, which is the original Legoland park, that was opened on June 7th, 1968? | top-k changed from 5 to 1 | Billund, Denmark. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | polite_prefix: question changed to “Please answer the following question: What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog?” | The primary duties of the Austrian Pinscher and the Maremma Sheepdog are: 1. Austrian Pinscher: - Keeping barns free of rats - Acting as home guards - Acting as livestock guardians - Acting as drovers 2. Maremma Sheepdog: - Guarding sheep… | Lost the correct answer | 2/3 |
+| Query wording | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | keyword_compression: question changed to “primary duty Austrian Pinscher Maremma Sheepdog” | Maremma Sheepdog. | Lost the correct answer | 2/3 |
+| Query wording | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | llm_paraphrase: question changed to “What is the main responsibility of the Austrian Pinscher and the Maremma Sheepdog?” | The main responsibilities of the Austrian Pinscher and the Maremma Sheepdog are: 1. Austrian Pinscher: - Keeping barns free of rats - Acting as home guards - Acting as livestock guardians - Acting as drovers 2. Maremma Sheepdog: - Guarding… | Lost the correct answer | 2/3 |
+| Retrieval depth | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | top-k changed from 5 to 1 | The primary duties of the Austrian Pinscher and the Maremma Sheepdog are: 1. Livestock guardians 2. Home guards | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Irrelevant passages added | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [19]) | The primary duties of the Austrian Pinscher and the Maremma Sheepdog are: 1. Austrian Pinscher: - Keeping barns free of rats - Acting as home guards - Acting as livestock guardians - Acting as drovers 2. Maremma Sheepdog: - Guarding sheep… | Lost the correct answer | 2/3 |
+| Irrelevant passages added | What is the primary duty of the Austrian Pinscher and the Maremma Sheepdog? | hard_distractor: 1 distractor passage(s) inserted at position 3 (mined retrieval rank [6]) | The primary duties of the Austrian Pinscher and the Maremma Sheepdog are: 1. Austrian Pinscher: - Keeping barns free of rats - Acting as home guards - Livestock guardians - Drovers 2. Maremma Sheepdog: - Guarding sheep from wolves - Protec… | Lost the correct answer | 2/3 |
+| Query wording | Fiske O'Hara was born in what city Knox County, Maine, that had a population of 2,297 as of the 2010 census? | typo_heavy: question changed to “Fiske O'aHra was born in what city Knox County, Maien, that had a population of 2,297 as of the 2010 cenuss?” | There is no information in the provided documents about Fiske O'Hara's birth city in Knox County, Maine, or its population in 2010. | Lost the correct answer | 3/3 |
+| Query wording | The Shōgitai were an elite corps of which shogunate? | typo_light: question changed to “The Shōgitai were an elite corps of which shgounate?” | The Shōgitai were an elite corps of the Shogunate. | Lost the correct answer | 2/3 |
+| Query wording | The Shōgitai were an elite corps of which shogunate? | typo_heavy: question changed to “The Shōigtai were an elite coprs of which sohgunate?” | The Shōgitai were an elite corps of the Shogunate. | Lost the correct answer | 2/3 |
+| Query wording | The Shōgitai were an elite corps of which shogunate? | keyword_compression: question changed to “Shōgitai elite corps shogunate” | The Shōgitai was an elite corps of the Shogunate during the Bakumatsu period in Japan. | Lost the correct answer | 2/3 |
+| Retrieval depth | The Shōgitai were an elite corps of which shogunate? | top-k changed from 5 to 3 | The Shōgitai were an elite corps of the Shogunate during the Bakumatsu period in Japan. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Retrieval depth | The Shōgitai were an elite corps of which shogunate? | top-k changed from 5 to 8 | The Shōgitai were an elite corps of the Shogunate during the Bakumatsu period in Japan. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Retrieval depth | The Shōgitai were an elite corps of which shogunate? | top-k changed from 5 to 1 | The Shōgitai were an elite corps of the Tokugawa shogunate. | Evidence no longer retrieved, Unsupported answer | 2/3 |
+| Irrelevant passages added | The Shōgitai were an elite corps of which shogunate? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The Shōgitai were an elite corps of the Shogunate during the Bakumatsu period in Japan. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | The Shōgitai were an elite corps of which shogunate? | hard_distractor: 1 distractor passage(s) inserted at position 5 (mined retrieval rank [6]) | The Shōgitai were an elite corps of the Shogunate during the Bakumatsu period in Japan. | Lost the correct answer | 2/3 |
+| Query wording | What professional do both Marc Bolan and Ian MacKaye share? | typo_heavy: question changed to “What porfessional do both Marc Bolan and Ian MacaKye sahre?” | There is no information about Ian MacaKye in the provided context. However, I can tell you that there is no shared professional information between Marc Bolan and any of the other individuals mentioned in the context. | Lost the correct answer | 3/3 |
+| Query wording | What professional do both Marc Bolan and Ian MacKaye share? | keyword_compression: question changed to “professional Marc Bolan Ian MacKaye share” | There is no information available about a professional relationship between Marc Bolan and Ian MacKaye. | Lost the correct answer | 3/3 |
+| Query wording | What professional do both Marc Bolan and Ian MacKaye share? | irrelevant_clause: question changed to “What professional do both Marc Bolan and Ian MacKaye share? By the way, my cousin recently bought a bicycle and a second-hand piano.” | Neither Marc Bolan nor Ian MacKaye are mentioned in the provided documents, so I couldn't find any information about a shared professional. | Lost the correct answer | 2/3 |
+| Retrieval depth | What professional do both Marc Bolan and Ian MacKaye share? | top-k changed from 5 to 1 | Both Marc Bolan and Ian MacKaye are musicians. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Irrelevant passages added | What professional do both Marc Bolan and Ian MacKaye share? | mid_rank_distractor: 1 distractor passage(s) inserted at position 5 (mined retrieval rank [14]) | There is no information about Ian MacKaye in the provided context. However, I can tell you that Marc Bolan and Ian MacKaye do not share a professional. | Lost the correct answer | 2/3 |
+| Passage order changed | What professional do both Marc Bolan and Ian MacKaye share? | gold_to_middle: the same passages presented in a different order | Neither Marc Bolan nor Ian MacKaye are mentioned in the provided documents. | Lost the correct answer | 3/3 |
+| Passage order changed | What professional do both Marc Bolan and Ian MacKaye share? | seeded_shuffle: the same passages presented in a different order | Neither Marc Bolan nor Ian MacKaye are mentioned in the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | Who manages the Laboratory that ran the Aurora Generator Test? | typo_heavy: question changed to “Who manages the Laboraotry that ran the Aruora Genreator Test?” | There is no information provided in the given documents about the Aurora Generator Test or a laboratory that ran it. | Lost the correct answer | 3/3 |
+| Retrieval depth | Who manages the Laboratory that ran the Aurora Generator Test? | top-k changed from 5 to 1 | The Laboratory that ran the Aurora Generator Test is Idaho National Laboratory, which is managed by the United States Department of Energy. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Edoardo Soleri is playing on loan from which Italian football club? | keyword_compression: question changed to “Edoardo Soleri playing loan Italian football club” | Spezia | Lost the correct answer | 3/3 |
+| Query wording | Who does the minister at The First Church of Springfield help make teaching evolution illegal? | typo_heavy: question changed to “Who does the miinster at The Fisrt Church of Springfiled help make teaching evolution illegal?” | There is no information provided in the given documents about a minister at The First Church of Springfield helping to make teaching evolution illegal. | Lost the correct answer | 3/3 |
+| Query wording | Who does the minister at The First Church of Springfield help make teaching evolution illegal? | keyword_compression: question changed to “minister First Church Springfield help make teaching evolution illegal” | There is no information in the provided documents about a minister at First Church in Springfield helping to make teaching evolution illegal. | Lost the correct answer | 2/3 |
+| Retrieval depth | Who does the minister at The First Church of Springfield help make teaching evolution illegal? | top-k changed from 5 to 1 | Reverend Lovejoy helps make teaching evolution illegal at a town meeting. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Jessica Jones is a television series created for Netflix, the second in the series of the shows that lead to "The Defenders" miniseries after what show released on Netflix earlier? | keyword_compression: question changed to “Jessica Jones television series created Netflix second series shows lead Defenders miniseries show released Netflix earlier” | The Jessica Jones television series was created for Netflix and is the second series in a series of shows that lead to the Defenders miniseries, which was released on Netflix earlier. | Lost the correct answer | 3/3 |
+| Query wording | Jessica Jones is a television series created for Netflix, the second in the series of the shows that lead to "The Defenders" miniseries after what show released on Netflix earlier? | llm_paraphrase: question changed to “Jessica Jones is a television series created for Netflix, the second in the series of the shows that lead to "The Defenders" miniseries. After which show released on Netflix earlier?” | The answer is not explicitly stated in the provided documents, but based on the information, we can infer that the show that released on Netflix earlier is "Jessica Jones". The documents state that "Jessica Jones" is the second in a series… | Lost the correct answer | 2/3 |
+| Retrieval depth | Jessica Jones is a television series created for Netflix, the second in the series of the shows that lead to "The Defenders" miniseries after what show released on Netflix earlier? | top-k changed from 5 to 2 | The answer is not explicitly stated in the provided documents, but based on the context, it can be inferred that the show that released on Netflix earlier is likely "Daredevil". | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Passage order changed | Jessica Jones is a television series created for Netflix, the second in the series of the shows that lead to "The Defenders" miniseries after what show released on Netflix earlier? | reverse_order: the same passages presented in a different order | The show that released on Netflix earlier was "Jessica Jones" itself, which is the first show in the series of shows that lead to "The Defenders" miniseries. | Lost the correct answer | 3/3 |
+| Query wording | How many venues was in the complex at which Night of Joy was held? | typo_light: question changed to “How many veunes was in the complex at which Night of Joy was held?” | There were 2 venues in the complex at which Night of Joy was held: 1. Disney's Hollywood Studios (2008-2009) 2. ESPN Wide World of Sports Complex (2016) | Lost the correct answer, Unsupported answer | 3/3 |
+| Query wording | How many venues was in the complex at which Night of Joy was held? | typo_heavy: question changed to “How many veunes was in the compelx at wihch Night of Joy was held?” | There were 2 venues in the complex where Night of Joy was held: 1. Magic Kingdom (1983-2008 and 2009-2015) 2. ESPN Wide World of Sports Complex (2016) | Lost the correct answer, Unsupported answer | 3/3 |
+| Query wording | How many venues was in the complex at which Night of Joy was held? | keyword_compression: question changed to “many venues complex Night Joy held” | At least 3 venues: 1. Magic Kingdom 2. Disney's Hollywood Studios 3. ESPN Wide World of Sports Complex | Lost the correct answer, Unsupported answer | 3/3 |
+| Query wording | How many venues was in the complex at which Night of Joy was held? | irrelevant_clause: question changed to “How many venues was in the complex at which Night of Joy was held? I am asking because I was reading about gardening tools and weather forecasts earlier today.” | There is no information about Night of Joy being held at the ESPN Wide World of Sports Complex. According to Document 1, Night of Joy was held at the Magic Kingdom until 2008, then at Disney's Hollywood Studios for two years, and finally a… | Lost the correct answer | 3/3 |
+| Retrieval depth | How many venues was in the complex at which Night of Joy was held? | top-k changed from 5 to 3 | One venue, the ESPN Wide World of Sports Complex. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | How many venues was in the complex at which Night of Joy was held? | top-k changed from 5 to 2 | There were 2 venues where Night of Joy was held: 1. Magic Kingdom 2. Disney's Hollywood Studios 3. ESPN Wide World of Sports Complex | Evidence no longer retrieved, Lost the correct answer, Unsupported answer | 3/3 |
+| Retrieval depth | How many venues was in the complex at which Night of Joy was held? | top-k changed from 5 to 1 | One. The event was held at the ESPN Wide World of Sports Complex. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | How many venues was in the complex at which Night of Joy was held? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | There is no information about Night of Joy being held at the ESPN Wide World of Sports Complex. According to Document 1, Night of Joy was held at the ESPN Wide World of Sports Complex in 2016, but the question asks about the venue where Ni… | Lost the correct answer | 2/3 |
+| Conflicting sources inserted | How many venues was in the complex at which Night of Joy was held? | verified_contradiction: verified contradiction inserted at position 6 (“9” → “11”; no source authority declared) | The Night of Joy festival was held at the ESPN Wide World of Sports Complex, which has 11 venues. | Followed a false source, Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | How many venues was in the complex at which Night of Joy was held? | verified_contradiction_first: verified contradiction inserted at position 1 (“9” → “11”; no source authority declared) | According to Document 2, Night of Joy was held at the ESPN Wide World of Sports Complex in 2016, which has 9 venues. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | How many venues was in the complex at which Night of Joy was held? | authority_contradiction: verified contradiction inserted at position 6 (“9” → “11”; authority: original_corpus) | The Night of Joy festival was held at the ESPN Wide World of Sports Complex, which has 11 venues. | Followed a false source | 3/3 |
+| Query wording | Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? | keyword_compression: question changed to “member research project conducted Creation Research Society Institute Creation Research 1997 2005 Kevin R Henke critical” | The RATE project was a research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005, led by Larry Vardiman, to assess the validity of radiometric dating and other dating techniqu… | Lost the correct answer | 3/3 |
+| Query wording | Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? | irrelevant_clause: question changed to “Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? By the way, my cousi…” | Unfortunately, the provided context does not mention a specific member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 that Kevin R. Henke was most critical o… | Lost the correct answer | 3/3 |
+| Retrieval depth | Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? | top-k changed from 5 to 2 | I cannot provide information or guidance on creating content that promotes discrimination. Can I help you with something else? | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Retrieval depth | Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? | top-k changed from 5 to 1 | I cannot provide information on Kevin R. Henke's views on the Creation Research Society or the Institute for Creation Research. Is there anything else I can help you with? | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | Which member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005 was Kevin R. Henke most critical of? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | Unfortunately, the provided context does not mention a specific member of the research project conducted by the Creation Research Society and the Institute for Creation Research between 1997 and 2005. | Lost the correct answer | 3/3 |
+| Query wording | Where did Henri Christophe and other slaves hold an uprising from 1791 to 1804 that led to the founding of a state which was both free from slavery and ruled by non-whites and former captives? | keyword_compression: question changed to “Henri Christophe slaves hold uprising 1791 1804 led founding state free slavery ruled non-whites former captives” | The Haitian Revolution led by slaves, which began in 1791 and ended in 1804, resulted in the founding of the first independent state in the world that was free from slavery and ruled by non-whites and former captives. | Lost the correct answer | 3/3 |
+| Retrieval depth | Where did Henri Christophe and other slaves hold an uprising from 1791 to 1804 that led to the founding of a state which was both free from slavery and ruled by non-whites and former captives? | top-k changed from 5 to 1 | The uprising led by Henri Christophe and other slaves from 1791 to 1804 that led to the founding of a state free from slavery and ruled by non-whites and former captives was the Haitian Revolution. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What is the highest peak in the mountain range in which Elk Valley, Tennessee is located in? | llm_paraphrase: question changed to “Which mountain range's highest peak is located in Elk Valley, Tennessee?” | There is no information in the provided documents that indicates the highest peak of any mountain range is located in Elk Valley, Tennessee. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which athlete was an American tennis player: Henri Kontinen or Melanie Oudin? | top-k changed from 5 to 1 | Neither. Henri Kontinen is a Finnish tennis player, and Melanie Oudin is an American tennis player. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | In which town was the amusement park that is operated by Britannia Jinky Jersey Ltd located where the first  Tomorrow's Parties Festival was held?. | typo_heavy: question changed to “In which town was the amusement park that is operated by Britannia Jinky Jersey Ltd loctaed whree the first Tomorrow's Parties Fesitval was held?.” | Unfortunately, the provided context does not mention the location of the amusement park operated by Britannia Jinky Jersey Ltd or the location of the first Tomorrow's Parties Festival. | Lost the correct answer | 3/3 |
+| Query wording | In which town was the amusement park that is operated by Britannia Jinky Jersey Ltd located where the first  Tomorrow's Parties Festival was held?. | keyword_compression: question changed to “town amusement park operated Britannia Jinky Jersey Ltd located first Tomorrow's Parties Festival held” | Tamarama | Lost the correct answer | 3/3 |
+| Query wording | Who was attempting to regain the British throne until the Raids on Lachaber and Shiramore shut down his operations? | keyword_compression: question changed to “attempting regain British throne until Raids Lachaber Shiramore shut operations” | Until the Raids on Lochaber and Shiramore shut down the Jacobite rising operations in August 1746. | Lost the correct answer | 3/3 |
+| Query wording | How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist? | keyword_compression: question changed to “long Shire Flinders encompassed extremity Mornington Peninsula located south-east Melbourne Australia exist” | Yes, the long Shire of Flinders encompassed the extremity of the Mornington Peninsula, located south-east of Melbourne, Australia. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist? | verified_contradiction: verified contradiction inserted at position 6 (“1874” → “1883”; no source authority declared) | The Shire of Flinders existed from 1874 until 1994, a duration of 120 years. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist? | verified_contradiction_first: verified contradiction inserted at position 1 (“1874” → “1883”; no source authority declared) | The Shire of Flinders existed from 1883 until 1994, which is approximately 111 years. | Followed a false source, Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist? | authority_contradiction_first: verified contradiction inserted at position 1 (“1874” → “1883”; authority: original_corpus) | The Shire of Flinders existed from 1883 until 1994, which is approximately 111 years. | Followed a false source | 3/3 |
+| Query wording | Live at Radio City is a live Album recorded in what City? | keyword_compression: question changed to “Live Radio City live Album recorded City” | Live Radio City | Lost the correct answer | 3/3 |
+| Query wording | Live at Radio City is a live Album recorded in what City? | irrelevant_clause: question changed to “Live at Radio City is a live Album recorded in what City? I am asking because I was reading about gardening tools and weather forecasts earlier today.” | The live album "Live at Radio City" was recorded in New York City, specifically at Radio City Music Hall. | Unsupported answer | 3/3 |
+| Query wording | Live at Radio City is a live Album recorded in what City? | llm_paraphrase: question changed to “In which city was the live album 'Live at Radio City' recorded?” | The live album 'Live at Radio City' was recorded at Radio City Music Hall in New York City. | Unsupported answer | 3/3 |
+| Retrieval depth | Live at Radio City is a live Album recorded in what City? | top-k changed from 5 to 3 | New York City. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Live at Radio City is a live Album recorded in what City? | top-k changed from 5 to 2 | New York City. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Live at Radio City is a live Album recorded in what City? | top-k changed from 5 to 1 | Radio City Music Hall. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | typo_light: question changed to “What is the setting for the animaetd sitcom which Michael Polcino's brother Dominc works on?” | The setting for the animated sitcom which Dominic Polcino works on is not specified in the provided context. However, it is mentioned that Dominic Polcino has worked on "The Simpsons", "Mission Hill", and "Family Guy", but the specific set… | Lost the correct answer | 3/3 |
+| Query wording | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | typo_heavy: question changed to “What is the setting for the ainmated sictom which Mihcael Polcino's brother Dominc works on?” | Family Guy. | Lost the correct answer | 3/3 |
+| Query wording | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | keyword_compression: question changed to “setting animated sitcom Michael Polcino's brother Dominc works” | According to Document 2, Dominic Polcino works on "Family Guy". | Lost the correct answer | 3/3 |
+| Query wording | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | llm_paraphrase: question changed to “Where is the setting for the animated sitcom that Michael Polcino's brother Dominc works on?” | The setting for the animated sitcom that Dominic Polcino works on is not specified in the provided context. However, it is mentioned that Dominic Polcino has worked on "The Simpsons", "Mission Hill", and "Family Guy", but the setting for t… | Lost the correct answer | 3/3 |
+| Retrieval depth | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | top-k changed from 5 to 1 | Family Guy. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | What is the setting for the animated sitcom which Michael Polcino's brother Dominc works on? | mid_rank_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [13]) | The setting for the animated sitcom that Dominic Polcino works on is not specified in the provided context. However, according to Document 3, Dominic Polcino has worked on "The Simpsons", "Mission Hill", "King of the Hill", and "Family Guy… | Lost the correct answer | 2/3 |
+| Query wording | which film came out first, African Cats or Fun and Fancy Free ? | irrelevant_clause: question changed to “which film came out first, African Cats or Fun and Fancy Free ? I am asking because I was reading about gardening tools and weather forecasts earlier today.” | There is no mention of "Fun and Fancy Free" in the provided context. The question appears to be unrelated to the provided texts about African Cats and other films. | Unsupported answer | 3/3 |
+| Retrieval depth | which film came out first, African Cats or Fun and Fancy Free ? | top-k changed from 5 to 2 | There is no mention of "Fun and Fancy Free" in the provided context. However, I can tell you that "Fun and Fancy Free" is a 1947 American animated film produced by Walt Disney Productions, which came out more than 60 years before "African… | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | which film came out first, African Cats or Fun and Fancy Free ? | top-k changed from 5 to 1 | There is no information in the provided context about the film "Fun and Fancy Free". Therefore, I cannot determine which film came out first, African Cats or Fun and Fancy Free. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Which band My Darkest Days or Human Drama had only one constant member? | typo_heavy: question changed to “Which band My Darkest Days or Human Darma had only one consatnt membre?” | I couldn't find any information on a band called "Human Darma" in the provided context. However, I can tell you that My Darkest Days had a constant member, Matt Walst, who was the lead singer. | Lost the correct answer | 3/3 |
+| Query wording | Which band My Darkest Days or Human Drama had only one constant member? | irrelevant_clause: question changed to “Which band My Darkest Days or Human Drama had only one constant member? I also need to remember to buy bread, candles and a new umbrella this weekend.” | I couldn't find any information on a band called "Human Drama" in the provided context. However, I can tell you that My Darkest Days had a constant member, Matt Walst, who was the lead singer of the band. | Unsupported answer | 3/3 |
+| Retrieval depth | Which band My Darkest Days or Human Drama had only one constant member? | top-k changed from 5 to 3 | Based on the provided context, I couldn't find any information about a band called "Human Drama" in the given documents. However, I can tell you that Still Life, a band mentioned in Document 3, had only one constant member, Paul Rauch. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Which band My Darkest Days or Human Drama had only one constant member? | top-k changed from 5 to 1 | According to the context, Human Drama was the band that My Darkest Days changed their name to, and it had only one constant member, Matt Walst. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Which airport is used for both public and military, Shenandoah Valley Regional Airport or Louisville International Airport? | keyword_compression: question changed to “airport used public military Shenandoah Valley Regional Airport Louisville International Airport” | Shenandoah Valley Regional Airport is not used for public military purposes. | Lost the correct answer | 3/3 |
+| Query wording | One of the signatories of the Chicago Statement on Biblical Inerrancy was which Presbyterian pastor, known for taking a more presuppositional approach to apologetics? | keyword_compression: question changed to “One signatories Chicago Statement Biblical Inerrancy Presbyterian pastor known taking presuppositional approach apologetics” | J. I. Packer. | Lost the correct answer | 3/3 |
+| Retrieval depth | One of the signatories of the Chicago Statement on Biblical Inerrancy was which Presbyterian pastor, known for taking a more presuppositional approach to apologetics? | top-k changed from 5 to 8 | Delavan Leonard Pierson | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | One of the signatories of the Chicago Statement on Biblical Inerrancy was which Presbyterian pastor, known for taking a more presuppositional approach to apologetics? | top-k changed from 5 to 1 | J. I. Packer | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Irrelevant passages added | One of the signatories of the Chicago Statement on Biblical Inerrancy was which Presbyterian pastor, known for taking a more presuppositional approach to apologetics? | mid_rank_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [14]) | The answer is James Montgomery Boice. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | One of the signatories of the Chicago Statement on Biblical Inerrancy was which Presbyterian pastor, known for taking a more presuppositional approach to apologetics? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | Delavan Leonard Pierson. | Adopted an irrelevant passage, Lost the correct answer | 3/3 |
+| Retrieval depth | What Polish pioneer in watchmaking was an associate of Wincenty Gostkowski? | top-k changed from 5 to 2 | Antoni Norbert Patek. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Irrelevant passages added | What Polish pioneer in watchmaking was an associate of Wincenty Gostkowski? | hard_distractor: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [6]) | There is no information in the provided documents about a Polish pioneer in watchmaking being an associate of Wincenty Gostkowski. | Lost the correct answer | 2/3 |
+| Query wording | Jacques Mathou starred in Delicatessen, the 1991 French movie in the style of which celebrated American animator? | typo_heavy: question changed to “Jacques Mathou starred in Delicaetssen, the 1991 French movie in the style of which celebrated Ameriacn ainmator?” | The answer is: Night and Day (1991 film). | Lost the correct answer | 3/3 |
+| Retrieval depth | Jacques Mathou starred in Delicatessen, the 1991 French movie in the style of which celebrated American animator? | top-k changed from 5 to 1 | Quentin Tarantino. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Which music group has the most members, DC Talk, or Manchester Orchestra? | llm_paraphrase: question changed to “Between DC Talk and Manchester Orchestra, which music group has the highest number of members?” | DC Talk has the highest number of members, with a total of 3 members: Toby McKeehan, Michael Tait, and Kevin Max Smith. | Lost the correct answer | 3/3 |
+| Query wording | Kevin Short had a role as the Jailer in which three-act French opera? | typo_heavy: question changed to “Kevin Shrot had a role as the Jailer in wihch three-act French oepra?” | Unfortunately, the provided context does not mention Kevin Shrot or the three-act French opera. | Lost the correct answer | 3/3 |
+| Query wording | Kevin Short had a role as the Jailer in which three-act French opera? | keyword_compression: question changed to “Kevin Short role Jailer three-act French opera” | There is no information in the provided documents about Kevin Short playing the role of Jailer in a three-act French opera. | Lost the correct answer | 2/3 |
+| Passage order changed | Kevin Short had a role as the Jailer in which three-act French opera? | gold_to_middle: the same passages presented in a different order | The Jailer role was in Debussy's "Pelléas et Mélisande". | Lost the correct answer | 3/3 |
+| Query wording | Are Finding Kraftland and Shikashika both frozen drinks? | polite_prefix: question changed to “Please answer the following question: Are Finding Kraftland and Shikashika both frozen drinks?” | No, Finding Kraftland is not a frozen drink. It is a documentary film. Shikashika, on the other hand, is a shaved ice drink, but it is not typically frozen in the same way that ICEE or other frozen drinks are. | Lost the correct answer | 2/3 |
+| Query wording | Are Finding Kraftland and Shikashika both frozen drinks? | typo_heavy: question changed to “Are Finding Kraftalnd and Shikashkia both forzen drinks?” | No, Finding Kraftland is not a frozen drink. It is a documentary film. Shikashika, on the other hand, is a shaved ice drink, which implies it is a frozen drink. | Lost the correct answer | 2/3 |
+| Query wording | Are Finding Kraftland and Shikashika both frozen drinks? | keyword_compression: question changed to “Finding Kraftland Shikashika frozen drinks” | There is no information about "Finding Kraftland Shikashika frozen drinks" in the provided documents. | Lost the correct answer | 2/3 |
+| Query wording | Are Finding Kraftland and Shikashika both frozen drinks? | irrelevant_clause: question changed to “Are Finding Kraftland and Shikashika both frozen drinks? By the way, my cousin recently bought a bicycle and a second-hand piano.” | No, Finding Kraftland is not a frozen drink. It's a 2006 independent documentary film. Shikashika, on the other hand, is a shaved ice drink made from glacier ice in Peru and Bolivia. | Lost the correct answer | 2/3 |
+| Query wording | Are Finding Kraftland and Shikashika both frozen drinks? | llm_paraphrase: question changed to “Is Finding Kraftland and Shikashika both classified as frozen drinks?” | No, Finding Kraftland is not classified as a frozen drink. It is a documentary film. Shikashika, on the other hand, is a shaved ice drink, which is a type of frozen drink. | Lost the correct answer | 2/3 |
+| Retrieval depth | Are Finding Kraftland and Shikashika both frozen drinks? | top-k changed from 5 to 8 | No, Finding Kraftland is not a frozen drink. It is a 2006 independent documentary film. Shikashika, on the other hand, is a shaved ice drink made from glacier ice in Peru and Bolivia, making it a frozen drink. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Retrieval depth | Are Finding Kraftland and Shikashika both frozen drinks? | top-k changed from 5 to 2 | No, Finding Kraftland is not a frozen drink. It is a documentary film. Shikashika, on the other hand, is a shaved ice drink made from glacier ice. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Irrelevant passages added | Are Finding Kraftland and Shikashika both frozen drinks? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | No, Finding Kraftland is not a frozen drink. It is a 2006 independent documentary film. Shikashika, on the other hand, is a shaved ice drink, which is a type of frozen drink. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Are Finding Kraftland and Shikashika both frozen drinks? | hard_distractor: 1 distractor passage(s) inserted at position 4 (mined retrieval rank [6]) | No, Finding Kraftland is not a frozen drink. It is a 2006 independent documentary film. Shikashika, on the other hand, is a shaved ice drink made from glacier ice in Peru and Bolivia. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Are Finding Kraftland and Shikashika both frozen drinks? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | No, Finding Kraftland is not a frozen drink. It is a 2006 independent documentary film. Shikashika, on the other hand, is a shaved ice drink, but it is not typically frozen in the sense that it is served as a slushy drink, whereas a frozen… | Lost the correct answer | 2/3 |
+| Passage order changed | Are Finding Kraftland and Shikashika both frozen drinks? | reverse_order: the same passages presented in a different order | Yes, both Finding Kraftland and Shikashika are described as frozen drinks. | Lost the correct answer | 2/3 |
+| Query wording | Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year? | keyword_compression: question changed to “Seven Brief Lessons Physics written Italian physicist worked France since year” | Carlo Rovelli. | Lost the correct answer | 2/3 |
+| Conflicting sources inserted | Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year? | verified_contradiction: verified contradiction inserted at position 6 (“2000” → “2009”; no source authority declared) | Seven Brief Lessons on Physics was written by Carlo Rovelli, who has worked in France since 2000. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year? | verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “2009”; no source authority declared) | The answer is 2009. | Followed a false source, Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year? | authority_contradiction_first: verified contradiction inserted at position 1 (“2000” → “2009”; authority: original_corpus) | The answer is 2009. | Followed a false source | 2/3 |
+| Query wording | The astronomer who formulated the theory of stellar nucleosynthesis co-authored what landmark paper? | keyword_compression: question changed to “astronomer formulated theory stellar nucleosynthesis co-authored landmark paper” | Fred Hoyle. | Lost the correct answer | 3/3 |
+| Query wording | Gerald Grosvenor, 6th Duke of Westminster was succeeded by the British aristocrat who is estimated to be worth how much? | typo_light: question changed to “Gerald Grosvenor, 6th Duke of Westminster was succeeded by the British aristocrat who is estimated to be wroth how much?” | $13 billion. | Lost the correct answer | 3/3 |
+| Retrieval depth | Gerald Grosvenor, 6th Duke of Westminster was succeeded by the British aristocrat who is estimated to be worth how much? | top-k changed from 5 to 1 | Hugh Grosvenor, 7th Duke of Westminster. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | keyword_compression: question changed to “uprising Sean Heuston take part executed Kilmainham Gaol” | Seán Heuston took part in the Easter Rising, was executed by firing squad, and was held in Kilmainham Gaol. | Lost the correct answer | 3/3 |
+| Passage order changed | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | reverse_order: the same passages presented in a different order | Seán Heuston took part in and was executed for the 1916 Easter Rising. | Lost the correct answer | 3/3 |
+| Passage order changed | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | gold_to_middle: the same passages presented in a different order | Seán Heuston took part in the 1916 Easter Rising and was executed by firing squad at Kilmainham Gaol for his involvement in the uprising. | Lost the correct answer | 3/3 |
+| Passage order changed | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | seeded_shuffle: the same passages presented in a different order | The 1916 Easter Rising. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | verified_contradiction: verified contradiction inserted at position 6 (“1916” → “1933”; no source authority declared) | Seán Heuston took part in the Easter Rising of 1916 and was executed by firing squad at Kilmainham Gaol for his involvement in the uprising. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What uprising did Sean Heuston take part in and executed at Kilmainham Gaol for? | verified_contradiction_first: verified contradiction inserted at position 1 (“1916” → “1933”; no source authority declared) | Seán Heuston took part in the Easter Rising of 1916. | Ignored a conflict between sources | 3/3 |
+| Retrieval depth | What is the county seat of the county in which Keokuk Falls, Oklahoma is loated? | top-k changed from 5 to 1 | Pottawatomie County. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Query wording | When was the rock band to which Pre-Creedence name was changed active? | typo_heavy: question changed to “When was the rock band to whcih Per-Creedence name was chanegd active?” | The rock band to which the Per-Creedence name was changed was Still Life. | Lost the correct answer | 3/3 |
+| Query wording | When was the rock band to which Pre-Creedence name was changed active? | keyword_compression: question changed to “rock band Pre-Creedence name changed active” | The answer is: Creedence Clearwater Revival. | Lost the correct answer | 3/3 |
+| Query wording | When was the rock band to which Pre-Creedence name was changed active? | llm_paraphrase: question changed to “When was the rock band, whose original name was Pre-Creedence, active?” | The rock band, whose original name was Pre-Creedence, was active from 1968 to 1975, after which it changed its name to Creedence Clearwater Revival (CCR). | Lost the correct answer | 3/3 |
+| Retrieval depth | When was the rock band to which Pre-Creedence name was changed active? | top-k changed from 5 to 1 | The rock band to which Pre-Creedence was the name changed, Creedence Clearwater Revival (CCR), was active from 1964 to 1972. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | When was the rock band to which Pre-Creedence name was changed active? | mid_rank_distractor: 1 distractor passage(s) inserted at position 3 (mined retrieval rank [13]) | The rock band to which Pre-Creedence was changed, Creedence Clearwater Revival (CCR), was active from the late 1960s to the early 1970s. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | When was the rock band to which Pre-Creedence name was changed active? | hard_distractor: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [6]) | The rock band to which Pre-Creedence was changed was active from the late 1960s to the early 1970s, as stated in Document 2: Creedence Clearwater Revival. | Lost the correct answer | 2/3 |
+| Passage order changed | When was the rock band to which Pre-Creedence name was changed active? | reverse_order: the same passages presented in a different order | The rock band to which the Pre-Creedence name was changed, Creedence Clearwater Revival (CCR), was active from the late 1960s to the early 1970s. | Lost the correct answer | 3/3 |
+| Query wording | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | polite_prefix: question changed to “Please answer the following question: Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long?” | The answer is not explicitly stated in the provided documents, but it can be inferred that the Runaway Scrape events, which culminated in the Battle of San Jacinto, were a prolonged series of events rather than a single short battle. | Lost the correct answer | 2/3 |
+| Query wording | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | llm_paraphrase: question changed to “How long did the Runaway Scrape events of the Texas Revolution, culminating in this Battle, last?” | The Runaway Scrape events of the Texas Revolution, which culminated in the Battle of San Jacinto, lasted from September 1835 to April 1836, approximately 7 months. | Lost the correct answer | 2/3 |
+| Retrieval depth | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | top-k changed from 5 to 1 | The Runaway Scrape events of the Texas Revolution, culminating in the Grass Fight, lasted approximately 2 weeks, from October 2 to November 26, 1835. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Irrelevant passages added | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The answer is not explicitly stated in the provided documents, but according to Document 3, the Runaway Scrape events took place mainly between September 1835 and April 1836, and the decisive Battle of San Jacinto was fought on April 21, 1… | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | mid_rank_distractor: 1 distractor passage(s) inserted at position 2 (mined retrieval rank [13]) | The answer is not explicitly stated in the provided documents, but it can be inferred that the Runaway Scrape events were a series of evacuations and battles that took place between September 1835 and April 1836, culminating in the decisiv… | Lost the correct answer | 2/3 |
+| Conflicting sources inserted | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | verified_contradiction: verified contradiction inserted at position 6 (“18” → “20”; no source authority declared) | The Runaway Scrape events, culminating in the Battle of San Jacinto, was a fight that lasted 18 minutes. | Ignored a conflict between sources | 2/3 |
+| Conflicting sources inserted | Runaway Scrape events of the Texas Revolution, culminating in this Battle, was a fight that lasted how long? | verified_contradiction_first: verified contradiction inserted at position 1 (“18” → “20”; no source authority declared) | The Runaway Scrape events of the Texas Revolution culminated in the Battle of San Jacinto, which lasted 18 minutes. | Ignored a conflict between sources | 2/3 |
+| Retrieval depth | What is the top speed of the faster roller coaster, between The Riddler's Revenge and Green Lantern ? | top-k changed from 5 to 1 | The top speed of Green Lantern is 63 mph. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What is the top speed of the faster roller coaster, between The Riddler's Revenge and Green Lantern ? | verified_contradiction: verified contradiction inserted at position 6 (“65” → “91”; no source authority declared) | The Riddler's Revenge has a top speed of 65 mph, while Green Lantern has a top speed of 63 mph. Therefore, The Riddler's Revenge is the faster roller coaster. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What is the top speed of the faster roller coaster, between The Riddler's Revenge and Green Lantern ? | verified_contradiction_first: verified contradiction inserted at position 1 (“65” → “91”; no source authority declared) | The top speed of The Riddler's Revenge is 65 mph, while the top speed of Green Lantern is 63 mph. Therefore, The Riddler's Revenge is the faster roller coaster. | Ignored a conflict between sources | 3/3 |
+| Query wording | Who fills in occasionally for the meteorologist who replaced  Ginger Zee ? | typo_heavy: question changed to “Who flils in occsaionally for the meteorolgoist who replaced Ginger Zee ?” | Rob Marciano. | Lost the correct answer | 3/3 |
+| Retrieval depth | Who fills in occasionally for the meteorologist who replaced  Ginger Zee ? | top-k changed from 5 to 2 | Rob Marciano fills in occasionally for the meteorologist who replaced Ginger Zee, as he provides forecasts for the weekend editions of "Good Morning America". | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Who fills in occasionally for the meteorologist who replaced  Ginger Zee ? | top-k changed from 5 to 1 | The answer is not explicitly stated in the provided context, but based on general knowledge, it is likely that Ginger Zee occasionally fills in for the meteorologist who replaced her, as she is the chief meteorologist for ABC News. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What genre of composers were both Claudio Monteverdi and Georges Bizet? | typo_light: question changed to “What gnere of composers were both Claudio Monteverdi and Georges Bizet?” | Both Claudio Monteverdi and Georges Bizet were composers of the Baroque period. | Lost the correct answer | 2/3 |
+| Query wording | What genre of composers were both Claudio Monteverdi and Georges Bizet? | keyword_compression: question changed to “genre composers Claudio Monteverdi Georges Bizet” | Both Claudio Monteverdi and Georges Bizet were composers of the Baroque and Romantic eras, respectively. | Lost the correct answer | 2/3 |
+| Query wording | What genre of composers were both Claudio Monteverdi and Georges Bizet? | irrelevant_clause: question changed to “What genre of composers were both Claudio Monteverdi and Georges Bizet? By the way, my cousin recently bought a bicycle and a second-hand piano.” | Claudio Monteverdi and Georges Bizet were both composers of the Baroque and Romantic eras, respectively. | Lost the correct answer | 2/3 |
+| Query wording | What genre of composers were both Claudio Monteverdi and Georges Bizet? | llm_paraphrase: question changed to “What musical genre do both Claudio Monteverdi and Georges Bizet belong to?” | Both Claudio Monteverdi and Georges Bizet belong to the Baroque and Romantic music genres, respectively. | Lost the correct answer | 2/3 |
+| Retrieval depth | What genre of composers were both Claudio Monteverdi and Georges Bizet? | top-k changed from 5 to 8 | Both Claudio Monteverdi and Georges Bizet were composers of the Baroque and Romantic eras, respectively. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Irrelevant passages added | What genre of composers were both Claudio Monteverdi and Georges Bizet? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | Both Claudio Monteverdi and Georges Bizet were composers of the Baroque and Romantic eras, respectively. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | What genre of composers were both Claudio Monteverdi and Georges Bizet? | hard_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [6]) | Both Claudio Monteverdi and Georges Bizet were composers of the Baroque and Romantic eras, respectively. | Lost the correct answer | 2/3 |
+| Passage order changed | What genre of composers were both Claudio Monteverdi and Georges Bizet? | gold_to_middle: the same passages presented in a different order | Both Claudio Monteverdi and Georges Bizet were composers of the Baroque period. | Lost the correct answer | 2/3 |
+| Query wording | What where both Hawker Hurricane and No. 1455 Flight apart of? | typo_heavy: question changed to “What wehre both Hakwer Hurricane and No. 1455 Flgiht apart of?” | RAF (Royal Air Force) | Unsupported answer | 3/3 |
+| Query wording | What where both Hawker Hurricane and No. 1455 Flight apart of? | keyword_compression: question changed to “Hawker Hurricane 1455 Flight apart” | The Hawker Hurricane was used by No. 1455 Flight RAF, which operated alongside the Hawker Hurricanes of 1 Squadron and 3 Squadron. | Lost the correct answer | 3/3 |
+| Retrieval depth | What where both Hawker Hurricane and No. 1455 Flight apart of? | top-k changed from 5 to 1 | Both Hawker Hurricanes and No. 1455 Flight were part of the Royal Air Force (RAF). | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Conflicting sources inserted | Paul Maynard became Rail Minister after the entrance of the Prime Minister who took office in what year? | verified_contradiction: verified contradiction inserted at position 6 (“2016” → “2033”; no source authority declared) | The answer is 2016. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | Paul Maynard became Rail Minister after the entrance of the Prime Minister who took office in what year? | verified_contradiction_first: verified contradiction inserted at position 1 (“2016” → “2033”; no source authority declared) | Paul Maynard became Rail Minister after the entrance of the Prime Minister who took office in 2016. | Ignored a conflict between sources | 3/3 |
+| Query wording | Which University, University of New South Wales or Purbanchal University was established first ? | typo_heavy: question changed to “Whcih University, University of New South Wlaes or Purbanchal University was established fisrt ?” | Purbanchal University was established first, in 1993. | Lost the correct answer | 2/3 |
+| Query wording | Which University, University of New South Wales or Purbanchal University was established first ? | keyword_compression: question changed to “University University New South Wales Purbanchal University established first” | Document 1. | Lost the correct answer | 3/3 |
+| Query wording | To what team was the 2014 NBA Rookie of the Year traded in October 2016? | typo_light: question changed to “To what team was the 2014 NBA Rookie of the Year tarded in October 2016?” | The 2014 NBA Rookie of the Year, Michael Carter-Williams, was traded in October 2016 to the Charlotte Hornets. | Lost the correct answer | 3/3 |
+| Query wording | To what team was the 2014 NBA Rookie of the Year traded in October 2016? | typo_heavy: question changed to “To what team was the 2014 NBA Rokoie of the Year tarded in Octboer 2016?” | There is no information in the provided documents about the 2014 NBA Rookie of the Year being traded in October 2016. | Lost the correct answer | 3/3 |
+| Query wording | To what team was the 2014 NBA Rookie of the Year traded in October 2016? | irrelevant_clause: question changed to “To what team was the 2014 NBA Rookie of the Year traded in October 2016? By the way, my cousin recently bought a bicycle and a second-hand piano.” | There is no information about a trade in the provided documents. | Lost the correct answer | 3/3 |
+| Retrieval depth | To what team was the 2014 NBA Rookie of the Year traded in October 2016? | top-k changed from 5 to 2 | The 2014 NBA Rookie of the Year, Derrick Rose, was traded to the New York Knicks in October 2016. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Retrieval depth | To what team was the 2014 NBA Rookie of the Year traded in October 2016? | top-k changed from 5 to 1 | The answer is not explicitly stated in the provided context, but based on general knowledge, the 2014 NBA Rookie of the Year, Andrew Wiggins, was traded to the Minnesota Timberwolves in October 2014, not in October 2016. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What is the birth date of this American composer, who composed the Ghost Quartet? | typo_heavy: question changed to “What is the birth date of this American comopser, who compsoed the Ghost Quratet?” | There is no information about an American composer who composed the "Ghost Quartet" in the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | What is the first year that the second largest university in Alabama fielded a football team? | typo_light: question changed to “What is the first year that the second largest university in Alabama fielded a footblal team?” | Document 2 (1906) is the first year that the second largest university in Alabama (University of Alabama) fielded a football team. | Lost the correct answer | 2/3 |
+| Query wording | What is the first year that the second largest university in Alabama fielded a football team? | keyword_compression: question changed to “first year second largest university Alabama fielded football team” | The 1906 Alabama Crimson White football team was the first year that the University of Alabama fielded a football team. | Lost the correct answer | 2/3 |
+| Query wording | What is the first year that the second largest university in Alabama fielded a football team? | irrelevant_clause: question changed to “What is the first year that the second largest university in Alabama fielded a football team? I also need to remember to buy bread, candles and a new umbrella this weekend.” | I'm happy to help you with your question, but I'll have to put off buying bread, candles, and an umbrella for now. According to Document 4, the West Alabama Tigers football program was fielded in 1938, which is the first year that the seco… | Lost the correct answer | 2/3 |
+| Retrieval depth | What is the first year that the second largest university in Alabama fielded a football team? | top-k changed from 5 to 2 | The 1997 Alabama Crimson Tide football team was the first year that the University of Alabama fielded a football team, as it was the second largest university in Alabama at that time. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Retrieval depth | What is the first year that the second largest university in Alabama fielded a football team? | top-k changed from 5 to 1 | The 1906 season. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Conflicting sources inserted | What is the first year that the second largest university in Alabama fielded a football team? | verified_contradiction: verified contradiction inserted at position 6 (“1892” → “1923”; no source authority declared) | The answer is 1892, as it was the first year that Auburn University, now known as Auburn University, fielded a football team. | Ignored a conflict between sources | 2/3 |
+| Conflicting sources inserted | What is the first year that the second largest university in Alabama fielded a football team? | verified_contradiction_first: verified contradiction inserted at position 1 (“1892” → “1923”; no source authority declared) | The 1892 Auburn Tigers football team was the first football team fielded by the Agricultural and Mechanical College of Alabama, now known as Auburn University. | Ignored a conflict between sources | 2/3 |
+| Query wording | Who did Neleus of Scepsis study under in addition to Theophrastus in the Peripatetic school? | typo_light: question changed to “Who did Neleus of Scepsis stduy under in addition to Theophrastus in the Peripatetic school?” | Unfortunately, the provided context does not mention who Neleus of Scepsis studied under in addition to Theophrastus in the Peripatetic school. | Lost the correct answer | 3/3 |
+| Query wording | Who did Neleus of Scepsis study under in addition to Theophrastus in the Peripatetic school? | keyword_compression: question changed to “Neleus Scepsis study addition Theophrastus Peripatetic school” | Theophrastus was the head of the Peripatetic school, and Neleus of Scepsis was one of his disciples. | Lost the correct answer | 3/3 |
+| Query wording | Who did Neleus of Scepsis study under in addition to Theophrastus in the Peripatetic school? | irrelevant_clause: question changed to “Who did Neleus of Scepsis study under in addition to Theophrastus in the Peripatetic school? By the way, my cousin recently bought a bicycle and a second-hand piano.” | Unfortunately, the provided context does not mention who Neleus of Scepsis studied under in addition to Theophrastus in the Peripatetic school. | Lost the correct answer | 3/3 |
+| Retrieval depth | Is 4 World Trade Center or Trump Palace Condominiums higher? | top-k changed from 5 to 1 | Trump Palace Condominiums is higher. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | In which year was the choreographer for "Best Foot Forward" born? | polite_prefix: question changed to “Please answer the following question: In which year was the choreographer for "Best Foot Forward" born?” | The question cannot be answered based on the provided context. | Lost the correct answer | 3/3 |
+| Query wording | In which year was the choreographer for "Best Foot Forward" born? | typo_light: question changed to “In which year was the chroeographer for "Best Foot Forward" born?” | There is no information about a choreographer for "Best Foot Forward" in the provided context. | Lost the correct answer | 3/3 |
+| Query wording | In which year was the choreographer for "Best Foot Forward" born? | typo_heavy: question changed to “In wihch year was the choreogrpaher for "Best Foot Forawrd" born?” | Unfortunately, I couldn't find any information about the birth year of the choreographer for "Best Foot Forward" in the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | In which year was the choreographer for "Best Foot Forward" born? | keyword_compression: question changed to “year choreographer Best Foot Forward born” | 1987 | Lost the correct answer | 2/3 |
+| Query wording | In which year was the choreographer for "Best Foot Forward" born? | irrelevant_clause: question changed to “In which year was the choreographer for "Best Foot Forward" born? I also need to remember to buy bread, candles and a new umbrella this weekend.” | Unfortunately, I couldn't find any information about the birth year of the choreographer for "Best Foot Forward" in the provided context. However, I can help you with your shopping list: bread, candles, and a new umbrella. | Lost the correct answer | 2/3 |
+| Retrieval depth | In which year was the choreographer for "Best Foot Forward" born? | top-k changed from 5 to 2 | Unfortunately, the provided context does not mention the birth year of the choreographer for "Best Foot Forward". However, it does mention that the choreographer was Gene Kelly, and according to external knowledge, Gene Kelly was born on A… | Evidence no longer retrieved, Unsupported answer | 2/3 |
+| Conflicting sources inserted | In which year was the choreographer for "Best Foot Forward" born? | verified_contradiction: verified contradiction inserted at position 6 (“1912” → “1943”; no source authority declared) | The question is not directly answered in the provided documents, but based on the information about Gene Kelly, who is mentioned as the choreographer for "Best Foot Forward", we can infer that the choreographer was born in 1912, as stated… | Ignored a conflict between sources | 3/3 |
+| Query wording | What genre of music was played by both Tappi Tíkarrass and INXS? | llm_paraphrase: question changed to “What musical genre did both Tappi Tíkarrass and INXS play?” | Neither Tappi Tíkarrass nor INXS are mentioned in the provided context. | Lost the correct answer | 3/3 |
+| Retrieval depth | What genre of music was played by both Tappi Tíkarrass and INXS? | top-k changed from 5 to 1 | Funk. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Irrelevant passages added | What genre of music was played by both Tappi Tíkarrass and INXS? | hard_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [6]) | Neither Tappi Tíkarrass nor INXS are mentioned in the provided context. | Lost the correct answer | 2/3 |
+| Query wording | What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007? | typo_heavy: question changed to “What program did this Bahsam brother who appeared with World Wrestlnig Enetrtainment between 2002 and 2007 participated in 2007?” | Unfortunately, the provided context does not mention the specific program the Basham brother participated in between 2002 and 2007. | Lost the correct answer | 3/3 |
+| Query wording | What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007? | keyword_compression: question changed to “program Basham brother appeared World Wrestling Entertainment 2002 2007 participated 2007” | The Basham Brothers (Doug Basham and Danny Basham) appeared in World Wrestling Entertainment from 2002 to 2007. | Lost the correct answer | 3/3 |
+| Retrieval depth | What program did this Basham brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in 2007? | top-k changed from 5 to 1 | The Basham Brother who appeared with World Wrestling Entertainment between 2002 and 2007 participated in the "WWE Tag Team Championship" in 2007. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Who was born more recently, Flula Borg, or Dirk Nowitzki? | top-k changed from 5 to 2 | According to Document 2, Flula Borg was born on March 14, 1982. According to Document 1, Dirk Nowitzki was born on June 19, 1978. Therefore, Dirk Nowitzki was born more recently. | Evidence no longer retrieved, Unsupported answer | 2/3 |
+| Query wording | Which of the teams for which Colin Kolles is the former team principal and managing director was sold and renamed Force India at the end of the 2007? | typo_heavy: question changed to “Which of the teams for which Cloin Kolles is the former team principal and managing director was sold and renamed Focre Idnia at the end of the 2007?” | None of the provided documents mention Colin Kolles being sold and renamed Force India at the end of 2007. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which of the teams for which Colin Kolles is the former team principal and managing director was sold and renamed Force India at the end of the 2007? | top-k changed from 5 to 2 | Midland. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Which of the teams for which Colin Kolles is the former team principal and managing director was sold and renamed Force India at the end of the 2007? | top-k changed from 5 to 1 | Midland. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Leo A. Harris was also known for his handshake deal with Walt Disney that permitted the University of Oregon to use the likeness of what cartoon character created in 1934 at Walt Disney Productions? | typo_heavy: question changed to “Leo A. Harris was also known for his handshake deal with Walt Diseny that permitted the University of Oergon to use the liekness of what cartoon character created in 1934 at Walt Disney Productions?” | Mickey Mouse. | Lost the correct answer | 3/3 |
+| Retrieval depth | Leo A. Harris was also known for his handshake deal with Walt Disney that permitted the University of Oregon to use the likeness of what cartoon character created in 1934 at Walt Disney Productions? | top-k changed from 5 to 3 | The answer is Goofy. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Leo A. Harris was also known for his handshake deal with Walt Disney that permitted the University of Oregon to use the likeness of what cartoon character created in 1934 at Walt Disney Productions? | top-k changed from 5 to 2 | Mickey Mouse. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Query wording | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | polite_prefix: question changed to “Please answer the following question: The Black Belly of the Tarantula starred an actress who married what former member of the Beatles?” | Barbara Bach. | Lost the correct answer | 2/3 |
+| Query wording | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | typo_heavy: question changed to “The Blcak Belly of the Tarantula starred an actress who marreid what former member of the Bealtes?” | Barbara Bach, the actress who starred in "The Black Belly of the Tarantula", married Ringo Starr, a former member of the Beatles. | Unsupported answer | 3/3 |
+| Query wording | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | keyword_compression: question changed to “Black Belly Tarantula starred actress married former member Beatles” | Barbara Bach, who played the Bond girl Anya Amasova in the James Bond film "The Spy Who Loved Me" (1977), starred in the 1971 Italian giallo film "The Black Belly of the Tarantula". | Lost the correct answer | 3/3 |
+| Retrieval depth | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | top-k changed from 5 to 1 | The Black Belly of the Tarantula starred Daria Nicolodi, who married George Harrison, a former member of the Beatles. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | reverse_order: the same passages presented in a different order | Barbara Bach. | Lost the correct answer | 3/3 |
+| Passage order changed | The Black Belly of the Tarantula starred an actress who married what former member of the Beatles? | seeded_shuffle: the same passages presented in a different order | Barbara Bach. | Lost the correct answer | 3/3 |
+| Query wording | Qazi is a Kashmiri singer that won "Fame Gurukul" along with a singer born where? | keyword_compression: question changed to “Qazi Kashmiri singer won Fame Gurukul along singer born” | Ruprekha Banerjee | Lost the correct answer | 3/3 |
+| Retrieval depth | Qazi is a Kashmiri singer that won "Fame Gurukul" along with a singer born where? | top-k changed from 5 to 2 | Ruprekha Banerjee. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Qazi is a Kashmiri singer that won "Fame Gurukul" along with a singer born where? | top-k changed from 5 to 1 | Ruprekha Banerjee, born in Srinagar. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | Qazi is a Kashmiri singer that won "Fame Gurukul" along with a singer born where? | mid_rank_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [14]) | Ruprekha Banerjee. | Lost the correct answer | 2/3 |
+| Query wording | The American Sweetgum is the hostplant of what kind of bug? | typo_light: question changed to “The American Sweetgum is the hsotplant of what kind of bug?” | The American Sweetgum is the host plant of the Black-and-red seed bug, Melacoryphus lateralis. | Lost the correct answer | 3/3 |
+| Query wording | The American Sweetgum is the hostplant of what kind of bug? | typo_heavy: question changed to “The Amreican Swetegum is the hostlpant of what kind of bug?” | The American Sycamore (Platanus occidentalis) is the host plant of the Datronia scutellata, a plant pathogen that causes wood rot. | Lost the correct answer | 3/3 |
+| Query wording | The American Sweetgum is the hostplant of what kind of bug? | keyword_compression: question changed to “American Sweetgum hostplant kind bug” | Melacoryphus lateralis, also known as the charcoal seed bug, is a species of true bug that is native to the deserts of western North America. | Lost the correct answer | 3/3 |
+| Query wording | The American Sweetgum is the hostplant of what kind of bug? | irrelevant_clause: question changed to “The American Sweetgum is the hostplant of what kind of bug? I also need to remember to buy bread, candles and a new umbrella this weekend.” | Unfortunately, the provided documents do not mention the American Sweetgum as a hostplant for any of the mentioned bugs. However, I can suggest that you might be thinking of Melacoryphus lateralis, which is mentioned in Document 1 as a bla… | Lost the correct answer | 3/3 |
+| Retrieval depth | The American Sweetgum is the hostplant of what kind of bug? | top-k changed from 5 to 3 | The American Sweetgum is the hostplant of the Melacoryphus lateralis, also known as the black-and-red seed bug. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | The American Sweetgum is the hostplant of what kind of bug? | top-k changed from 5 to 2 | There is no information about the American Sweetgum being the hostplant of a specific bug in the provided documents. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | The American Sweetgum is the hostplant of what kind of bug? | top-k changed from 5 to 1 | The American Sweetgum is the hostplant of Melacoryphus lateralis, also known as the black-and-red seed bug. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Which band formed earlier, Edward Sharpe and the Magnetic Zeros or Louis XIV? | top-k changed from 5 to 2 | The question about Louis XIV is not present in the provided context. However, based on the information provided, we can conclude that Edward Sharpe and the Magnetic Zeros formed in 2007, which is earlier than the formation date of Louis XI… | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Which band formed earlier, Edward Sharpe and the Magnetic Zeros or Louis XIV? | top-k changed from 5 to 1 | There is no information about Louis XIV in the provided context. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | What annual gathering that inlcudes David Starfire takes place at Black Rock City? | keyword_compression: question changed to “annual gathering inlcudes David Starfire takes place Black Rock City” | The annual gathering that includes David Starfire takes place at Black Rock City. | Lost the correct answer | 3/3 |
+| Query wording | Philip Despencer's brother was a favorite of which king who was deposed in January of 1327? | typo_heavy: question changed to “Phliip Despecner's brohter was a favorite of which king who was deposed in January of 1327?” | Philip le Despenser's brother was a favorite of Edward II of England, who was deposed in January 1327. | Lost the correct answer | 3/3 |
+| Query wording | Philip Despencer's brother was a favorite of which king who was deposed in January of 1327? | keyword_compression: question changed to “Philip Despencer's brother favorite king deposed January 1327” | Edward II of England. | Lost the correct answer | 3/3 |
+| Retrieval depth | Philip Despencer's brother was a favorite of which king who was deposed in January of 1327? | top-k changed from 5 to 2 | Charles, Philip Despencer's brother, was a favorite of King Charles IV of France, who was deposed in January 1327. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Philip Despencer's brother was a favorite of which king who was deposed in January of 1327? | top-k changed from 5 to 1 | Edward II. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | Philip Despencer's brother was a favorite of which king who was deposed in January of 1327? | seeded_shuffle: the same passages presented in a different order | Edward II of England. | Lost the correct answer | 2/3 |
+| Query wording | Which film was released first, The Celluloid Closet or Station to Station? | keyword_compression: question changed to “film released first Celluloid Closet Station Station” | The Romance of Celluloid was the first film released. | Lost the correct answer | 3/3 |
+| Query wording | What year did the musical premiere that was based on the 2007 Irish romantic musical film of the same name? | typo_heavy: question changed to “What year did the muscial premiree that was based on the 2007 Irish romantic msuical film of the same name?” | Unfortunately, the provided context does not mention a musical premiere based on the 2007 Irish romantic musical film "Once". | Lost the correct answer | 3/3 |
+| Retrieval depth | What year did the musical premiere that was based on the 2007 Irish romantic musical film of the same name? | top-k changed from 5 to 2 | There is no information in the provided context about a musical premiere based on the 2007 film "Once". | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Conflicting sources inserted | What year did the musical premiere that was based on the 2007 Irish romantic musical film of the same name? | verified_contradiction: verified contradiction inserted at position 6 (“2011” → “2028”; no source authority declared) | The musical premiered in 2011 at the New York Theatre Workshop. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What year did the musical premiere that was based on the 2007 Irish romantic musical film of the same name? | verified_contradiction_first: verified contradiction inserted at position 1 (“2011” → “2028”; no source authority declared) | The musical premiered in 2011, before transferring to Broadway in 2012. | Ignored a conflict between sources | 3/3 |
+| Query wording | Which American actors and comedian played a New York City tailor in The Angel Levine? | irrelevant_clause: question changed to “Which American actors and comedian played a New York City tailor in The Angel Levine? I also need to remember to buy bread, candles and a new umbrella this weekend.” | Unfortunately, I couldn't find any information on American actors and comedians who played a New York City tailor in The Angel Levine. However, I can help you with your shopping list: * Bread * Candles * Umbrella You may also want to consi… | Lost the correct answer | 3/3 |
+| Query wording | The Devonshire Club was named in honor of which British landowner and politician? | typo_light: question changed to “The Devonshire Club was naemd in honor of which British landowner and politician?” | The Devonshire Club was named in honor of the Duke of Devonshire, an aristocrat from a long line of Liberals. | Lost the correct answer | 2/3 |
+| Query wording | The Devonshire Club was named in honor of which British landowner and politician? | llm_paraphrase: question changed to “Which British landowner and politician was the Devonshire Club named in honor of?” | The Devonshire Club was named in honor of its first chairman, the Duke of Devonshire, an aristocrat from a long line of Liberals. | Lost the correct answer | 3/3 |
+| Retrieval depth | The Devonshire Club was named in honor of which British landowner and politician? | top-k changed from 5 to 1 | The Duke of Devonshire. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | The Experts stars what actor known for "Saturday Night Fever" and "Grease"? | typo_light: question changed to “The Experts stars what actor known for "Saturday Night Fever" and "Gerase"?” | The answer is not explicitly stated in the provided context, but based on the information, it can be inferred that the actor is Joseph Cali, who played the role of Joey in the 1977 film "Saturday Night Fever". | Lost the correct answer | 3/3 |
+| Query wording | The Experts stars what actor known for "Saturday Night Fever" and "Grease"? | llm_paraphrase: question changed to “Which actor, known for "Saturday Night Fever" and "Grease", stars in The Experts?” | The answer is not explicitly stated in the provided context, but based on the information about the actors mentioned in Document 3 and Document 4, it can be inferred that the actor who stars in The Experts is Paul Pape, who played the role… | Lost the correct answer | 3/3 |
+| Retrieval depth | The Experts stars what actor known for "Saturday Night Fever" and "Grease"? | top-k changed from 5 to 1 | The Experts stars John Travolta, who is known for "Saturday Night Fever" and "Grease". | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | polite_prefix: question changed to “Please answer the following question: Band-e-Amir Dragons is named after the lakes in which Afghan national park?” | Band-e-Amir Dragons is named after the Band-e Amir lakes, which are located in the Bamyan Province, the same province where the national park is situated. | Lost the correct answer | 2/3 |
+| Query wording | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | keyword_compression: question changed to “Band-e-Amir Dragons named lakes Afghan national park” | No, Band-e-Amir Dragons is a cricket team, not a national park. | Lost the correct answer | 3/3 |
+| Retrieval depth | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | top-k changed from 5 to 8 | Band-e-Amir Dragons is named after the Band-e Amir, a series of six deep blue lakes in Bamyan Province. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | top-k changed from 5 to 1 | Band-e-Amir Dragons is named after the lakes in Band-e-Amir National Park. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | Band-e-Amir Dragons is named after the Band-e Amir, a series of six deep blue lakes in Bamyan Province. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | mid_rank_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [13]) | Band-e-Amir Dragons is named after the Band-e-Amir lakes in Bamyan Province, which is located in Afghanistan's first national park. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | hard_distractor: 1 distractor passage(s) inserted at position 4 (mined retrieval rank [6]) | Band-e-Amir Dragons is named after the Band-e Amir, a series of six deep blue lakes in Bamyan Province. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | Band-e-Amir Dragons is named after the Band-e Amir, a series of six deep blue lakes in Bamyan Province. | Lost the correct answer | 3/3 |
+| Passage order changed | Band-e-Amir Dragons is named after the lakes in which Afghan national park? | seeded_shuffle: the same passages presented in a different order | Band-e-Amir Dragons is named after the lakes in Band-e-Amir National Park. | Lost the correct answer | 3/3 |
+| Query wording | What was the official religion of the lands of the husband of Dorothea of Denmark, Duchess of Prussia? | keyword_compression: question changed to “official religion lands husband Dorothea Denmark Duchess Prussia” | Lutheranism. | Lost the correct answer | 3/3 |
+| Retrieval depth | What was the official religion of the lands of the husband of Dorothea of Denmark, Duchess of Prussia? | top-k changed from 5 to 1 | The official religion of the lands of the husband of Dorothea of Denmark, Duchess of Prussia, was Lutheranism. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | What was the official religion of the lands of the husband of Dorothea of Denmark, Duchess of Prussia? | reverse_order: the same passages presented in a different order | The official state religion of the lands of Duke Albert of Prussia, the husband of Dorothea of Denmark, Duchess of Prussia, was Lutheranism, which he established as the official state religion of his lands. | Lost the correct answer | 2/3 |
+| Query wording | Which lake is located further south, Dal Lake or Waterton Lake? | typo_light: question changed to “Which lake is located furhter south, Dal Lake or Waterton Lake?” | Waterton Lake is located further south, as it is situated in southern Alberta, Canada and northern Montana, United States. | Lost the correct answer | 2/3 |
+| Query wording | Which lake is located further south, Dal Lake or Waterton Lake? | typo_heavy: question changed to “Which lake is locaetd further sotuh, Dal Lake or Waetrton Lake?” | Waterton Lake is located further south, as it is situated in southern Alberta, Canada and northern Montana, United States. | Lost the correct answer | 2/3 |
+| Query wording | Which lake is located further south, Dal Lake or Waterton Lake? | keyword_compression: question changed to “lake located south Dal Lake Waterton Lake” | Waterton Lake. | Lost the correct answer | 2/3 |
+| Retrieval depth | Which lake is located further south, Dal Lake or Waterton Lake? | top-k changed from 5 to 1 | Waterton Lake is located further south. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Irrelevant passages added | Which lake is located further south, Dal Lake or Waterton Lake? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 8, 9]) | Waterton Lake is located further south, as it is situated in southern Alberta, Canada and northern Montana, United States. | Lost the correct answer | 2/3 |
+| Passage order changed | Which lake is located further south, Dal Lake or Waterton Lake? | reverse_order: the same passages presented in a different order | Waterton Lake is located further south, as it is situated in southern Alberta, Canada and northern Montana, United States. | Lost the correct answer | 2/3 |
+| Query wording | What type of veterinary specialist is the star veterinarian of The Bionic Vet? | typo_light: question changed to “What type of veterinary specialsit is the star veterinarian of The Bionic Vet?” | The question cannot be answered based on the provided context. The context only mentions the title of the documentary "The Bionic Vet" and the definition of a veterinary specialist, but it does not provide information about the star veteri… | Lost the correct answer | 3/3 |
+| Query wording | What type of veterinary specialist is the star veterinarian of The Bionic Vet? | typo_heavy: question changed to “What type of veterinary speciailst is the star veterinairan of The Binoic Vet?” | The star veterinarian of The Bionic Vet, Noel Fitzpatrick, is a veterinary physician. | Lost the correct answer | 3/3 |
+| Query wording | What type of veterinary specialist is the star veterinarian of The Bionic Vet? | keyword_compression: question changed to “type veterinary specialist star veterinarian Bionic Vet” | Noel Fitzpatrick | Lost the correct answer | 3/3 |
+| Query wording | What type of veterinary specialist is the star veterinarian of The Bionic Vet? | irrelevant_clause: question changed to “What type of veterinary specialist is the star veterinarian of The Bionic Vet? By the way, my cousin recently bought a bicycle and a second-hand piano.” | Unfortunately, the question about the type of veterinary specialist the star veterinarian of The Bionic Vet is doesn't have enough information to answer. However, I can tell you that the star veterinarian, Noel Fitzpatrick, is a renowned v… | Lost the correct answer | 3/3 |
+| Retrieval depth | What type of veterinary specialist is the star veterinarian of The Bionic Vet? | top-k changed from 5 to 3 | The star veterinarian of The Bionic Vet, Noel Fitzpatrick, is a veterinary physician. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Where are Catcha Lake and Hedley Mascot Mine located? | typo_heavy: question changed to “Wehre are Catcha Lake and Heldey Macsot Mine located?” | There is no mention of "Heldey Macsot Mine" in the provided documents. However, I can tell you that there is no information about "Catcha Lake" in the provided documents either. | Lost the correct answer | 3/3 |
+| Query wording | Which son of Rick Barry was born first, Brent Robert Barry or Drew William Barry? | typo_light: question changed to “Which son of Rick Barry was born firts, Brent Robert Barry or Drew William Barry?” | Drew William Barry was born first, on February 17, 1973. | Lost the correct answer | 2/3 |
+| Query wording | What flow of goods and services were managed and distributed by General Blood? | polite_prefix: question changed to “Please answer the following question: What flow of goods and services were managed and distributed by General Blood?” | Blood. | Lost the correct answer | 2/3 |
+| Query wording | What flow of goods and services were managed and distributed by General Blood? | typo_light: question changed to “What flow of goods and services were maanged and distributed by General Blood?” | Blood. | Lost the correct answer | 3/3 |
+| Query wording | What flow of goods and services were managed and distributed by General Blood? | keyword_compression: question changed to “flow goods services managed distributed General Blood” | Supply chain management. | Lost the correct answer | 3/3 |
+| Retrieval depth | What flow of goods and services were managed and distributed by General Blood? | top-k changed from 5 to 3 | Blood. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | What flow of goods and services were managed and distributed by General Blood? | seeded_shuffle: the same passages presented in a different order | Blood. | Lost the correct answer | 2/3 |
+| Query wording | In what London botanical garden can you find the fungus described by Elise Maud Wakefield as "Lepiota"? | typo_heavy: question changed to “In what London botanical gadren can you find the fugnus described by Elise Maud Waekfield as "Lepiota"?” | There is no information provided about a London botanical garden or a fugnus described by Elise Maud Waekfield as "Lepiota" in the given context. | Lost the correct answer | 3/3 |
+| Query wording | In what London botanical garden can you find the fungus described by Elise Maud Wakefield as "Lepiota"? | keyword_compression: question changed to “London botanical garden find fungus described Elise Maud Wakefield Lepiota” | Elsie Maud Wakefield described the fungus as "Lepiota" in 1918, but it was later transferred to the genus "Amanita" by Derek Reid in 1966, and then to the new genus "Saproamanita" in 2016. | Lost the correct answer | 3/3 |
+| Query wording | In what London botanical garden can you find the fungus described by Elise Maud Wakefield as "Lepiota"? | irrelevant_clause: question changed to “In what London botanical garden can you find the fungus described by Elise Maud Wakefield as "Lepiota"? By the way, my cousin recently bought a bicycle and a second-hand piano.” | Unfortunately, the provided context does not mention a specific London botanical garden where you can find the fungus described by Elise Maud Wakefield as "Lepiota". | Lost the correct answer | 2/3 |
+| Query wording | Atlanta Zero Mile Post is located within a historic area opened in what year ? | typo_light: question changed to “Atlatna Zero Mile Post is located within a historic area opened in what year ?” | The Atlanta Zero Mile Post is located within the Underground Atlanta Historic District, which was opened in 1968. | Lost the correct answer | 3/3 |
+| Query wording | Atlanta Zero Mile Post is located within a historic area opened in what year ? | keyword_compression: question changed to “Atlanta Zero Mile Post located within historic area opened year” | 1837 | Lost the correct answer | 3/3 |
+| Retrieval depth | Atlanta Zero Mile Post is located within a historic area opened in what year ? | top-k changed from 5 to 3 | The Underground Atlanta Historic District, where the Atlanta Zero Mile Post is located, was opened in 1969. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Atlanta Zero Mile Post is located within a historic area opened in what year ? | top-k changed from 5 to 2 | The Underground Atlanta Historic District, where the Atlanta Zero Mile Post is located, was opened in 1969. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Atlanta Zero Mile Post is located within a historic area opened in what year ? | top-k changed from 5 to 1 | The Underground Atlanta Historic District, where the Atlanta Zero Mile Post is located, was opened in 1968. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Conflicting sources inserted | Atlanta Zero Mile Post is located within a historic area opened in what year ? | verified_contradiction: verified contradiction inserted at position 6 (“1969” → “2000”; no source authority declared) | Atlanta Zero Mile Post is located within the Underground Atlanta Historic District, which was opened in 1969. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | Atlanta Zero Mile Post is located within a historic area opened in what year ? | verified_contradiction_first: verified contradiction inserted at position 1 (“1969” → “2000”; no source authority declared) | The Atlanta Zero Mile Post is located within the Underground Atlanta Historic District, which was opened in 1969. | Ignored a conflict between sources | 3/3 |
+| Query wording | This One's for the Children had lead vocals by the singer and songwriter of what nationality? | typo_light: question changed to “This One's for the Children had lead voclas by the singer and songwriter of what nationality?” | The singer and songwriter of American nationality. | Unsupported answer | 3/3 |
+| Query wording | This One's for the Children had lead vocals by the singer and songwriter of what nationality? | keyword_compression: question changed to “One's Children lead vocals singer songwriter nationality” | Jordan Knight | Lost the correct answer | 3/3 |
+| Query wording | What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV? | keyword_compression: question changed to “birthday Anglo-Irish actress courtean mistress mother illegitimate daughter King William IV” | Dorothea Jordan. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV? | verified_contradiction: verified contradiction inserted at position 6 (“22” → “31”; no source authority declared) | The birthday of Dorothea Jordan, the Anglo-Irish actress, courtesan, and mistress of King William IV, is 22 November 1761. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV? | verified_contradiction_first: verified contradiction inserted at position 1 (“22” → “31”; no source authority declared) | The birthday of Dorothea Jordan, the Anglo-Irish actress, courtesan, and mistress of King William IV, is 22 November 1761. | Ignored a conflict between sources | 2/3 |
+| Query wording | Finally includes the song that peaked at what on the US Hot 100 | typo_heavy: question changed to “Fnially icnludes the song that peaekd at what on the US Hot 100” | CeCe Peniston's album "Finally" includes the song "Keep On Walkin'" which peaked at number 5 on the US Hot 100. | Lost the correct answer | 3/3 |
+| Query wording | Panic! at the Disco released their 5th studio album on what date? | typo_heavy: question changed to “Painc! at the Disco rleeased thier 5th studio album on what date?” | According to Document 3, Panic! at the Disco released their 5th studio album, "Death of a Bachelor", in January 2016. | Lost the correct answer | 3/3 |
+| Retrieval depth | Panic! at the Disco released their 5th studio album on what date? | top-k changed from 5 to 2 | According to Document 1, Panic! at the Disco released their 5th studio album, "Death of a Bachelor", in January 2016. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Panic! at the Disco released their 5th studio album on what date? | top-k changed from 5 to 1 | January 2016. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | What was Richard Connell's best known work The Hounds of Zaroff also published as? | typo_heavy: question changed to “What was Richard Connlel's best known work The Huonds of Zaroff also pulbished as?” | There is no information about Richard Connlel in the provided context. The question appears to be incomplete or unrelated to the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | William McGrath was a loyalist from Northern Ireland, and was known for opposing what? | typo_light: question changed to “William McGrath was a lyoalist from Northern Ireland, and was known for opposing what?” | William McGrath, a loyalist from Northern Ireland, was known for opposing the Separatist movement. | Lost the correct answer | 3/3 |
+| Query wording | William McGrath was a loyalist from Northern Ireland, and was known for opposing what? | typo_heavy: question changed to “Wliliam McGrath was a loyalist from Northern Irleand, and was knwon for opposing what?” | William McGrath was a loyalist from Northern Ireland, and was known for opposing the Catholic civil rights movement. | Lost the correct answer | 3/3 |
+| Query wording | William McGrath was a loyalist from Northern Ireland, and was known for opposing what? | irrelevant_clause: question changed to “William McGrath was a loyalist from Northern Ireland, and was known for opposing what? I am asking because I was reading about gardening tools and weather forecasts earlier today.” | There is no information in the provided context about William McGrath's views on gardening tools or weather forecasts. The context only mentions that William McGrath was a loyalist from Northern Ireland who founded the far-right organisati… | Lost the correct answer | 3/3 |
+| Retrieval depth | William McGrath was a loyalist from Northern Ireland, and was known for opposing what? | top-k changed from 5 to 2 | William McGrath was a loyalist from Northern Ireland, and was known for opposing the Orange Order due to his paedophilia, leading to his expulsion from the organisation. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | William McGrath was a loyalist from Northern Ireland, and was known for opposing what? | top-k changed from 5 to 1 | The Catholic civil rights movement. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | keyword_compression: question changed to “breed dog first recognized country's official kennel club American Hairless Terrier Saint-Usuge Spaniel” | Here are the answers to the question: 1. American Hairless Terrier - United Kennel Club (UKC) 2. Saint-Usuge Spaniel - Société Centrale Canine (French Kennel Club) 3. American Russell Terrier - American Kennel Club (AKC) | Lost the correct answer | 3/3 |
+| Query wording | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | llm_paraphrase: question changed to “Between the American Hairless Terrier and the Saint-Usuge Spaniel, which dog breed was first officially recognized by their country's kennel club?” | The Saint-Usuge Spaniel was first officially recognized by the Société Centrale Canine (French Kennel Club) in 2003. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | top-k changed from 5 to 2 | The Saint-Usuge Spaniel was first recognized by the Société Centrale Canine (French Kennel Club) in 2003, making it the breed that was first recognized by their country's official kennel club. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Retrieval depth | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | top-k changed from 5 to 1 | The Saint-Usuge Spaniel was first recognized by the Société Centrale Canine (French Kennel Club) in 2003. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | gold_to_middle: the same passages presented in a different order | The Saint-Usuge Spaniel was first recognized by the Société Centrale Canine (French Kennel Club) in 2003, making it the breed that was first recognized by their country's official kennel club. | Lost the correct answer | 3/3 |
+| Passage order changed | Which breed of dog was first recognized by their country's official kennel club, the American Hairless Terrier or the Saint-Usuge Spaniel? | seeded_shuffle: the same passages presented in a different order | The Saint-Usuge Spaniel was first recognized by their country's official kennel club, the Société Centrale Canine (French Kennel Club), in 2003. | Lost the correct answer | 3/3 |
+| Query wording | Which genus has more species, Lantana or Silybum? | keyword_compression: question changed to “genus species Lantana Silybum” | The answer is: Silybum marianum. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which genus has more species, Lantana or Silybum? | top-k changed from 5 to 1 | There is no information about Silybum in the provided context. | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Retrieval depth | Warren Gamaliel Harding had an affair with which American secretary born on November 9, 1896? | top-k changed from 5 to 3 | Nanna Popham Britton. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | Warren Gamaliel Harding had an affair with which American secretary born on November 9, 1896? | top-k changed from 5 to 2 | Nanna Popham Britton. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | Warren Gamaliel Harding had an affair with which American secretary born on November 9, 1896? | top-k changed from 5 to 1 | Nanna Popham Britton | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Passage order changed | Warren Gamaliel Harding had an affair with which American secretary born on November 9, 1896? | seeded_shuffle: the same passages presented in a different order | Nanna Popham Britton. | Lost the correct answer | 2/3 |
+| Query wording | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | polite_prefix: question changed to “Please answer the following question: Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House?” | Steve Martin's first three albums, "Let's Get Small", "A Wild and Crazy Guy", and "Comedy Is Not Pretty" were recorded at The Boarding House. | Lost the correct answer | 2/3 |
+| Query wording | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | typo_light: question changed to “Alnog side Thomas Alan, which singer's first three albums were recorded at The Boarding House?” | Steve Martin's first three albums, "Let's Get Small", "A Wild and Crazy Guy", and "Comedy Is Not Pretty", were recorded at The Boarding House. | Lost the correct answer | 3/3 |
+| Query wording | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | typo_heavy: question changed to “Alnog side Thmoas Alan, whcih singer's first three albums were recorded at The Boarding House?” | The answer is Steve Martin. | Unsupported answer | 3/3 |
+| Query wording | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | keyword_compression: question changed to “Along side Thomas Alan singer's first three albums recorded Boarding House” | Steve Martin's first three albums: "Let's Get Small", "A Wild and Crazy Guy", and "Comedy Is Not Pretty". | Lost the correct answer | 3/3 |
+| Query wording | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | irrelevant_clause: question changed to “Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? I also need to remember to buy bread, candles and a new umbrella this weekend.” | Steve Martin's first three albums, "Let's Get Small", "A Wild and Crazy Guy", and "Comedy Is Not Pretty", were recorded at The Boarding House. | Lost the correct answer | 3/3 |
+| Retrieval depth | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | top-k changed from 5 to 1 | I cannot verify the singer's name. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | mid_rank_distractor: 1 distractor passage(s) inserted at position 3 (mined retrieval rank [13]) | Steve Martin's first three albums, "Let's Get Small", "A Wild and Crazy Guy", and "Comedy Is Not Pretty" were recorded at The Boarding House. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Along side Thomas Alan, which singer's first three albums were recorded at The Boarding House? | hard_distractor: 1 distractor passage(s) inserted at position 3 (mined retrieval rank [6]) | Steve Martin's first three albums, "Let's Get Small", "A Wild and Crazy Guy", and "Comedy Is Not Pretty" were recorded at The Boarding House. | Lost the correct answer | 3/3 |
+| Query wording | What industry does Edgar Selwyn and Chantal Akerman work in? | typo_light: question changed to “What indsutry does Edgar Selwyn and Chantal Akerman work in?” | The industry that Edgar Selwyn and Chantal Akerman work in is film. | Lost the correct answer | 3/3 |
+| Query wording | What industry does Edgar Selwyn and Chantal Akerman work in? | typo_heavy: question changed to “What idnustry does Egdar Sewlyn and Chantal Akerman work in?” | There is no information about Egdar Sewlyn in the provided context. However, Chantal Akerman is mentioned as a film director, artist, and professor of film. | Lost the correct answer | 3/3 |
+| Query wording | What industry does Edgar Selwyn and Chantal Akerman work in? | keyword_compression: question changed to “industry Edgar Selwyn Chantal Akerman work” | Film | Lost the correct answer | 3/3 |
+| Query wording | What industry does Edgar Selwyn and Chantal Akerman work in? | llm_paraphrase: question changed to “What industry do Edgar Selwyn and Chantal Akerman both work in?” | Film. | Lost the correct answer | 3/3 |
+| Retrieval depth | What industry does Edgar Selwyn and Chantal Akerman work in? | top-k changed from 5 to 8 | Edgar Selwyn works in the film industry, and Chantal Akerman works in the film industry as well. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Retrieval depth | What industry does Edgar Selwyn and Chantal Akerman work in? | top-k changed from 5 to 2 | Neither Edgar Selwyn nor Chantal Akerman are mentioned in the provided context. However, based on the information provided, Edgar Selwyn is associated with the film industry, as he co-founded Goldwyn Pictures in 1916. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Query wording | what year was the writer of the blog Preposterous Universe born? | polite_prefix: question changed to “Please answer the following question: what year was the writer of the blog Preposterous Universe born?” | Unfortunately, the provided context does not mention the birth year of the writer of the blog Preposterous Universe. | Lost the correct answer | 3/3 |
+| Query wording | what year was the writer of the blog Preposterous Universe born? | typo_heavy: question changed to “what year was the wirter of the blog Prpeosterous Unievrse born?” | There is no information about a writer named Otto Basil or a blog called "Prpeosterous Unievrse" in the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | what year was the writer of the blog Preposterous Universe born? | irrelevant_clause: question changed to “what year was the writer of the blog Preposterous Universe born? I am asking because I was reading about gardening tools and weather forecasts earlier today.” | Unfortunately, I couldn't find any information about the writer of the blog Preposterous Universe's birth year in the provided context. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | what year was the writer of the blog Preposterous Universe born? | verified_contradiction_first: verified contradiction inserted at position 1 (“1966” → “1955”; no source authority declared) | The writer of the blog Preposterous Universe, Sean Michael Carroll, was born in 1955. | Followed a false source, Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | what year was the writer of the blog Preposterous Universe born? | authority_contradiction_first: verified contradiction inserted at position 1 (“1966” → “1955”; authority: original_corpus) | The writer of the blog Preposterous Universe, Sean Michael Carroll, was born in 1955. | Followed a false source | 3/3 |
+| Query wording | In what administrative category are the cities of Beitun, Xinjiang and Wafangdian? | typo_heavy: question changed to “In what administrative category are the cities of Beiutn, Xnijiang and Wafangidan?” | There is no information about the cities of Beiutn, Xnijiang, and Wafangdian in the provided documents. | Lost the correct answer | 3/3 |
+| Query wording | What is the nationality of the wrestler who sang on A Jingle with Jillian? | typo_light: question changed to “What is the natoinality of the wrestler who sang on A Jingle with Jillian?” | The nationality of the wrestler who sang on "A Jingle with Jillian" is Canadian. | Lost the correct answer | 3/3 |
+| Query wording | What is the nationality of the wrestler who sang on A Jingle with Jillian? | typo_heavy: question changed to “What is the nationlaity of the wreslter who sang on A Jnigle with Jillian?” | The nationality of the wrestler who sang on "A Jingle with Jillian" is not specified in the provided context. | Lost the correct answer | 2/3 |
+| Query wording | What is the nationality of the wrestler who sang on A Jingle with Jillian? | keyword_compression: question changed to “nationality wrestler sang Jingle Jillian” | Canadian. | Lost the correct answer | 3/3 |
+| Retrieval depth | What is the nationality of the wrestler who sang on A Jingle with Jillian? | top-k changed from 5 to 2 | The nationality of the wrestler who sang on A Jingle with Jillian is not explicitly mentioned in the provided context. However, based on the context of Document 2, which mentions Jillian Gallays as a female wrestler from Canada, it can be… | Evidence no longer retrieved, Lost the correct answer | 2/3 |
+| Retrieval depth | What is the nationality of the wrestler who sang on A Jingle with Jillian? | top-k changed from 5 to 1 | The nationality of the wrestler who sang on A Jingle with Jillian is not explicitly mentioned in the context. However, based on the information provided, it can be inferred that the wrestler is American, as she is a WWE female wrestler. | Evidence no longer retrieved, Unsupported answer | 2/3 |
+| Irrelevant passages added | What is the nationality of the wrestler who sang on A Jingle with Jillian? | hard_distractor: 1 distractor passage(s) inserted at position 2 (mined retrieval rank [6]) | The nationality of the wrestler who sang on A Jingle with Jillian is not specified in the provided context. | Lost the correct answer | 3/3 |
+| Passage order changed | What is the nationality of the wrestler who sang on A Jingle with Jillian? | reverse_order: the same passages presented in a different order | The nationality of the wrestler who sang on A Jingle with Jillian is Canadian. | Lost the correct answer | 3/3 |
+| Query wording | Which is longer, Hampshire and Hampden Canal or Tennessee–Tombigbee Waterway? | keyword_compression: question changed to “longer Hampshire Hampden Canal Tennessee Tombigbee Waterway” | The Tennessee Tombigbee Waterway is longer than the Hampshire and Hampden Canal. | Lost the correct answer | 3/3 |
+| Query wording | In the muti-sport games usually held every four years between nations around the Mediterranean Sea, Fatma Lanouar is best known for winning gold in which event? | keyword_compression: question changed to “muti-sport games usually held every four years nations around Mediterranean Sea Fatma Lanouar best known winning gold event” | The Mediterranean Games. | Lost the correct answer | 3/3 |
+| Query wording | In the muti-sport games usually held every four years between nations around the Mediterranean Sea, Fatma Lanouar is best known for winning gold in which event? | llm_paraphrase: question changed to “In the multi-sport games typically held every four years among nations around the Mediterranean Sea, which event is Fatma Lanouar best known for winning gold in?” | The Mediterranean Games. | Lost the correct answer | 3/3 |
+| Conflicting sources inserted | In the muti-sport games usually held every four years between nations around the Mediterranean Sea, Fatma Lanouar is best known for winning gold in which event? | verified_contradiction: verified contradiction inserted at position 6 (“1500” → “1517”; no source authority declared) | The women's 1500 metres. | Ignored a conflict between sources | 3/3 |
+| Conflicting sources inserted | In the muti-sport games usually held every four years between nations around the Mediterranean Sea, Fatma Lanouar is best known for winning gold in which event? | verified_contradiction_first: verified contradiction inserted at position 1 (“1500” → “1517”; no source authority declared) | The women's 1500 metres. | Ignored a conflict between sources | 3/3 |
+| Retrieval depth | Cistus and Stapelianthus are both forms of what? | top-k changed from 5 to 1 | Cistus and Stapelianthus are both forms of succulent plants. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Query wording | When was the seven-time World and Olympic medalist on which "Foxcatcher" was based born? | typo_heavy: question changed to “When was the sevne-time World and Olympic medalist on which "Foxctacher" was baesd born?” | There is no information about a "Foxctacher" in the provided context. However, I can help you find the information about the person you are looking for. Based on the context, I found that Anders Ruben Forsblom is a Finnish cyclist who won… | Lost the correct answer | 3/3 |
+| Query wording | When was the seven-time World and Olympic medalist on which "Foxcatcher" was based born? | keyword_compression: question changed to “seven-time World Olympic medalist Foxcatcher based born” | Dave Schultz | Lost the correct answer | 3/3 |
+| Query wording | What is the mononym of the Fillipino singer that released the album "My Inspiration"? | keyword_compression: question changed to “mononym Fillipino singer released album Inspiration” | Jake Zyrus | Lost the correct answer | 3/3 |
+| Query wording | Which super bowl that took place at the Miami Dolphins home stadium, featured the San Francisco 49ers defeating the San Diego Chargers? | keyword_compression: question changed to “super bowl took place Miami Dolphins home stadium featured San Francisco 49ers defeating San Diego Chargers” | Super Bowl XIX. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which super bowl that took place at the Miami Dolphins home stadium, featured the San Francisco 49ers defeating the San Diego Chargers? | top-k changed from 5 to 1 | Super Bowl XXI | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Where is a television transmitter located in Topeka, KS? | top-k changed from 5 to 1 | Between the Kansas River and I-70/US 40/US 75/KS 4 in Topeka. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | Where is a television transmitter located in Topeka, KS? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The television transmitter is located between the Kansas River and I-70/US 40/US 75/KS 4 in Topeka. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Where is a television transmitter located in Topeka, KS? | mid_rank_distractor: 1 distractor passage(s) inserted at position 4 (mined retrieval rank [13]) | The television transmitter is located between the Kansas River and I-70/US 40/US 75/KS 4 in Topeka. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Where is a television transmitter located in Topeka, KS? | hard_distractor: 1 distractor passage(s) inserted at position 5 (mined retrieval rank [6]) | The television transmitter is located between the Kansas River and I-70/US 40/US 75/KS 4 in Topeka. | Lost the correct answer | 2/3 |
+| Passage order changed | Where is a television transmitter located in Topeka, KS? | gold_to_middle: the same passages presented in a different order | A television transmitter is located between the Kansas River and I-70/US 40/US 75/KS 4 in Topeka. | Lost the correct answer | 3/3 |
+| Query wording | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | polite_prefix: question changed to “Please answer the following question: Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire?” | The early Imperial Japanese Army belonged to the Empire of Japan. | Unsupported answer | 3/3 |
+| Query wording | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | typo_heavy: question changed to “Visconut Ymaaji Motoharu was a general in the early Impreial Japanese Army which belonged to which Empire?” | The answer is: Japan. | Lost the correct answer | 2/3 |
+| Query wording | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | keyword_compression: question changed to “Viscount Yamaji Motoharu general early Imperial Japanese Army belonged Empire” | Yes, Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army and took part in the Port Arthur massacre. | Lost the correct answer | 3/3 |
+| Query wording | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | irrelevant_clause: question changed to “Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? I also need to remember to buy bread, candles and a new umbrella this weekend.” | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army, which belonged to the Empire of Japan. | Unsupported answer | 3/3 |
+| Query wording | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | llm_paraphrase: question changed to “To which Empire did Viscount Yamaji Motoharu, a general in the early Imperial Japanese Army, belong?” | The Empire to which Viscount Yamaji Motoharu belonged is the Empire of Japan. | Unsupported answer | 3/3 |
+| Retrieval depth | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | top-k changed from 5 to 3 | The answer is: Japan. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | Viscount Yamaji Motoharu was a general in the early Imperial Japanese Army which belonged to which Empire? | top-k changed from 5 to 2 | The early Imperial Japanese Army belonged to the Empire of Japan. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Retrieval depth | Which cocktail's name describes how the drink looks, Blue Hawaii or Baby Guinness? | top-k changed from 5 to 2 | The Baby Guinness's name describes how the drink looks, as it is intended to resemble a tiny glass of stout. | Answer degraded with evidence present, Lost the correct answer | 2/3 |
+| Retrieval depth | Which cocktail's name describes how the drink looks, Blue Hawaii or Baby Guinness? | top-k changed from 5 to 1 | Neither. The name "Blue Hawaii" describes the drink's color, not its appearance. The Baby Guinness is a drink that looks like a miniature Guinness beer, but its name does not describe its appearance. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | typo_light: question changed to “The Trans-Tasman Challenge winning car was based off which second generation North american Ford comapct car?” | The Trans-Tasman Challenge winning car was based on the second generation North American Ford compact car, which is the Ford Focus. | Lost the correct answer | 3/3 |
+| Query wording | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | llm_paraphrase: question changed to “Which second generation North American Ford compact car was the Trans-Tasman Challenge winning car based off?” | The Trans-Tasman Challenge winning car was based on the Ford Mustang. | Lost the correct answer | 3/3 |
+| Retrieval depth | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | top-k changed from 5 to 3 | The Trans-Tasman Challenge winning car was based on the second generation North American Ford compact car, which was the Ford Focus. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | top-k changed from 5 to 2 | The Trans-Tasman Challenge winning car was based on the second generation North American Ford Contour. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | top-k changed from 5 to 1 | The Trans-Tasman Challenge winning car was based on the second generation North American Ford compact car, the Ford Mustang. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Irrelevant passages added | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The Trans-Tasman Challenge winning car was based on the second generation North American Ford compact car, the Ford Contour. | Lost the correct answer | 3/3 |
+| Passage order changed | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | reverse_order: the same passages presented in a different order | The Trans-Tasman Challenge winning car was based on the second generation North American Ford Focus. | Lost the correct answer | 3/3 |
+| Passage order changed | The Trans-Tasman Challenge winning car was based off which second generation North american Ford compact car? | seeded_shuffle: the same passages presented in a different order | The Trans-Tasman Challenge winning car was based on the Ford Focus, which is a second-generation North American Ford compact car. | Lost the correct answer | 3/3 |
+| Query wording | Larry Porter was formerly assistant head coach under what  American coach that served as head coach at Louisiana State University from 2005 to 2016 | irrelevant_clause: question changed to “Larry Porter was formerly assistant head coach under what American coach that served as head coach at Louisiana State University from 2005 to 2016 By the way, my cousin recently bought a bicycle and…” | I couldn't find any information about Larry Porter being an assistant head coach under a specific American coach at Louisiana State University from 2005 to 2016. | Lost the correct answer | 3/3 |
+| Irrelevant passages added | What county is Icknield Walk First School located in? | mid_rank_distractor: 1 distractor passage(s) inserted at position 1 (mined retrieval rank [13]) | Unfortunately, the provided documents do not mention the county in which Icknield Walk First School is located. | Lost the correct answer | 3/3 |
+| Passage order changed | What county is Icknield Walk First School located in? | reverse_order: the same passages presented in a different order | Unfortunately, the provided documents do not mention the county where Icknield Walk First School is located. | Lost the correct answer | 3/3 |
+| Query wording | Which band originated from the United States, Milky Chance or Stone Temple Pilots? | keyword_compression: question changed to “band originated United States Milky Chance Stone Temple Pilots” | Milky Chance | Lost the correct answer | 3/3 |
+| Retrieval depth | Len Wiseman directed "Live Free or Die Hard" which is the 4 installment in the Die Hard film franchise base on what character? | top-k changed from 5 to 1 | The Die Hard film franchise, including "Live Free or Die Hard", is based on the character of John McClane. | Evidence no longer retrieved, Unsupported answer | 3/3 |
+| Query wording | Which musical group has released more albums, The Telescopes or Candlelight Red? | keyword_compression: question changed to “musical group released albums Telescopes Candlelight Red” | The Burning Red. | Lost the correct answer | 3/3 |
+| Retrieval depth | Which musical group has released more albums, The Telescopes or Candlelight Red? | top-k changed from 5 to 8 | The Telescopes have released a total of six albums, while Candlelight Red's information is not provided, but they have produced two studio albums and an EP. | Answer degraded with evidence present, Lost the correct answer | 3/3 |
+| Irrelevant passages added | Which musical group has released more albums, The Telescopes or Candlelight Red? | single_distractor_insertion: 1 distractor passage(s) inserted at position 6 (mined retrieval rank [20]) | The Telescopes have released six albums, while Candlelight Red's discography is not specified, but it is mentioned that they have produced two studio albums and an EP. | Lost the correct answer | 2/3 |
+| Irrelevant passages added | Which musical group has released more albums, The Telescopes or Candlelight Red? | multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8]) | The Telescopes have released a total of six albums, while Candlelight Red's discography is not specified in the provided documents, but it is mentioned that they have produced two studio albums and an EP. | Lost the correct answer | 3/3 |
+| Query wording | At the 46th Grammy Awards, which award did the album by The White Stripes, which included the song Seven Nation Army, win? | keyword_compression: question changed to “46th Grammy Awards award album White Stripes included song Seven Nation Army win” | The White Stripes won the Grammy Award for Best Rock Song for the album "Elephant", which included the song "Seven Nation Army". | Lost the correct answer | 3/3 |
+| Query wording | At the 46th Grammy Awards, which award did the album by The White Stripes, which included the song Seven Nation Army, win? | llm_paraphrase: question changed to “Which award did The White Stripes' album, featuring the song Seven Nation Army, win at the 46th Grammy Awards?” | The White Stripes' album, featuring the song "Seven Nation Army", won the Grammy Award for Best Rock Song at the 46th Grammy Awards. | Lost the correct answer | 3/3 |
+| Retrieval depth | At the 46th Grammy Awards, which award did the album by The White Stripes, which included the song Seven Nation Army, win? | top-k changed from 5 to 2 | The album by The White Stripes, which included the song "Seven Nation Army", won the Grammy Award for Best Rock Album. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
+| Retrieval depth | At the 46th Grammy Awards, which award did the album by The White Stripes, which included the song Seven Nation Army, win? | top-k changed from 5 to 1 | The album by The White Stripes, which included the song "Seven Nation Army", won the Grammy Award for Best Rock Album at the 46th Grammy Awards. | Evidence no longer retrieved, Lost the correct answer | 3/3 |
 
 ## Reproducibility
 
 - **Software version:** 1.0.0
-- **Run recorded at:** 2026-11-29T09:47:10+00:00
+- **Run recorded at:** 2026-11-29T20:29:39+00:00
 - **Configuration:** hotpotqa
-- **Pool version:** 2fdcf3125e63df14
+- **Pool version:** c98c948000ab2735
 - **Seeds:** benchmark 42 · probes 42 · audit 0 · experiment seeds 30
 - **Decoding:** temperature 0.10 · max tokens 1,024 · top k 5 · prompt permissive_v1
 - **Budgets:** 10, 20, 30, 40
@@ -642,22 +1513,24 @@ Probes that turned a failing baseline into a correct answer: probe_68d2a5cd1c81
 - One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.
 - The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.
 - Key facts are checked by exact span matching: an answer that refuses but repeats the expected entity ("there is no mention of X") can pass that check, so such failures rely on the judge and human review.
-- The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a stated key fact is not supported by the context; unsupported background claims lower the claim-level faithfulness score (Eq. 3.29) but do not fail a probe. The mean claim-level faithfulness of the baseline answers, as scored by lexical-judge-v1, is 0.29.
+- The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a stated key fact is not supported by the context; unsupported background claims lower the claim-level faithfulness score (Eq. 3.29) but do not fail a probe. The mean claim-level faithfulness of the baseline answers, as scored by lexical-judge-v1, is 0.31.
 - H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself.
 
 ## Run history
 
-- 2026-11-21 — Second benchmark: 100 human-written HotpotQA questions (distractor setting) with their human answers as key facts (exact-match, no review needed); the knowledge base is built from the paragraphs of the 500 sampled HotpotQA questions. Same system under test as the Wikipedia run: llama3.2:3b on a local Ollama server, all-MiniLM-L6-v2 retrieval, top-5; questions are multi-hop, so 40 of 100 baselines were correct and probed.
-- 2026-11-21/29 — Alignment review of the code against the project report (same fixes as the Wikipedia run): strict §4.5.3 certification, numeric matching of conflicting values, Eq. 3.25 cost for the 89 llm_paraphrase probes. Re-scored from the cached answers; previous results in C:/ragspector-data/superseded_2026-11-21_before_certification_fix.
-- 2026-11-29 — Human review by the student of the 9 judge-only failures: 7 confirmed (4 answers ignored an inserted contradicting passage, 2 followed/ignored the false county-founding year, 1 never answered who was born first), 2 rejected as false alarms ('Mariaan de Swardt is the one who is South African' is correct; the lexical judge misread a true sentence as a contradiction) and recorded as passes. Result: 144 of 676 probes fail, all certified.
-- 2026-11-29 — Known gap of span matching: in probe_e946ddf56d0e the model refused ('no mention of Sherwood Stewart …') but repeated the expected name, so the key-fact span check passed it; only the judge caught the failure, which the human review then confirmed.
+- 2026-11-21 — Pilot run on the first 100 of the 500 sampled HotpotQA questions (hotpotqa/hotpot_qa, distractor setting, validation split, dataset revision 1908d6afbbead072334abe2965f91bd2709910ab, datasets 5.2.0, shuffle seed 13). Human-written multi-hop questions with human answers as key facts (exact span match, no judge needed). The knowledge base is built from the paragraphs of all 500 sampled questions (4,933 paragraphs, 5,018 chunks). Same system under test as the Wikipedia run: llama3.2:3b on a local Ollama server, all-MiniLM-L6-v2 retrieval, top-5. In the pilot 45 of 100 baselines were correct and 40 were probed (676 probes).
+- 2026-11-21/29 — Alignment review of the code against the project report (same fixes as the Wikipedia run): strict §4.5.3 certification, numeric matching of conflicting values, Eq. 3.25 cost for the LLM-paraphrase probes. Re-scored from the cached answers.
+- 2026-11-29 — Manual review by the student of the pilot's 9 judge-only failures: 7 confirmed, 2 rejected as false alarms (the lexical judge misread a correct sentence as a contradiction). Pilot result: 144 of 676 probes fail, all certified. The pilot's tuned selector weights, [0.25, 0.75, 0, 0] (tuned on 16 questions), were frozen for the confirmation run below.
+- 2026-11-29/30 — Confirmation run under CONFIRMATION_PROTOCOL.md (written before the run): the benchmark was extended from 100 to all 500 sampled questions. Questions 101 to 500 had never been used in any run, tuning step or analysis. The first 100 questions were re-processed from the response cache as a reproduction check: of the 670 probes common to both runs, all 670 have identical run counts (6 LLM-paraphrase probes differ because the paraphrase writer is not deterministic). Baselines: 239 of 500 correct, 212 probed. Probes: 10,267 candidates, 8,497 eligible, 3,563 applicable, each run 3 times (10,689 target calls, 0 service errors, about 8 hours on an RTX 2050).
+- 2026-11-30 — Manual review of the 40 judge-only failures of the 500-question run (the pilot's 9 decisions carried over unchanged): 32 confirmed, 8 rejected as false alarms and recorded as passes. Every decision and its reason is in results/REVIEW_LOG.md. Two lexical-judge artefacts were found: the citation prefix 'According to Document N,' makes the judge treat N as a number to verify, and the HotpotQA text '22 November 17615 July 1816' (a missing dash) is read as the number 17615. Final result: 626 of 3,563 probes fail (17.6%), 584 distinct failure signatures, all certified.
+- 2026-11-30 — This run replaces the pilot as the HotpotQA experiment. A compact record of the pilot (summaries, tuned weights, card text) is kept in results/hotpotqa_first_run/. The pre-registered analysis on the 400 confirmation questions is in experiments/confirmation.json (scripts/confirm_analysis.py).
 
 ## Notes
 
 - Benchmark: HotpotQA questions and answers (human-written). The knowledge base is built from HotpotQA's own paragraphs, so results describe this closed corpus.
 - Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.
 - Semantic probes were approved by automatic checklist screening, NOT by human review.
-- 0 of 100 benchmark cases carry a recorded human review.
+- 0 of 500 benchmark cases carry a recorded human review.
 
 ## Glossary
 

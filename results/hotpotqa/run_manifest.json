@@ -1,6 +1,6 @@
 {
   "ragspector_version": "1.0.0",
-  "written_at": "2026-11-29T09:56:44+00:00",
+  "written_at": "2026-11-29T20:34:42+00:00",
   "settings": {
     "name": "hotpotqa",
     "data_dir": "C:/ragspector-data/hotpotqa",
@@ -56,7 +56,7 @@
       "disable_thinking": true
     },
     "benchmark": {
-      "n_cases": 100,
+      "n_cases": 500,
       "seed": 42,
       "sample_articles": 0,
       "min_passage_chars": 300,
@@ -113,7 +113,7 @@
     }
   },
   "target": {
-    "system_id": "in-built-rag[hotpotqa]",
+    "system_id": "in-built-rag[hotpotqa_confirm]",
     "model_id": "llama3.2:3b",
     "prompt_version": "permissive_v1",
     "decoding": {

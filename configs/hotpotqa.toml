@@ -1,8 +1,11 @@
 # Second benchmark: HotpotQA (human-written, multi-hop), reported alongside the
 # Wikipedia benchmark. The knowledge base is built from HotpotQA's own paragraphs
 # (ten per question), so the gold evidence is in the index by construction.
-# No LLM is needed to BUILD the benchmark; the target LLM is needed from the
-# baseline onwards. Requires `pip install -r requirements-rag.txt` and `.env`.
+# 500 sampled questions (distractor setting, validation split, seed 13). The first
+# 100 were a pilot run; questions 101-500 were run under CONFIRMATION_PROTOCOL.md
+# with every analysis choice fixed in advance. No LLM is needed to BUILD the
+# benchmark; the target LLM is needed from the baseline onwards.
+# Requires `pip install -r requirements-rag.txt` and `.env`.
 name = "hotpotqa"
 data_dir = "data/hotpotqa"
 
@@ -34,7 +37,7 @@ use_cache = true
 kind = "lexical"
 
 [benchmark]
-n_cases = 100                 # the first 100 of the 500 sampled questions are audited
+n_cases = 500                 # all 500 sampled questions (positions 1-100 were the pilot run, 101-500 the pre-registered confirmation set)
 seed = 42
 
 [probes]

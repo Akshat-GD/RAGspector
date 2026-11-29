@@ -168,7 +168,7 @@ def test_hotpot_audit_and_card(hotpot_run):
 
 def test_hotpot_config_file_loads():
     settings = Settings.load("configs/hotpotqa.toml")
-    assert settings.kb.source == "hotpotqa" and settings.kb.hotpot_questions == 500 and settings.benchmark.n_cases == 100
+    assert settings.kb.source == "hotpotqa" and settings.kb.hotpot_questions == 500 and settings.benchmark.n_cases == 500
     assert settings.judge.kind == "lexical" and settings.experiment.validation_fraction == 0.4
 
 

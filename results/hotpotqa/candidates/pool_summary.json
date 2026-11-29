@@ -1,50 +1,50 @@
 {
-  "pool_version": "e3f738ea1f8cb477",
-  "candidates": 2051,
-  "valid": 1727,
-  "eligible": 1687,
+  "pool_version": "eb164403cbf619d9",
+  "candidates": 10267,
+  "valid": 8697,
+  "eligible": 8497,
   "by_family": {
     "query_robustness": {
-      "generated": 589,
-      "valid": 589,
-      "review_required": 89,
-      "eligible": 582
+      "generated": 2921,
+      "valid": 2919,
+      "review_required": 421,
+      "eligible": 2890
     },
     "retrieval_robustness": {
-      "generated": 400,
-      "valid": 400,
+      "generated": 2000,
+      "valid": 2000,
       "review_required": 0,
-      "eligible": 400
+      "eligible": 2000
     },
     "noise_robustness": {
-      "generated": 400,
-      "valid": 400,
-      "review_required": 400,
-      "eligible": 375
+      "generated": 2000,
+      "valid": 2000,
+      "review_required": 2000,
+      "eligible": 1881
     },
     "context_order_robustness": {
-      "generated": 286,
-      "valid": 286,
+      "generated": 1462,
+      "valid": 1462,
       "review_required": 0,
-      "eligible": 286
+      "eligible": 1462
     },
     "conflict_robustness": {
-      "generated": 376,
-      "valid": 52,
-      "review_required": 376,
-      "eligible": 44
+      "generated": 1884,
+      "valid": 316,
+      "review_required": 1884,
+      "eligible": 264
     }
   },
   "review_mode": "auto_screen",
   "review": {
     "human_approved": 0,
     "human_rejected": 0,
-    "auto_approved": 501,
-    "auto_rejected": 40
+    "auto_approved": 2535,
+    "auto_rejected": 200
   },
-  "review_queue_rows": 541,
+  "review_queue_rows": 2735,
   "auto_screen": {
-    "approved": 501,
-    "rejected": 40
+    "approved": 2535,
+    "rejected": 200
   }
 }
