@@ -1,0 +1,15 @@
+{
+  "articles": 4933,
+  "chunks": 5018,
+  "chunks_per_article": 1.0172308939793229,
+  "chunk_size": 1500,
+  "chunk_overlap": 200,
+  "embedder": "all-MiniLM-L6-v2",
+  "dimension": 384,
+  "vector_store": "numpy-exact:HotpotQA_distractor_validation",
+  "seconds": 102.3419820999843,
+  "index_articles": 4933,
+  "index_chunks": 5018,
+  "source": "hotpotqa",
+  "built_at": "2026-11-21T14:16:51+00:00"
+}

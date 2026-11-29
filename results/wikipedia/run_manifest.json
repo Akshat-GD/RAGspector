@@ -1,6 +1,6 @@
 {
   "ragspector_version": "1.0.0",
-  "written_at": "2026-11-21T15:13:03+00:00",
+  "written_at": "2026-11-29T08:29:05+00:00",
   "settings": {
     "name": "wikipedia",
     "data_dir": "C:/ragspector-data/wikipedia",
@@ -152,6 +152,8 @@
     "pool_summary": "C:\\ragspector-data\\wikipedia\\candidates\\pool_summary.json",
     "outcome_table": "C:\\ragspector-data\\wikipedia\\results\\outcome_table_v1.jsonl",
     "outcome_summary": "C:\\ragspector-data\\wikipedia\\results\\outcome_summary.json",
+    "human_confirmed": "C:\\ragspector-data\\wikipedia\\results\\human_confirmed_failures.json",
+    "human_rejected": "C:\\ragspector-data\\wikipedia\\results\\human_rejected_failures.json",
     "policy_runs": "C:\\ragspector-data\\wikipedia\\experiments\\policy_runs.jsonl",
     "policy_summary": "C:\\ragspector-data\\wikipedia\\experiments\\policy_summary.json",
     "h1": "C:\\ragspector-data\\wikipedia\\experiments\\h1_decision.json",

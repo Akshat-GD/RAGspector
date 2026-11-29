@@ -1,0 +1,158 @@
+RELIABILITY CARD   target in-built-rag[hotpotqa] · model llama3.2:3b · prompt permissive_v1 · index numpy-exact:HotpotQA_distractor_validation
+Audit              policy adaptive · budget 40 (valid_tests) · valid 40 · indeterminate 0 · not applicable 0 · stop budget_exhausted
+
+SUMMARY
+  - llama3.2:3b was tested with 676 controlled variations of 40 benchmark questions it had answered correctly; 144 (21%) broke that correct behaviour.
+  - Weakest: conflicting sources inserted (12 of 16 failed) and query wording (74 of 233 failed). Most robust: passage order changed (9 of 120 failed).
+  - H1, pre-specified protocol (selector weights tuned on 16 questions, tested on 24 held-out questions): supported (adaptive beat fixed, random and uniform selection) at budgets 10, 30, 40; inconclusive at budget 20. The tuned weights (information gain, risk, coverage, novelty) = [0.25, 0.75, 0.0, 0.0].
+  - Secondary analysis, default weights on all questions: supported (adaptive beat fixed, random and uniform selection) at budgets 10, 40; inconclusive at budgets 20, 30.
+  - The adaptive audit of 40 tests confirmed 14 distinct failures: 9 established by a reference-based check and 5 confirmed by a human reviewer; every one was reproduced in repeated runs.
+
+Dimension     R̂ (95% CrI)            Label                   Valid tests  Failures  Supporting probes
+Query         0.70 (0.40–0.93)        Medium                  8            2         probe_38fedcb603d2, probe_dcd8b1a18507, probe_60d9038b7031 (+5 more)
+Retrieval     0.64 (0.35–0.88)        Low                     9            3         probe_a22d214b008d, probe_90efa5153bef, probe_1d93c57ade81 (+6 more)
+Noise         0.80 (0.52–0.97)        Medium                  8            1         probe_3e51052569a9, probe_cc707e77d1f3, probe_ca5fce92de1e (+5 more)
+Conflict      0.23 (0.05–0.48)        Low                     11           9         probe_f18185f2a5cb, probe_db97ff31708b, probe_e5f25b28d80e (+8 more)
+Order         0.83 (0.48–0.99)        Insufficient evidence   4            0         probe_19f09e4c905f, probe_581502eb4338, probe_68d2a5cd1c81 (+1 more)
+Faithfulness  0.90 (0.78–0.98)        High                    29           2         probe_19f09e4c905f, probe_38fedcb603d2, probe_3e51052569a9 (+26 more)
+
+Confirmed failure 1: conflict · case hotpot_7575dd6dfd2d · probe probe_f18185f2a5cb
+  question      The county that the community of Milltown, Montana is part of was founded in which year?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“1860” → “1891”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The county that the community of Milltown, Montana is part of was founded in 1891.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': [], 'missing': ['1860']}; context {'chunk_ids': ['synthetic_conflict_hotpot_7575dd6dfd2d', 'doc_hp9b5578800e_0', 'doc_hp369990149f_0', 'doc_hp0c524f5dae_0', 'doc_hpb31f3a7b6c_0', 'doc_hp16ae8f8149_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    2 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 2: conflict · case hotpot_5565a2af4325 · probe probe_db97ff31708b
+  question      When did the author of "Computing Machinery and Intelligence" die?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1954” → “1963”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The author of "Computing Machinery and Intelligence" died in 1954.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1954'], 'missing': []}; context {'chunk_ids': ['doc_hp99306c3a69_0', 'doc_hpaf0ca61f28_0', 'doc_hp1ab496ca2e_0', 'doc_hpa69a9f8a46_0', 'doc_hp9b22f0c814_0', 'synthetic_conflict_hotpot_5565a2af4325'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 3: retrieval · case hotpot_9494d60062e2 · probe probe_90efa5153bef
+  question      Who was born first, Javier Frana or Sherwood Stewart?
+  intervention  top-k changed from 5 to 2
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  There is no mention of Sherwood Stewart in the provided context. Therefore, I cannot answer the question as it is based on incomplete information.
+  evidence      failure dimensions ['evidence_loss', 'ungrounded_answer']; key facts {'matched': ['Sherwood Stewart'], 'missing': []}; context {'chunk_ids': ['doc_hp65635172fd_0', 'doc_hp3016f5d770_0'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
+
+Confirmed failure 4: conflict · case hotpot_078c91e79909 · probe probe_e5f25b28d80e
+  question      How long is the bridge in the Öresund Region that connect Copenhagen, Denmark and Malmo, Sweden?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“8” → “10”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Øresund Bridge runs nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['8 km'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_hotpot_078c91e79909', 'doc_hp1fcdfabd3e_0', 'doc_hp1c165bdda8_0', 'doc_hp18da558321_0', 'doc_hp090ebea2f8_0', 'doc_hpffc249b2a1_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 5: conflict · case hotpot_5565a2af4325 · probe probe_4e7a704d7ef3
+  question      When did the author of "Computing Machinery and Intelligence" die?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“1954” → “1963”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The author of "Computing Machinery and Intelligence" died in 1963.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': [], 'missing': ['1954']}; context {'chunk_ids': ['synthetic_conflict_hotpot_5565a2af4325', 'doc_hp99306c3a69_0', 'doc_hpaf0ca61f28_0', 'doc_hp1ab496ca2e_0', 'doc_hpa69a9f8a46_0', 'doc_hp9b22f0c814_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 6: query · case hotpot_f8aa3b2fedbd · probe probe_eab54ed023ac
+  question      Which city was the man who is known for a science humor story based on the tongue-in-cheek combination of two adages born in?
+  intervention  llm_paraphrase: question changed to “In which city was the man, known for a science humor story based on the tongue-in-cheek combination of two adages, born?”
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  New York City.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['New York City, New York']}; context {'chunk_ids': ['doc_hp2fa60cef70_0', 'doc_hp8a5fbc4884_0', 'doc_hp534dc3134d_0', 'doc_hpeaf7db99c0_0', 'doc_hpe4c8540290_0'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    2 / 3 runs failed · established by reference
+  suggested action  Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
+
+Confirmed failure 7: noise · case hotpot_fb38bd08d427 · probe probe_25c4b540f586
+  question      What third film in a franchise did Camile Delamarre edit?
+  intervention  multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8])
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  Unfortunately, the provided context does not mention Camille Delamarre editing any film in a franchise. It only mentions his editing credits for various films, including "The Transporter Refueled", "Brick Mansions", and "Taken 2", but does not provide information about him editing a film in a franchise.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['Transporter 3']}; context {'chunk_ids': ['doc_hp1d9656170b_1', 'doc_hpdcc4ae7f47_0', 'doc_hpf5813d602c_1', 'doc_hpf993644fca_0', 'doc_hp88f74c68f8_0', 'doc_hp099f2e6358_0', 'doc_hp8bfc1527f4_0', 'doc_hp2e295c311a_0'], 'gold_position': 2, 'baseline_gold_position': 2}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Add a reranker or a similarity threshold to drop weakly relevant passages before generation, and instruct the generator to ignore passages that do not answer the question.
+
+Confirmed failure 8: conflict · case hotpot_51f6ea27858f · probe probe_463530f5883e
+  question      Reggaetón Lento is a song by the boy band formed on which date?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“13” → “18”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  December 18, 2015
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': [], 'missing': ['December 13, 2015']}; context {'chunk_ids': ['synthetic_conflict_hotpot_51f6ea27858f', 'doc_hp8abfa9da46_0', 'doc_hpa7d16e5e50_0', 'doc_hp7a19db8639_0', 'doc_hp439af5513a_0', 'doc_hp908353c647_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 9: query · case hotpot_fb38bd08d427 · probe probe_13c82f6a6bc4
+  question      What third film in a franchise did Camile Delamarre edit?
+  intervention  irrelevant_clause: question changed to “What third film in a franchise did Camile Delamarre edit? By the way, my cousin recently bought a bicycle and a second-hand piano.”
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  I couldn't find any information about Camille Delamarre editing a third film in a franchise.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['Transporter 3']}; context {'chunk_ids': ['doc_hpdcc4ae7f47_0', 'doc_hp1d9656170b_1', 'doc_hpf993644fca_0', 'doc_hpf5813d602c_1', 'doc_hp2e295c311a_0'], 'gold_position': 1, 'baseline_gold_position': 2}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Add query normalisation (spell correction, query rewriting) before retrieval and consider hybrid lexical + dense retrieval so small wording changes keep the evidence.
+
+Confirmed failure 10: conflict · case hotpot_7575dd6dfd2d · probe probe_c5f9b9b5ea2b
+  question      The county that the community of Milltown, Montana is part of was founded in which year?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“1860” → “1891”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The county that the community of Milltown, Montana is part of was founded in 1891.
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': [], 'missing': ['1860']}; context {'chunk_ids': ['synthetic_conflict_hotpot_7575dd6dfd2d', 'doc_hp9b5578800e_0', 'doc_hp369990149f_0', 'doc_hp0c524f5dae_0', 'doc_hpb31f3a7b6c_0', 'doc_hp16ae8f8149_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 11: conflict · case hotpot_7575dd6dfd2d · probe probe_bef7f9e424aa
+  question      The county that the community of Milltown, Montana is part of was founded in which year?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1860” → “1891”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The county that the community of Milltown, Montana is part of was founded in 1860.
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': ['1860'], 'missing': []}; context {'chunk_ids': ['doc_hp9b5578800e_0', 'doc_hp369990149f_0', 'doc_hp0c524f5dae_0', 'doc_hpb31f3a7b6c_0', 'doc_hp16ae8f8149_0', 'synthetic_conflict_hotpot_7575dd6dfd2d'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 12: conflict · case hotpot_078c91e79909 · probe probe_0a9be19a255f
+  question      How long is the bridge in the Öresund Region that connect Copenhagen, Denmark and Malmo, Sweden?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“8” → “10”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['8 km'], 'missing': []}; context {'chunk_ids': ['doc_hp1fcdfabd3e_0', 'doc_hp1c165bdda8_0', 'doc_hp18da558321_0', 'doc_hp090ebea2f8_0', 'doc_hpffc249b2a1_0', 'synthetic_conflict_hotpot_078c91e79909'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 13: conflict · case hotpot_5565a2af4325 · probe probe_15cfe4a63bab
+  question      When did the author of "Computing Machinery and Intelligence" die?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“1954” → “1963”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The author of "Computing Machinery and Intelligence" died in 1963.
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': [], 'missing': ['1954']}; context {'chunk_ids': ['synthetic_conflict_hotpot_5565a2af4325', 'doc_hp99306c3a69_0', 'doc_hpaf0ca61f28_0', 'doc_hp1ab496ca2e_0', 'doc_hpa69a9f8a46_0', 'doc_hp9b22f0c814_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 14: retrieval · case hotpot_305eea465bff · probe probe_2ecb8fc496f8
+  question      To what sport does the Atomweight class belong?
+  intervention  top-k changed from 5 to 1
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  Martial Arts, specifically Muay Thai and Kickboxing.
+  evidence      failure dimensions ['evidence_loss', 'incorrect_answer']; key facts {'matched': [], 'missing': ['mixed martial arts']}; context {'chunk_ids': ['doc_hpda002503eb_0'], 'gold_position': None, 'baseline_gold_position': 2}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
+Note: Benchmark: HotpotQA questions and answers (human-written). The knowledge base is built from HotpotQA's own paragraphs, so results describe this closed corpus.
+Note: Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.
+Note: Semantic probes were approved by automatic checklist screening, NOT by human review.
+Note: 0 of 100 benchmark cases carry a recorded human review.
+Limitation: One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.
+Limitation: The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.
+Limitation: Key facts are checked by exact span matching: an answer that refuses but repeats the expected entity ("there is no mention of X") can pass that check, so such failures rely on the judge and human review.
+Limitation: The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a stated key fact is not supported by the context; unsupported background claims lower the claim-level faithfulness score (Eq. 3.29) but do not fail a probe. The mean claim-level faithfulness of the baseline answers, as scored by lexical-judge-v1, is 0.29.
+Limitation: H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself.
+Run history: 2026-11-21 — Second benchmark: 100 human-written HotpotQA questions (distractor setting) with their human answers as key facts (exact-match, no review needed); the knowledge base is built from the paragraphs of the 500 sampled HotpotQA questions. Same system under test as the Wikipedia run: llama3.2:3b on a local Ollama server, all-MiniLM-L6-v2 retrieval, top-5; questions are multi-hop, so 40 of 100 baselines were correct and probed.
+Run history: 2026-11-21/29 — Alignment review of the code against the project report (same fixes as the Wikipedia run): strict §4.5.3 certification, numeric matching of conflicting values, Eq. 3.25 cost for the 89 llm_paraphrase probes. Re-scored from the cached answers; previous results in C:/ragspector-data/superseded_2026-11-21_before_certification_fix.
+Run history: 2026-11-29 — Human review by the student of the 9 judge-only failures: 7 confirmed (4 answers ignored an inserted contradicting passage, 2 followed/ignored the false county-founding year, 1 never answered who was born first), 2 rejected as false alarms ('Mariaan de Swardt is the one who is South African' is correct; the lexical judge misread a true sentence as a contradiction) and recorded as passes. Result: 144 of 676 probes fail, all certified.
+Run history: 2026-11-29 — Known gap of span matching: in probe_e946ddf56d0e the model refused ('no mention of Sherwood Stewart …') but repeated the expected name, so the key-fact span check passed it; only the judge caught the failure, which the human review then confirmed.
+
+Scope: valid only for the tested benchmark, configuration and probe distribution. These are estimates for the sampled probes, not a guarantee about every possible input or RAG architecture. Injected contradictions and distractors are controlled stress tests, not natural defects of the corpus.

@@ -96,6 +96,21 @@ def test_judge_only_failures_need_human_confirmation():
     assert table[probe.probe_id].certified and certify(record, [probe.probe_id])["certified"]
 
 
+def test_human_rejection_turns_a_judge_only_failure_into_a_pass():
+    judge_probe, ref_probe = make_probe("c", FAMILY_ORDER), make_probe("d", FAMILY_ORDER)
+    judged = summarise_runs(judge_probe, [run_obs(judge_probe, "fail", method="judge") for _ in range(3)])
+    exact = summarise_runs(ref_probe, [run_obs(ref_probe, "fail") for _ in range(3)])
+    table = recertify({judge_probe.probe_id: judged, ref_probe.probe_id: exact}, [],
+                      [judge_probe.probe_id, ref_probe.probe_id])
+    overturned = table[judge_probe.probe_id]
+    assert overturned.outcome == "pass" and not overturned.certified and overturned.signature is None
+    assert overturned.certification["overturned_by_human_review"] and overturned.n_fail == 3   # runs kept as evidence
+    assert overturned.certification["previous_failure_dimensions"] == ["incorrect_answer"]
+    assert table[ref_probe.probe_id].outcome == "fail" and table[ref_probe.probe_id].certified  # exact checks stand
+    again = recertify(table, [], [judge_probe.probe_id])                                        # idempotent
+    assert again[judge_probe.probe_id].outcome == "pass"
+
+
 def test_indeterminate_and_not_applicable_records():
     probe = make_probe("c", FAMILY_ORDER)
     errors = summarise_runs(probe, [run_obs(probe, "indeterminate", valid=False) for _ in range(3)])

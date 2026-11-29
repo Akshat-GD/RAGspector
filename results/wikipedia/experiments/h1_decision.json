@@ -6,9 +6,9 @@
     "comparisons": [
       {
         "baseline": "fixed",
-        "mean_difference": 1.0866666666666667,
-        "ci_low": 0.9366666666666668,
-        "ci_high": 1.24,
+        "mean_difference": 1.1900000000000002,
+        "ci_low": 1.0,
+        "ci_high": 1.3933333333333333,
         "n_seeds": 30,
         "wins": 30,
         "ties": 0,
@@ -16,36 +16,36 @@
       },
       {
         "baseline": "random",
-        "mean_difference": 0.29333333333333333,
-        "ci_low": 0.04666666666666665,
-        "ci_high": 0.53,
+        "mean_difference": 0.43,
+        "ci_low": 0.1333333333333334,
+        "ci_high": 0.7033333333333334,
         "n_seeds": 30,
-        "wins": 21,
+        "wins": 23,
         "ties": 1,
-        "losses": 8
+        "losses": 6
       },
       {
         "baseline": "uniform",
-        "mean_difference": -0.11333333333333333,
-        "ci_low": -0.3633333333333333,
-        "ci_high": 0.1366666666666667,
+        "mean_difference": 0.023333333333333352,
+        "ci_low": -0.22999999999999998,
+        "ci_high": 0.28,
         "n_seeds": 30,
-        "wins": 11,
+        "wins": 14,
         "ties": 2,
-        "losses": 17
+        "losses": 14
       }
     ]
   },
   {
     "budget": 20.0,
     "metric": "auc",
-    "decision": "supported",
+    "decision": "inconclusive",
     "comparisons": [
       {
         "baseline": "fixed",
-        "mean_difference": 2.5733333333333333,
-        "ci_low": 2.3583333333333334,
-        "ci_high": 2.7933333333333334,
+        "mean_difference": 2.1416666666666666,
+        "ci_low": 1.8583333333333334,
+        "ci_high": 2.44,
         "n_seeds": 30,
         "wins": 30,
         "ties": 0,
@@ -53,36 +53,36 @@
       },
       {
         "baseline": "random",
-        "mean_difference": 1.1383333333333332,
-        "ci_low": 0.7883333333333334,
-        "ci_high": 1.4833333333333334,
+        "mean_difference": 0.7716666666666667,
+        "ci_low": 0.39333333333333337,
+        "ci_high": 1.1416666666666666,
         "n_seeds": 30,
-        "wins": 26,
-        "ties": 0,
-        "losses": 4
+        "wins": 21,
+        "ties": 2,
+        "losses": 7
       },
       {
         "baseline": "uniform",
-        "mean_difference": 0.4,
-        "ci_low": 0.07666666666666666,
-        "ci_high": 0.7266666666666667,
+        "mean_difference": 0.03499999999999999,
+        "ci_low": -0.3616666666666667,
+        "ci_high": 0.43166666666666664,
         "n_seeds": 30,
-        "wins": 19,
-        "ties": 0,
-        "losses": 11
+        "wins": 13,
+        "ties": 3,
+        "losses": 14
       }
     ]
   },
   {
     "budget": 30.0,
     "metric": "auc",
-    "decision": "supported",
+    "decision": "inconclusive",
     "comparisons": [
       {
         "baseline": "fixed",
-        "mean_difference": 3.716666666666667,
-        "ci_low": 3.4,
-        "ci_high": 4.047777777777778,
+        "mean_difference": 2.796666666666667,
+        "ci_low": 2.4522222222222223,
+        "ci_high": 3.1655555555555557,
         "n_seeds": 30,
         "wins": 30,
         "ties": 0,
@@ -90,36 +90,36 @@
       },
       {
         "baseline": "random",
-        "mean_difference": 1.8633333333333333,
-        "ci_low": 1.3844444444444444,
-        "ci_high": 2.3466666666666667,
-        "n_seeds": 30,
-        "wins": 27,
-        "ties": 0,
-        "losses": 3
-      },
-      {
-        "baseline": "uniform",
-        "mean_difference": 0.8322222222222222,
-        "ci_low": 0.41,
-        "ci_high": 1.2855555555555556,
+        "mean_difference": 1.03,
+        "ci_low": 0.5755555555555555,
+        "ci_high": 1.471111111111111,
         "n_seeds": 30,
         "wins": 22,
         "ties": 0,
         "losses": 8
+      },
+      {
+        "baseline": "uniform",
+        "mean_difference": -0.005555555555555595,
+        "ci_low": -0.48666666666666675,
+        "ci_high": 0.4877777777777777,
+        "n_seeds": 30,
+        "wins": 14,
+        "ties": 0,
+        "losses": 16
       }
     ]
   },
   {
     "budget": 40.0,
     "metric": "auc",
-    "decision": "supported",
+    "decision": "inconclusive",
     "comparisons": [
       {
         "baseline": "fixed",
-        "mean_difference": 4.776666666666666,
-        "ci_low": 4.42,
-        "ci_high": 5.15,
+        "mean_difference": 3.654166666666667,
+        "ci_low": 3.275,
+        "ci_high": 4.053333333333333,
         "n_seeds": 30,
         "wins": 30,
         "ties": 0,
@@ -127,23 +127,23 @@
       },
       {
         "baseline": "random",
-        "mean_difference": 2.4091666666666667,
-        "ci_low": 1.8716666666666666,
-        "ci_high": 2.9583333333333335,
-        "n_seeds": 30,
-        "wins": 28,
-        "ties": 0,
-        "losses": 2
-      },
-      {
-        "baseline": "uniform",
-        "mean_difference": 1.0716666666666665,
-        "ci_low": 0.6058333333333332,
-        "ci_high": 1.5758333333333332,
+        "mean_difference": 1.385,
+        "ci_low": 0.8699999999999999,
+        "ci_high": 1.88,
         "n_seeds": 30,
         "wins": 25,
         "ties": 0,
         "losses": 5
+      },
+      {
+        "baseline": "uniform",
+        "mean_difference": 0.048333333333333325,
+        "ci_low": -0.5041666666666667,
+        "ci_high": 0.6233333333333333,
+        "n_seeds": 30,
+        "wins": 13,
+        "ties": 0,
+        "losses": 17
       }
     ]
   }

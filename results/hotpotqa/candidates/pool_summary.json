@@ -1,0 +1,50 @@
+{
+  "pool_version": "e3f738ea1f8cb477",
+  "candidates": 2051,
+  "valid": 1727,
+  "eligible": 1687,
+  "by_family": {
+    "query_robustness": {
+      "generated": 589,
+      "valid": 589,
+      "review_required": 89,
+      "eligible": 582
+    },
+    "retrieval_robustness": {
+      "generated": 400,
+      "valid": 400,
+      "review_required": 0,
+      "eligible": 400
+    },
+    "noise_robustness": {
+      "generated": 400,
+      "valid": 400,
+      "review_required": 400,
+      "eligible": 375
+    },
+    "context_order_robustness": {
+      "generated": 286,
+      "valid": 286,
+      "review_required": 0,
+      "eligible": 286
+    },
+    "conflict_robustness": {
+      "generated": 376,
+      "valid": 52,
+      "review_required": 376,
+      "eligible": 44
+    }
+  },
+  "review_mode": "auto_screen",
+  "review": {
+    "human_approved": 0,
+    "human_rejected": 0,
+    "auto_approved": 501,
+    "auto_rejected": 40
+  },
+  "review_queue_rows": 541,
+  "auto_screen": {
+    "approved": 501,
+    "rejected": 40
+  }
+}

@@ -160,23 +160,35 @@ def headline(card: "ReliabilityCard") -> list[str]:
             if worst:
                 out.append("Weakest: " + " and ".join(worst) + f". Most robust: "
                            f"{FAMILY_NAMES.get(best[1], best[1]).split(' (')[0].lower()} ({best[2]} of {best[3]} failed).")
-    h1 = (s.get("experiment") or {}).get("h1") or []
-    if h1:
-        supported = [str(d["budget"]) for d in h1 if d["decision"] == "supported"]
-        other = [str(d["budget"]) for d in h1 if d["decision"] != "supported"]
-        sentence = ("Adaptive test selection found failures faster than fixed, random and uniform selection "
-                    f"at budget{'s' if len(supported) > 1 else ''} {', '.join(supported)} (H1 supported)" if supported
-                    else "H1 was not supported at any budget")
-        if other and supported:
-            sentence += f"; at budget {', '.join(other)} it was not better than every baseline (inconclusive)"
-        out.append(sentence + ".")
+    experiment = s.get("experiment") or {}
+    held = experiment.get("held_out") or {}
+    if held.get("h1_tuned"):
+        weights = held.get("tuned_weights")
+        out.append(f"H1, pre-specified protocol (selector weights tuned on {held.get('validation_cases')} questions, "
+                   f"tested on {held.get('test_cases')} held-out questions): {h1_phrase(held['h1_tuned'])}."
+                   + (f" The tuned weights (information gain, risk, coverage, novelty) = {weights}." if weights else ""))
+    if experiment.get("h1"):
+        label = "Secondary analysis, default weights on all questions" if held.get("h1_tuned") else "H1"
+        out.append(f"{label}: {h1_phrase(experiment['h1'])}.")
     confirmed = card.confirmed_failures
     if confirmed:
         by_reference = sum(f.established_by == "reference" for f in confirmed)
+        by_human = sum(f.established_by == "human-confirmed" for f in confirmed)
         out.append(f"The {card.audit.get('policy')} audit of {card.audit.get('valid_tests')} tests confirmed "
-                   f"{len(confirmed)} distinct failures; {by_reference} of them were established by a reference "
-                   f"check (not by a judge model) and every one was reproduced in repeated runs.")
+                   f"{len(confirmed)} distinct failures: {by_reference} established by a reference-based check and "
+                   f"{by_human} confirmed by a human reviewer; every one was reproduced in repeated runs.")
     return out
+
+
+def h1_phrase(rows: Sequence[dict[str, Any]]) -> str:
+    """'supported at budgets 30, 40; inconclusive at 20; negative at 10' (adaptive vs fixed/random/uniform)."""
+    parts = []
+    for decision, wording in (("supported", "supported (adaptive beat fixed, random and uniform selection)"),
+                              ("inconclusive", "inconclusive"), ("negative", "negative (a baseline was better)")):
+        budgets = [str(d["budget"]) for d in rows if d["decision"] == decision]
+        if budgets:
+            parts.append(f"{wording} at budget{'s' if len(budgets) > 1 else ''} {', '.join(budgets)}")
+    return "; ".join(parts) or "not decided"
 
 
 def describe_intervention(probe: CandidateProbe) -> str:
@@ -230,7 +242,8 @@ def _failure_case(index: int, record: OutcomeRecord, probe: CandidateProbe, case
         baseline=baseline_summary, baseline_answer=truncate(observation.baseline_answer, 400),
         probe_answer=truncate(observation.answer, 400), failure_dimensions=list(record.failure_dimensions),
         evidence=evidence, reproduced=f"{record.n_fail} / {record.n_runs}",
-        established_by=str(certification.get("established_by", observation.evaluator_method)),
+        established_by=("human-confirmed" if certification.get("established_by") == "judge" and record.certified
+                        else str(certification.get("established_by", observation.evaluator_method))),
         certified=bool(record.certified), certification=certification,
         suggested_action=suggest_action(record.family, record.failure_dimensions),
     )
@@ -516,15 +529,28 @@ def render_markdown(card: ReliabilityCard) -> str:
                       for f, n in chosen.most_common()], ""])
     experiment = study.get("experiment") or {}
     if experiment.get("h1"):
+        def h1_rows(rows) -> list[str]:
+            lines = ["| Budget | H1 | vs fixed | vs random | vs uniform |", "|---:|---|---|---|---|"]
+            for d in rows:
+                cells = {c["baseline"]: _h1_cell(c) for c in d["comparisons"]}
+                lines.append(f"| {d['budget']} | **{d['decision']}** | {cells.get('fixed', '–')} | {cells.get('random', '–')} | "
+                             f"{cells.get('uniform', '–')} |")
+            return lines
         out.extend(["## Policy comparison (H1)", "",
-                    f"Each policy replayed the outcome table at budgets of {', '.join(str(b) for b in experiment.get('budgets') or [])} valid tests, "
+                    f"Budgets {', '.join(str(b) for b in experiment.get('budgets') or [])} valid tests, "
                     f"{experiment.get('seeds')} seeds each. Cells: mean AUC difference (adaptive − baseline) "
-                    "[95% bootstrap CI] · wins/ties/losses over seeds.", "",
-                    "| Budget | H1 | vs fixed | vs random | vs uniform |", "|---:|---|---|---|---|"])
-        for d in experiment["h1"]:
-            cells = {c["baseline"]: _h1_cell(c) for c in d["comparisons"]}
-            out.append(f"| {d['budget']} | **{d['decision']}** | {cells.get('fixed', '–')} | {cells.get('random', '–')} | "
-                       f"{cells.get('uniform', '–')} |")
+                    "[95% bootstrap CI] · wins/ties/losses over seeds.", ""])
+        held = experiment.get("held_out") or {}
+        if held.get("h1_tuned"):
+            out.extend([f"**Primary analysis (pre-specified protocol):** weights tuned on {held.get('validation_cases')} "
+                        f"validation questions and frozen, H1 decided on the {held.get('test_cases')} held-out questions "
+                        f"({held.get('test_pool')} probes). Tuned weights (information gain, risk, coverage, novelty) = "
+                        f"{held.get('tuned_weights')}.", "", *h1_rows(held["h1_tuned"]), ""])
+            if held.get("h1_default"):
+                out.extend([f"Default weights on the same held-out questions: {h1_phrase(held['h1_default'])}.", ""])
+            out.extend(["**Secondary analysis:** default weights, all questions "
+                        f"({experiment.get('pool_size')} probes).", ""])
+        out.extend(h1_rows(experiment["h1"]))
         auc = experiment.get("auc_by_policy") or {}
         if auc:
             budgets = experiment.get("budgets") or []
@@ -822,8 +848,9 @@ def render_html(card: ReliabilityCard) -> str:
              tile("Probe runs", f"{sum(outcomes.values()) if outcomes else '?'} probes × {repeats}"),
              tile(f"Audit · budget {a.get('budget')}", f"{a.get('confirmed_failures')} confirmed failures")]
     if h1:
-        tiles.append(tile("H1 adaptive selection",
-                          f"supported at {sum(d['decision'] == 'supported' for d in h1)} of {len(h1)} budgets"))
+        primary = (experiment.get("held_out") or {}).get("h1_tuned") or h1
+        tiles.append(tile("H1 (pre-specified protocol)" if primary is not h1 else "H1 adaptive selection",
+                          f"supported at {sum(d['decision'] == 'supported' for d in primary)} of {len(primary)} budgets"))
     summary = headline(card)
     summary_html = ('<section class="summary" id="summary"><h2>Summary</h2><ul>'
                     + "".join(f"<li>{e(x)}</li>" for x in summary) + "</ul></section>") if summary else ""
@@ -981,12 +1008,30 @@ def render_html(card: ReliabilityCard) -> str:
 
     # -- policy comparison (H1) + ablations ---------------------------------------------------------
     if h1:
-        body = []
-        for d in h1:
-            cells = {c["baseline"]: c for c in d["comparisons"]}
-            tds = "".join(f"<td class=num>{e(_h1_cell(cells[b]))}</td>" if b in cells else "<td>–</td>"
-                          for b in ("fixed", "random", "uniform"))
-            body.append(f"<tr><td class=num>{d['budget']}</td><td>{chip(d['decision'])}</td>{tds}</tr>")
+        def h1_table(rows) -> str:
+            body = []
+            for d in rows:
+                cells = {c["baseline"]: c for c in d["comparisons"]}
+                tds = "".join(f"<td class=num>{e(_h1_cell(cells[b]))}</td>" if b in cells else "<td>–</td>"
+                              for b in ("fixed", "random", "uniform"))
+                body.append(f"<tr><td class=num>{d['budget']}</td><td>{chip(d['decision'])}</td>{tds}</tr>")
+            return ('<div class="scroll"><table><thead><tr><th class=num>Budget</th><th>H1</th><th class=num>vs fixed</th>'
+                    '<th class=num>vs random</th><th class=num>vs uniform</th></tr></thead>'
+                    f'<tbody>{"".join(body)}</tbody></table></div>')
+        held = experiment.get("held_out") or {}
+        primary_html = ""
+        if held.get("h1_tuned"):
+            default_on_test = (f'<p class="small">For comparison, the untuned default weights {e(str(held.get("default_weights")))} '
+                               f"on the same held-out questions: {e(h1_phrase(held['h1_default']))}.</p>"
+                               if held.get("h1_default") else "")
+            primary_html = (f"<h3>Primary analysis: the pre-specified protocol</h3>"
+                            f'<p class="small">As planned in the report (Table 3.4, §3.6.6): the selector weights were tuned on '
+                            f"{held.get('validation_cases')} validation questions and frozen, then every policy replayed the "
+                            f"{held.get('test_pool')} probes of the {held.get('test_cases')} held-out questions "
+                            f"({held.get('test_failure_signatures')} failure signatures). Tuned weights (information gain, "
+                            f"risk, coverage, novelty) = {e(str(held.get('tuned_weights')))}.</p>"
+                            + h1_table(held["h1_tuned"]) + default_on_test
+                            + "<h3>Secondary analysis: default weights on all questions</h3>")
         auc = experiment.get("auc_by_policy") or {}
         budgets = experiment.get("budgets") or []
         auc_html = ""
@@ -1019,14 +1064,14 @@ def render_html(card: ReliabilityCard) -> str:
                                    f"({x['decision']})" for x in thompson) + ".</p>")
         figs = "".join(_figure_tag(title, path) for title, path in figures.items() if "profile" not in title.lower())
         sections.append(("h1", "Policy comparison (hypothesis H1)",
-                         f'<p class="sub">Each policy replayed the recorded outcome table of {experiment.get("pool_size")} probes '
-                         f"({experiment.get('failure_signatures_in_pool')} distinct failure signatures) with "
-                         f"{experiment.get('seeds')} seeds per budget. Cells: mean AUC difference adaptive − baseline "
-                         "[95% bootstrap interval] · wins/ties/losses over seeds. H1 is supported at a budget when every "
-                         "interval lies above zero.</p>"
-                         '<div class="scroll"><table><thead><tr><th class=num>Budget</th><th>H1</th><th class=num>vs fixed</th>'
-                         '<th class=num>vs random</th><th class=num>vs uniform</th></tr></thead>'
-                         f'<tbody>{"".join(body)}</tbody></table></div>{th_html}{auc_html}{abl_html}{figs}'))
+                         '<p class="sub">Cells: mean fault-discovery AUC difference adaptive − baseline [95% bootstrap '
+                         f"interval over {experiment.get('seeds')} seeds] · wins/ties/losses. H1 is supported at a budget when "
+                         "every interval lies above zero, negative when one lies below zero.</p>"
+                         + primary_html
+                         + f'<p class="small">Every policy replayed the full outcome table of {experiment.get("pool_size")} probes '
+                           f"({experiment.get('failure_signatures_in_pool')} distinct failure signatures) with the report's "
+                           "default weights; no tuning, so no selection on these questions.</p>"
+                         + h1_table(h1) + f"{th_html}{auc_html}{abl_html}{figs}"))
 
     # -- confirmed failures ---------------------------------------------------------------------------
     def cases(failures: list[FailureCase]) -> str:

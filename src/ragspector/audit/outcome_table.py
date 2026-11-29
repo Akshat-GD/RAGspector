@@ -332,14 +332,39 @@ def load_outcome_table(path) -> dict[str, OutcomeRecord]:
     return {r.probe_id: r for r in read_jsonl(path, OutcomeRecord)}
 
 
-def recertify(table: dict[str, OutcomeRecord], human_confirmed: Iterable[str]) -> dict[str, OutcomeRecord]:
-    """Re-apply certification after human confirmations were recorded."""
-    confirmed = set(human_confirmed)
+def recertify(table: dict[str, OutcomeRecord], human_confirmed: Iterable[str],
+              human_rejected: Iterable[str] = ()) -> dict[str, OutcomeRecord]:
+    """Re-apply certification after human review decisions were recorded.
+
+    ``human_confirmed``: judge-only failures a reviewer confirmed (they become certified).
+    ``human_rejected``: judge-only failures a reviewer rejected as false alarms: the reviewer's verdict
+    replaces the judge's, so the record becomes a PASS (its runs are kept unchanged as evidence). A
+    failure established by a reference-based check cannot be overturned this way. Idempotent.
+    """
+    confirmed, rejected = set(human_confirmed), set(human_rejected)
     for record in table.values():
-        if record.outcome == "fail":
-            record.certification = certify(record, confirmed)
-            record.certified = bool(record.certification["certified"])
+        if record.certification.get("overturned_by_human_review"):
+            continue  # already overturned in an earlier pass
+        if record.outcome != "fail":
+            continue
+        record.certification = certify(record, confirmed)
+        record.certified = bool(record.certification["certified"])
+        if record.probe_id in rejected and record.certification.get("established_by") != "reference":
+            overturn(record)
     return table
+
+
+def overturn(record: OutcomeRecord) -> OutcomeRecord:
+    """A reviewer rejected a judge-only failure: record it as a pass, keeping what the judge said."""
+    record.certification = {"overturned_by_human_review": True, "previous_outcome": record.outcome,
+                            "previous_failure_dimensions": list(record.failure_dimensions),
+                            "runs_failed": record.n_fail, "runs": record.n_runs, "certified": False,
+                            "established_by": "human"}
+    record.outcome = "pass"
+    record.failure_dimensions = []
+    record.signature = None
+    record.certified = False
+    return record
 
 
 def table_summary(table: dict[str, OutcomeRecord]) -> dict[str, Any]:

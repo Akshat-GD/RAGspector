@@ -210,6 +210,7 @@ class Settings(BaseModel):
             "outcome_table": self.path("results", "outcome_table_v1.jsonl"),
             "outcome_summary": self.path("results", "outcome_summary.json"),
             "human_confirmed": self.path("results", "human_confirmed_failures.json"),
+            "human_rejected": self.path("results", "human_rejected_failures.json"),
             "policy_runs": self.path("experiments", "policy_runs.jsonl"),
             "policy_summary": self.path("experiments", "policy_summary.json"),
             "h1": self.path("experiments", "h1_decision.json"),

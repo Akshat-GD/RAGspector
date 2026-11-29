@@ -6,8 +6,8 @@
       "fail": 12
     },
     "retrieval_robustness": {
-      "pass": 53,
-      "fail": 7
+      "pass": 54,
+      "fail": 6
     },
     "noise_robustness": {
       "pass": 55,
@@ -23,11 +23,11 @@
     }
   },
   "outcomes": {
-    "pass": 232,
-    "fail": 38
+    "pass": 233,
+    "fail": 37
   },
-  "failure_signatures_observed": 36,
-  "failure_signatures_certified": 36,
+  "failure_signatures_observed": 35,
+  "failure_signatures_certified": 35,
   "improvements": 0,
   "pool_version": "1668c11fb5928f3e",
   "eligible": 305,

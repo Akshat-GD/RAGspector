@@ -597,6 +597,11 @@ class Pipeline:
         path = self.paths["human_confirmed"]
         return set(read_json(path)) if path.exists() else set()
 
+    def human_rejected(self) -> set[str]:
+        """Judge-only failures a human reviewer rejected as false alarms (recorded as passes)."""
+        path = self.paths["human_rejected"]
+        return set(read_json(path)) if path.exists() else set()
+
     def build_outcome_table(self, force: bool = False) -> dict[str, OutcomeRecord]:
         """Execute every eligible, applicable probe ``repeats`` times (resumable).
 
@@ -618,7 +623,7 @@ class Pipeline:
                                    repeats=self.settings.audit.repeats, human_confirmed=self.human_confirmed(),
                                    log=self.log if t.generator != "mock" else None,
                                    checkpoint_path=path, max_consecutive_failures=t.max_consecutive_failures)
-        recertify(full, self.human_confirmed())
+        recertify(full, self.human_confirmed(), self.human_rejected())
         save_outcome_table(full, path)
         table = {p.probe_id: full[p.probe_id] for p in pool if p.probe_id in full}
         summary = self._write_outcome_summary(table, eligible, pool)
@@ -659,7 +664,7 @@ class Pipeline:
         _, eligible = self.build_probes(cases, baselines)
         pool = applicable_pool(eligible, baselines)
         full = load_outcome_table(path)
-        recertify(full, self.human_confirmed())
+        recertify(full, self.human_confirmed(), self.human_rejected())
         table = {p.probe_id: full[p.probe_id] for p in pool if p.probe_id in full}
         pending = len(pool) - len(table)
         transient = sum(record_retryable(r) for r in table.values())
@@ -675,10 +680,22 @@ class Pipeline:
         stored table. Returns the total number of confirmations."""
         confirmed = sorted(self.human_confirmed() | {str(p).strip() for p in probe_ids if str(p).strip()})
         write_json(confirmed, self.paths["human_confirmed"])
+        self._apply_human_review()
+        return len(confirmed)
+
+    def reject_failures(self, probe_ids: Sequence[str]) -> int:
+        """Record human rejections of judge-only failures (false alarms): each becomes a pass in the
+        stored table, keeping its runs as evidence. Returns the total number of rejections."""
+        rejected = sorted(self.human_rejected() | {str(p).strip() for p in probe_ids if str(p).strip()})
+        write_json(rejected, self.paths["human_rejected"])
+        self._apply_human_review()
+        return len(rejected)
+
+    def _apply_human_review(self) -> None:
         path = self.paths["outcome_table"]
         if path.exists():
             full = load_outcome_table(path)
-            recertify(full, confirmed)
+            recertify(full, self.human_confirmed(), self.human_rejected())
             save_outcome_table(full, path)
         self._table = None
         table = self.load_outcome_table()
@@ -686,7 +703,6 @@ class Pipeline:
         baselines = self.run_baselines(cases, retry_errors=False)
         _, eligible = self.build_probes(cases, baselines)
         self._write_outcome_summary(table, eligible, applicable_pool(eligible, baselines))
-        return len(confirmed)
 
     def _pool_and_table(self) -> tuple[list[BenchmarkCase], dict[str, BaselineRecord], list[CandidateProbe],
                                        list[CandidateProbe], dict[str, OutcomeRecord]]:
@@ -963,6 +979,23 @@ class Pipeline:
                 "versus_thompson": [{"budget": int(d["budget"]), "decision": d["decision"],
                                      **{k: d["comparisons"][0][k] for k in ("mean_difference", "ci_low", "ci_high")}}
                                     for d in summary.get("versus_thompson") or [] if d.get("comparisons")]}
+            tuning = load("tuning")
+            if tuning and tuning.get("h1_tuned"):
+                def decisions(rows):
+                    return [{"budget": int(d["budget"]), "decision": d["decision"],
+                             "comparisons": [{k: c[k] for k in ("baseline", "mean_difference", "ci_low", "ci_high",
+                                                                "wins", "ties", "losses")} for c in d["comparisons"]]}
+                            for d in rows]
+                # Report Table 3.4 / §3.6.6: weights are tuned on a validation subset of cases, frozen, and H1 is
+                # decided on the held-out cases. That is the PRE-SPECIFIED (primary) analysis; the full-pool
+                # comparison with the default weights above is the secondary analysis.
+                study["experiment"]["held_out"] = {
+                    "validation_cases": tuning.get("validation_cases"), "test_cases": tuning.get("test_cases"),
+                    "test_pool": tuning.get("test_pool"), "test_failure_signatures": tuning.get("test_f_pool"),
+                    "tuned_weights": (tuning.get("tuning") or {}).get("best_weights"),
+                    "default_weights": (tuning.get("tuning") or {}).get("default_weights"),
+                    "h1_tuned": decisions(tuning["h1_tuned"]),
+                    "h1_default": decisions(tuning.get("h1_default") or [])}
 
         validation = self.judge_validation()
         if validation:
@@ -987,6 +1020,16 @@ class Pipeline:
             limitations.append(f"The {validation.get('detector')} judge has low precision on RAGTruth "
                                f"({validation['precision']:.2f} at recall {validation['recall']:.2f}): its claim "
                                "verdicts over-flag. Certified failures rely on reference-based checks instead.")
+        if fact_kinds.get("span"):
+            limitations.append("Key facts are checked by exact span matching: an answer that refuses but repeats the "
+                               "expected entity (\"there is no mention of X\") can pass that check, so such failures "
+                               "rely on the judge and human review.")
+        mean_faith = baseline_summary.get("mean_faithfulness")
+        limitations.append("The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a "
+                           "stated key fact is not supported by the context; unsupported background claims lower the "
+                           "claim-level faithfulness score (Eq. 3.29) but do not fail a probe"
+                           + (f". The mean claim-level faithfulness of the baseline answers, as scored by "
+                              f"{self.judge_name()}, is {mean_faith:.2f}." if mean_faith is not None else "."))
         if h1:
             limitations.append("H1 replays one recorded outcome table: the seeds measure the randomness of test "
                                "selection, not the variability of the RAG system itself.")
