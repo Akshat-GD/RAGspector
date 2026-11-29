@@ -71,12 +71,16 @@ The built dashboard ships inside the package. To work on it: `cd frontend && npm
 
 ```bash
 pip install -r requirements-rag.txt       # sentence-transformers, chromadb, datasets
-copy .env.example .env                    # then fill in the keys; .env is git-ignored
+copy .env.example .env                    # .env is git-ignored; the defaults need no key
+ollama pull llama3.2:3b                   # the system under test of the recorded runs
+ollama pull qwen3:8b                      # writes the questions and paraphrases
 ```
 
-`.env` configures two OpenAI-compatible endpoints: the **target** generator (the system under test, for example a
-model on OpenRouter) and, optionally, a separate **judge / probe-generator** model (for example Qwen3 through
-Ollama). Never paste a key into a notebook.
+`.env` configures two OpenAI-compatible endpoints: the **target** generator (the system under test) and a separate
+**judge / probe-generator** model. The defaults in `.env.example` are the setup of the recorded runs: both models on
+a local [Ollama](https://ollama.com) server, with no key and no daily limit. Set the environment variable
+`OLLAMA_CONTEXT_LENGTH=8192` before starting Ollama. A hosted model such as one on OpenRouter also works; never
+paste a key into a notebook.
 
 Then run the notebooks in order (each one is commented and resumable):
 
