@@ -68,7 +68,7 @@ save("00_quickstart_mock.ipynb", [
     md("""
     # 00 · Quick start: the whole audit loop in deterministic mock mode
 
-    This notebook runs **every stage of RAGProbe end to end in a few seconds** with no model
+    This notebook runs **every stage of RAGspector end to end in a few seconds** with no model
     download and no API key:
 
     | Component | Mock implementation |

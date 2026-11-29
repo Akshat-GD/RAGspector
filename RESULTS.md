@@ -1,6 +1,6 @@
-# RAGProbe: experiment results
+# RAGspector: experiment results
 
-RAGProbe audits a retrieval-augmented generation (RAG) system. It generates controlled variations ("probes") of benchmark questions, picks which ones to run under a fixed test budget, checks every answer against an expected behaviour declared in advance, and writes a **Reliability Card**. The research question (**H1**) is whether *adaptive*, information-gain-per-cost test selection finds failures faster than *fixed*, *random* and *uniform* selection under the same budget.
+RAGspector audits a retrieval-augmented generation (RAG) system. It generates controlled variations ("probes") of benchmark questions, picks which ones to run under a fixed test budget, checks every answer against an expected behaviour declared in advance, and writes a **Reliability Card**. The research question (**H1**) is whether *adaptive*, information-gain-per-cost test selection finds failures faster than *fixed*, *random* and *uniform* selection under the same budget.
 
 These are the final results (runs of 2026-11-21, human review and re-scoring on 2026-11-29). Every number links to a file in [`results/`](results/).
 

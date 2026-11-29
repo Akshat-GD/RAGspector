@@ -310,7 +310,7 @@ export default function App() {
     <main>
       <header className="top">
         <div>
-          <h1>RAGProbe</h1>
+          <h1>RAGspector</h1>
           <p className="sub" style={{ margin: 0 }}>Autonomous, budget-aware reliability auditor for RAG systems</p>
         </div>
         <div className="controls">

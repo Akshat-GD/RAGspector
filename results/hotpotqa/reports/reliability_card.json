@@ -1,6 +1,6 @@
 {
-  "title": "RAGProbe Reliability Card",
-  "generated_at": "2026-11-29T09:47:10+00:00",
+  "title": "RAGspector Reliability Card",
+  "generated_at": "2026-11-29T09:56:44+00:00",
   "target": {
     "system_id": "in-built-rag[hotpotqa]",
     "model_id": "llama3.2:3b",
@@ -6546,7 +6546,7 @@
     ],
     "reproducibility": {
       "software_version": "1.0.0",
-      "run_recorded_at": "2026-11-29T08:29:32+00:00",
+      "run_recorded_at": "2026-11-29T09:47:10+00:00",
       "configuration": "hotpotqa",
       "pool_version": "2fdcf3125e63df14",
       "seeds": {

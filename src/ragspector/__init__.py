@@ -1,4 +1,4 @@
-"""RAGProbe: an autonomous, budget-aware reliability auditor for RAG systems.
+"""RAGspector: an autonomous, budget-aware reliability auditor for RAG systems.
 
 The package is organised exactly like the audit loop described in the project
 report (Figure 4.1 / Figure 4.2):

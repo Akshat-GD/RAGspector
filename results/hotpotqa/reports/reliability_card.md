@@ -1,6 +1,6 @@
-# RAGProbe Reliability Card
+# RAGspector Reliability Card
 
-*Generated 2026-11-29T09:47:10+00:00*
+*Generated 2026-11-29T09:56:44+00:00*
 
 ## Summary
 
@@ -626,7 +626,7 @@ Probes that turned a failing baseline into a correct answer: probe_68d2a5cd1c81
 ## Reproducibility
 
 - **Software version:** 1.0.0
-- **Run recorded at:** 2026-11-29T08:29:32+00:00
+- **Run recorded at:** 2026-11-29T09:47:10+00:00
 - **Configuration:** hotpotqa
 - **Pool version:** 2fdcf3125e63df14
 - **Seeds:** benchmark 42 · probes 42 · audit 0 · experiment seeds 30

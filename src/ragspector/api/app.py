@@ -1,4 +1,4 @@
-"""FastAPI backend of the RAGProbe dashboard.
+"""FastAPI backend of the RAGspector dashboard.
 
 Every *run* is a directory below the data root (for example ``data/mock`` or
 ``data/wikipedia``) that holds the artefacts written by the pipeline. The API
@@ -67,7 +67,7 @@ def create_app(data_root: str | Path = "data") -> FastAPI:
     cancel_flags: dict[int, threading.Event] = {}
     demo_lock = threading.Lock()
 
-    app = FastAPI(title="RAGProbe", version=__version__,
+    app = FastAPI(title="RAGspector", version=__version__,
                   description="Autonomous, budget-aware reliability auditor for RAG systems")
     app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
                        allow_methods=["*"], allow_headers=["*"])
@@ -234,7 +234,7 @@ def create_app(data_root: str | Path = "data") -> FastAPI:
     else:
         @app.get("/", include_in_schema=False, response_class=HTMLResponse)
         def index_placeholder() -> str:
-            return ("<h1>RAGProbe API</h1><p>The dashboard has not been built yet. Run "
+            return ("<h1>RAGspector API</h1><p>The dashboard has not been built yet. Run "
                     "<code>npm install &amp;&amp; npm run build</code> in <code>frontend/</code>, "
                     "or open <a href='/docs'>/docs</a> for the API.</p>")
 

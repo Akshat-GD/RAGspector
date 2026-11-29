@@ -1,6 +1,6 @@
-# RAGProbe Reliability Card
+# RAGspector Reliability Card
 
-*Generated 2026-11-29T09:46:30+00:00*
+*Generated 2026-11-29T09:56:18+00:00*
 
 ## Summary
 
@@ -348,7 +348,7 @@ The claim judge `lexical-judge-v1` was validated on 299 human-annotated response
 ## Reproducibility
 
 - **Software version:** 1.0.0
-- **Run recorded at:** 2026-11-29T08:29:05+00:00
+- **Run recorded at:** 2026-11-29T09:46:30+00:00
 - **Configuration:** wikipedia
 - **Pool version:** 1668c11fb5928f3e
 - **Seeds:** benchmark 42 · probes 42 · audit 0 · experiment seeds 30

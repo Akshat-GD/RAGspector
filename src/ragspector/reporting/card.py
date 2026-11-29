@@ -91,7 +91,7 @@ class FailureCase(BaseModel):
 
 
 class ReliabilityCard(BaseModel):
-    title: str = "RAGProbe Reliability Card"
+    title: str = "RAGspector Reliability Card"
     generated_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
     target: dict[str, Any] = Field(default_factory=dict)
     audit: dict[str, Any] = Field(default_factory=dict)
@@ -1169,7 +1169,7 @@ def render_html(card: ReliabilityCard) -> str:
     dataset = kb.get("dataset") or t.get("index", "")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(card.title)}</title><style>{_CSS}</style></head>
-<body><main><header class="top"><p class="eyebrow">RAGProbe · reliability audit</p><h1>{e(card.title)}</h1>
+<body><main><header class="top"><p class="eyebrow">RAGspector · reliability audit</p><h1>{e(card.title)}</h1>
 <p class="sub" style="margin:0">Target <b>{e(str(t.get("model_id", "?")))}</b> · {e(str(dataset))} · generated {e(card.generated_at)}</p>
 {hero}<div class="chips">{chips}</div><div class="meta">{"".join(x for x in tiles if x)}</div>
 <nav class="toc">{'<a href="#summary">Summary</a>' if summary_html else ""}{toc}</nav></header>
