@@ -22,6 +22,7 @@
     0.827
   ],
   "precision_at_k": 0.1765,
+  "article_hit_at_k": 0.8824,
   "mrr": 0.7549,
   "correct": 15,
   "grounded": 17,
