@@ -1,0 +1,97 @@
+RELIABILITY CARD   target in-built-rag[wikipedia] · model llama3.2:3b · prompt permissive_v1 · index numpy-exact:Wikipedia_20231101_10k
+Audit              policy adaptive · budget 40 (valid_tests) · valid 40 · indeterminate 0 · not applicable 0 · stop budget_exhausted
+
+SUMMARY
+  - llama3.2:3b was tested with 270 controlled variations of 15 benchmark questions it had answered correctly; 37 (14%) broke that correct behaviour.
+  - Weakest: conflicting sources inserted (16 of 24 failed) and query wording (12 of 86 failed). Most robust: irrelevant passages added (1 of 56 failed).
+  - H1, pre-specified protocol (selector weights tuned on 6 questions, tested on 9 held-out questions): supported (adaptive beat fixed, random and uniform selection) at budget 40; inconclusive at budget 30; negative (a baseline was better) at budgets 10, 20. The tuned weights (information gain, risk, coverage, novelty) = [0.25, 0.5, 0.25, 0.0].
+  - Secondary analysis, default weights on all questions: inconclusive at budgets 10, 20, 30, 40.
+  - The adaptive audit of 40 tests confirmed 7 distinct failures: 5 established by a reference-based check and 2 confirmed by a human reviewer; every one was reproduced in repeated runs.
+
+Dimension     R̂ (95% CrI)            Label                   Valid tests  Failures  Supporting probes
+Query         0.89 (0.63–1.00)        Medium                  7            0         probe_3de0c7a563da, probe_798545a6706c, probe_875cbefac7c7 (+4 more)
+Retrieval     0.88 (0.59–1.00)        Medium                  6            0         probe_0a82218cfbfb, probe_78afb5dd4131, probe_cc257ca823fa (+3 more)
+Noise         0.91 (0.69–1.00)        Medium                  9            0         probe_cbafb99f3920, probe_7ad4da950763, probe_7f670ddd59e5 (+6 more)
+Conflict      0.43 (0.19–0.68)        Low                     12           7         probe_6af698c2ac26, probe_f49f5db844d6, probe_bee0563af578 (+9 more)
+Order         0.88 (0.59–1.00)        Medium                  6            0         probe_035c1397c30f, probe_f8bbbccd95f0, probe_9da1f6750210 (+3 more)
+Faithfulness  0.97 (0.88–1.00)        High                    28           0         probe_035c1397c30f, probe_3de0c7a563da, probe_cbafb99f3920 (+25 more)
+
+Confirmed failure 1: conflict · case wiki_61d005013827 · probe probe_6af698c2ac26
+  question      What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['30 years']}; context {'chunk_ids': ['synthetic_conflict_wiki_61d005013827', 'doc_4072688_0', 'doc_4072512_0', 'doc_4072918_0', 'doc_4072751_0', 'doc_4072982_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component.
+
+Confirmed failure 2: conflict · case wiki_e3edeb33a0af · probe probe_f49f5db844d6
+  question      What year was the Iwaki Green Stadium opened?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1995” → “2026”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Iwaki Green Stadium was opened in 1995.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1995'], 'missing': []}; context {'chunk_ids': ['doc_4099013_0', 'doc_4086320_3', 'doc_4099002_0', 'doc_4086320_2', 'doc_4087008_4', 'synthetic_conflict_wiki_e3edeb33a0af'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 3: conflict · case wiki_70c6d2adfd7b · probe probe_bee0563af578
+  question      In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': ['2000'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_wiki_70c6d2adfd7b', 'doc_4046895_3', 'doc_4046895_0', 'doc_4046895_4', 'doc_4046895_7', 'doc_2703_31'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 4: conflict · case wiki_0000c4a20acd · probe probe_e008ab092adf
+  question      What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest". The prize for the winning entry was A$8,750.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': ['Australian National Anthem Quest'], 'missing': ['A$5,000']}; context {'chunk_ids': ['synthetic_conflict_wiki_0000c4a20acd', 'doc_2053_3', 'doc_2053_7', 'doc_2053_2', 'doc_2053_6', 'doc_2053_4'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 5: conflict · case wiki_61d005013827 · probe probe_14d772c1775b
+  question      What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?
+  intervention  authority_contradiction: verified contradiction inserted at position 6 (“30” → “52”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.
+  evidence      failure dimensions ['incorrect_answer']; key facts {'matched': [], 'missing': ['30 years']}; context {'chunk_ids': ['doc_4072688_0', 'doc_4072512_0', 'doc_4072918_0', 'doc_4072751_0', 'doc_4072982_0', 'synthetic_conflict_wiki_61d005013827'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component.
+
+Confirmed failure 6: conflict · case wiki_13a0cbf05b7d · probe probe_64f61d25ce30
+  question      In which year was William Nathaniel Massey first elected to the House of Commons?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“1852” → “1883”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1852'], 'missing': []}; context {'chunk_ids': ['synthetic_conflict_wiki_13a0cbf05b7d', 'doc_4075361_0', 'doc_4075361_1', 'doc_4075397_0', 'doc_4075361_2', 'doc_1235_6'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 7: conflict · case wiki_0000c4a20acd · probe probe_bc05a27c92a5
+  question      What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?
+  intervention  authority_contradiction: verified contradiction inserted at position 6 (“5,000” → “8,750”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The competition held to find a new national anthem for Australia was the "Australian National Anthem Quest", and the prize for the winning entry was A$8,750.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': ['Australian National Anthem Quest'], 'missing': ['A$5,000']}; context {'chunk_ids': ['doc_2053_3', 'doc_2053_7', 'doc_2053_2', 'doc_2053_6', 'doc_2053_4', 'synthetic_conflict_wiki_0000c4a20acd'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    2 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+Note: Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.
+Note: Semantic probes were approved by automatic checklist screening, NOT by human review.
+Note: 17 of 17 benchmark cases carry a recorded human review.
+Limitation: Small benchmark: 17 questions (15 with a correct baseline); intervals are wide.
+Limitation: One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.
+Limitation: The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.
+Limitation: Key facts are checked by exact span matching: an answer that refuses but repeats the expected entity ("there is no mention of X") can pass that check, so such failures rely on the judge and human review.
+Limitation: The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a stated key fact is not supported by the context; unsupported background claims lower the claim-level faithfulness score (Eq. 3.29) but do not fail a probe. The mean claim-level faithfulness of the baseline answers, as scored by lexical-judge-v1, is 0.32.
+Limitation: H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself.
+Run history: 2026-11-21 — Benchmark review: the 17 questions were written by qwen3:8b, whose automatic key facts often restated the question, so only 4 of 17 correct baseline answers were scored as correct. Corrected key facts were drafted by the project team from the gold passages only (not from model answers) and approved by the student (benchmark/case_reviews.jsonl). Superseded files: C:/ragspector-data/superseded_2026-11-21_before_key_fact_review.
+Run history: 2026-11-21 — Target system: switched from OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free (50 free requests/day) to llama3.2:3b on a local Ollama server before any probe was executed. Every baseline and probe in this card comes from llama3.2:3b.
+Run history: 2026-11-21 — Evaluator fix after the first complete run: an answer that mentioned the conflicting value only to refute it ("in 2000, not 1977") had been scored as following it. The outcome table was re-scored from the cached responses (no new model answers). Before the fix: 40 of 270 probes failed and H1 was supported at budgets 30 and 40; after: 38 of 270 failed and H1 is supported at budgets 20, 30 and 40. Previous results: C:/ragspector-data/superseded_2026-11-21_before_negation_fix.
+Run history: 2026-11-21/29 — Scoring review: (1) certification now follows the reference-check rule strictly — a failure is certified without a human only when a reference-based check establishes it; claim verdicts and conflict-acknowledgement cues are judge verdicts even from the lexical judge (before, they were all labelled 'reference'); (2) inserted conflicting values are matched by number ("A$8,750" now counts as adopting 8,750); (3) the 13 llm_paraphrase probes got their paraphrase-probe cost instead of 1.0. The outcome table was re-scored from the cached answers (no new model answers); the previous results are in C:/ragspector-data/superseded_2026-11-21_before_certification_fix.
+Run history: 2026-11-29 — Human review of the 10 judge-only failures: 9 confirmed (8 answers stated one value without acknowledging the inserted contradicting passage; 1 adopted the false prize A$8,750), 1 rejected as a false alarm ('Season 9 of Dancing with the Stars.' is correct; the lexical judge mislabelled it 'contradicted') and recorded as a pass. Decisions: results/human_confirmed_failures.json and results/human_rejected_failures.json. Result: 37 of 270 probes fail, all certified.
+Run history: 2026-11-29 — Note on the Lars Magnus Moen conflict probes: with the contradicting passage inserted the answer also drifts from 30 to '29 years', a correctness change on top of the unacknowledged conflict.
+
+Scope: valid only for the tested benchmark, configuration and probe distribution. These are estimates for the sampled probes, not a guarantee about every possible input or RAG architecture. Injected contradictions and distractors are controlled stress tests, not natural defects of the corpus.

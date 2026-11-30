@@ -1,0 +1,61 @@
+# Second benchmark: HotpotQA (human-written, multi-hop), reported alongside the
+# Wikipedia benchmark. The knowledge base is built from HotpotQA's own paragraphs
+# (ten per question), so the gold evidence is in the index by construction.
+# 500 sampled questions (distractor setting, validation split, seed 13). The first
+# 100 were a pilot run; questions 101-500 were run under CONFIRMATION_PROTOCOL.md
+# with every analysis choice fixed in advance. No LLM is needed to BUILD the
+# benchmark; the target LLM is needed from the baseline onwards.
+# Requires `pip install -r requirements-rag.txt` and `.env`.
+name = "hotpotqa"
+data_dir = "data/hotpotqa"
+
+[kb]
+source = "hotpotqa"
+hotpot_questions = 500        # their ~5,000 paragraphs form the knowledge base
+hotpot_seed = 13              # the same seed the interim notebook used for its subset
+chunk_size = 1500             # a HotpotQA paragraph almost always fits in one chunk
+chunk_overlap = 200
+embedder = "sentence-transformers"
+embedding_model = "all-MiniLM-L6-v2"
+device = "auto"
+vector_store = "numpy"
+collection = "HotpotQA_distractor_validation"
+
+[target]
+generator = "llm"
+env_prefix = "RAGSPECTOR_TARGET"
+prompt_version = "permissive_v1"
+top_k = 5
+temperature = 0.1
+max_tokens = 1024
+min_interval = 0.0                     # local Ollama target (OpenRouter free tier: 3.0)
+use_cache = true
+
+[judge]
+# HotpotQA answers are short spans, so correctness is a reference-based check and
+# the lexical judge is only used for claim grounding.
+kind = "lexical"
+
+[benchmark]
+n_cases = 500                 # all 500 sampled questions (positions 1-100 were the pilot run, 101-500 the pre-registered confirmation set)
+seed = 42
+
+[probes]
+seed = 42
+review_mode = "auto_screen"
+min_distractor_chars = 120
+llm_paraphrases = true
+draft_conflict_fixtures = true
+auto_verify_fixtures = true
+
+[audit]
+repeats = 3
+policy = "adaptive"
+budget = 40
+
+[experiment]
+budgets = [10, 20, 30, 40]
+n_seeds = 30
+ablations = true
+bootstrap_samples = 10000
+validation_fraction = 0.4

@@ -1,0 +1,171 @@
+{
+  "ragspector_version": "1.0.0",
+  "written_at": "2026-11-29T20:34:45+00:00",
+  "settings": {
+    "name": "wikipedia",
+    "data_dir": "C:/ragspector-data/wikipedia",
+    "kb": {
+      "source": "wikipedia",
+      "hotpot_questions": 500,
+      "hotpot_seed": 13,
+      "articles_path": null,
+      "dataset_name": "wikimedia/wikipedia",
+      "dataset_config": "20231101.en",
+      "max_articles": 10000,
+      "chunk_size": 1500,
+      "chunk_overlap": 200,
+      "embedder": "sentence-transformers",
+      "embedding_model": "all-MiniLM-L6-v2",
+      "device": "auto",
+      "embed_batch_size": 32,
+      "vector_store": "numpy",
+      "collection": "Wikipedia_20231101_10k",
+      "demo_seed": 7,
+      "demo_towns": 20,
+      "demo_scientists": 20,
+      "demo_minerals": 20
+    },
+    "target": {
+      "generator": "llm",
+      "env_prefix": "RAGSPECTOR_TARGET",
+      "prompt_version": "permissive_v1",
+      "top_k": 5,
+      "temperature": 0.1,
+      "max_tokens": 1024,
+      "min_interval": 0.0,
+      "use_cache": true,
+      "request_timeout": 300.0,
+      "http_retries": 4,
+      "extra_body": {},
+      "max_consecutive_failures": 5,
+      "mock_position_decay": 0.07,
+      "mock_jitter": 0.0,
+      "mock_abstain_threshold": 0.34,
+      "mock_conflict_policy": "naive",
+      "planted_fault": null
+    },
+    "judge": {
+      "kind": "lexical",
+      "nli_model": "cross-encoder/nli-MiniLM2-L6-H768",
+      "env_prefix": "RAGSPECTOR_JUDGE",
+      "max_retries": 2,
+      "min_interval": 0.0,
+      "max_tokens": 1500,
+      "request_timeout": 900.0,
+      "extra_body": {},
+      "disable_thinking": true
+    },
+    "benchmark": {
+      "n_cases": 20,
+      "seed": 42,
+      "sample_articles": 120,
+      "min_passage_chars": 300,
+      "max_passage_chars": 3000,
+      "generation_batch": 4
+    },
+    "probes": {
+      "seed": 42,
+      "review_mode": "auto_screen",
+      "min_distractor_chars": 200,
+      "llm_paraphrases": true,
+      "draft_conflict_fixtures": true,
+      "auto_verify_fixtures": true
+    },
+    "audit": {
+      "repeats": 3,
+      "policy": "adaptive",
+      "budget": 40,
+      "budget_mode": "valid_tests",
+      "seed": 0
+    },
+    "experiment": {
+      "budgets": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "n_seeds": 30,
+      "ablations": true,
+      "bootstrap_samples": 10000,
+      "validation_fraction": 0.4,
+      "tuning_seeds": 10,
+      "tuning_grid_step": 0.25
+    },
+    "selector": {
+      "w_info": 0.45,
+      "w_risk": 0.25,
+      "w_coverage": 0.15,
+      "w_novelty": 0.15,
+      "rho": 0.5,
+      "tau_dup": 0.9,
+      "tau_stop": 0.0,
+      "exploration_quota": 2,
+      "prior_alpha": 1.0,
+      "prior_beta": 1.0,
+      "stratify_by": [
+        "family",
+        "severity"
+      ],
+      "lambda_judge": 1.0,
+      "lambda_generation": 0.5,
+      "lambda_tokens": 0.1
+    }
+  },
+  "target": {
+    "system_id": "in-built-rag[wikipedia]",
+    "model_id": "llama3.2:3b",
+    "prompt_version": "permissive_v1",
+    "decoding": {
+      "temperature": 0.1,
+      "max_tokens": 1024,
+      "seed": null
+    },
+    "embedder": "all-MiniLM-L6-v2",
+    "index": "numpy-exact:Wikipedia_20231101_10k",
+    "index_size": 84511,
+    "baseline_top_k": 5,
+    "capabilities": [
+      "context_override",
+      "query_override",
+      "top_k_override"
+    ]
+  },
+  "judge": "lexical-judge-v1",
+  "endpoints": {},
+  "same_model_as_target_and_judge": false,
+  "artefacts": {
+    "articles": "C:\\ragspector-data\\wikipedia\\raw\\articles.jsonl.gz",
+    "index": "C:\\ragspector-data\\wikipedia\\index",
+    "kb_stats": "C:\\ragspector-data\\wikipedia\\raw\\kb_stats.json",
+    "benchmark": "C:\\ragspector-data\\wikipedia\\benchmark\\benchmark_v1.jsonl",
+    "rejections": "C:\\ragspector-data\\wikipedia\\benchmark\\rejections.jsonl",
+    "case_reviews": "C:\\ragspector-data\\wikipedia\\benchmark\\case_reviews.jsonl",
+    "hotpot": "C:\\ragspector-data\\wikipedia\\benchmark\\hotpotqa_subset.jsonl",
+    "baselines": "C:\\ragspector-data\\wikipedia\\results\\baseline_results_v1.jsonl",
+    "baseline_summary": "C:\\ragspector-data\\wikipedia\\results\\baseline_summary.json",
+    "candidates": "C:\\ragspector-data\\wikipedia\\candidates\\candidate_probes_v1.jsonl",
+    "eligible": "C:\\ragspector-data\\wikipedia\\candidates\\eligible_probes_v1.jsonl",
+    "review_log": "C:\\ragspector-data\\wikipedia\\candidates\\review_log.jsonl",
+    "review_queue": "C:\\ragspector-data\\wikipedia\\candidates\\review_queue.csv",
+    "fixtures": "C:\\ragspector-data\\wikipedia\\candidates\\conflict_fixtures.jsonl",
+    "pool_summary": "C:\\ragspector-data\\wikipedia\\candidates\\pool_summary.json",
+    "outcome_table": "C:\\ragspector-data\\wikipedia\\results\\outcome_table_v1.jsonl",
+    "outcome_summary": "C:\\ragspector-data\\wikipedia\\results\\outcome_summary.json",
+    "human_confirmed": "C:\\ragspector-data\\wikipedia\\results\\human_confirmed_failures.json",
+    "human_rejected": "C:\\ragspector-data\\wikipedia\\results\\human_rejected_failures.json",
+    "policy_runs": "C:\\ragspector-data\\wikipedia\\experiments\\policy_runs.jsonl",
+    "policy_summary": "C:\\ragspector-data\\wikipedia\\experiments\\policy_summary.json",
+    "h1": "C:\\ragspector-data\\wikipedia\\experiments\\h1_decision.json",
+    "tuning": "C:\\ragspector-data\\wikipedia\\experiments\\weight_tuning.json",
+    "figures": "C:\\ragspector-data\\wikipedia\\experiments\\figures",
+    "audit": "C:\\ragspector-data\\wikipedia\\audit\\audit_result.json",
+    "trace": "C:\\ragspector-data\\wikipedia\\audit\\selection_trace.jsonl",
+    "card_json": "C:\\ragspector-data\\wikipedia\\reports\\reliability_card.json",
+    "card_md": "C:\\ragspector-data\\wikipedia\\reports\\reliability_card.md",
+    "card_html": "C:\\ragspector-data\\wikipedia\\reports\\reliability_card.html",
+    "card_txt": "C:\\ragspector-data\\wikipedia\\reports\\reliability_card.txt",
+    "cache": "C:\\ragspector-data\\wikipedia\\cache\\responses.jsonl",
+    "manifest": "C:\\ragspector-data\\wikipedia\\run_manifest.json"
+  }
+}

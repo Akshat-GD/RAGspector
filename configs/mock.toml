@@ -1,0 +1,40 @@
+# Deterministic mock configuration: no model download, no API key.
+# Synthetic (fictional) demo corpus, lexical hashing embedder, extractive mock
+# generator, lexical judge. Run with:  ragspector run --config configs/mock.toml
+name = "mock"
+data_dir = "data/mock"
+
+[kb]
+source = "synthetic"
+chunk_size = 320          # the demo articles are short, so the chunks are small
+chunk_overlap = 60
+embedder = "hashing"
+vector_store = "numpy"
+collection = "synthetic_demo"
+
+[target]
+generator = "mock"
+prompt_version = "permissive_v1"
+top_k = 5
+
+[judge]
+kind = "lexical"
+
+[benchmark]
+n_cases = 40
+seed = 42
+
+[probes]
+seed = 42
+review_mode = "auto_screen"
+min_distractor_chars = 80
+
+[audit]
+repeats = 3
+policy = "adaptive"
+budget = 40
+
+[experiment]
+budgets = [10, 20, 30, 40]
+n_seeds = 30
+ablations = true

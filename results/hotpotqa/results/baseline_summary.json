@@ -1,0 +1,56 @@
+{
+  "cases": 500,
+  "top_k": 5,
+  "recall_at_k": 0.729,
+  "any_gold_hit_rate": 0.946,
+  "any_gold_hit_wilson_95": [
+    0.923,
+    0.963
+  ],
+  "full_recall_rate": 0.512,
+  "full_recall_wilson_95": [
+    0.468,
+    0.556
+  ],
+  "recall_wilson_95": [
+    0.468,
+    0.556
+  ],
+  "hit_at_1": 0.788,
+  "hit_at_1_wilson_95": [
+    0.75,
+    0.822
+  ],
+  "precision_at_k": 0.2916,
+  "article_hit_at_k": 0.946,
+  "mrr": 0.8526,
+  "correct": 239,
+  "grounded": 473,
+  "applicable": 212,
+  "mean_key_fact_recall": 0.478,
+  "mean_faithfulness": 0.3122,
+  "mean_latency_s": 3.9556,
+  "median_latency_s": 3.6667,
+  "failed_calls": 0,
+  "truncated_answers": 0,
+  "target": {
+    "system_id": "in-built-rag[hotpotqa]",
+    "model_id": "llama3.2:3b",
+    "prompt_version": "permissive_v1",
+    "decoding": {
+      "temperature": 0.1,
+      "max_tokens": 1024,
+      "seed": null
+    },
+    "embedder": "all-MiniLM-L6-v2",
+    "index": "numpy-exact:HotpotQA_distractor_validation",
+    "index_size": 5018,
+    "baseline_top_k": 5,
+    "capabilities": [
+      "context_override",
+      "query_override",
+      "top_k_override"
+    ]
+  },
+  "judge": "lexical-judge-v1"
+}

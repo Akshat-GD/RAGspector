@@ -1,0 +1,81 @@
+# The Wikipedia experiment: Wikipedia snapshot + real embeddings + a real LLM.
+# Requires `pip install -r requirements-rag.txt` and a filled-in `.env` (see .env.example).
+name = "wikipedia"
+data_dir = "data/wikipedia"
+
+[kb]
+source = "wikipedia"
+dataset_name = "wikimedia/wikipedia"
+dataset_config = "20231101.en"
+max_articles = 10000          # report: 10,000 articles -> 84,511 chunks
+chunk_size = 1500
+chunk_overlap = 200
+embedder = "sentence-transformers"
+embedding_model = "all-MiniLM-L6-v2"   # 384-d; "BAAI/bge-small-en-v1.5" has a 512-token window
+device = "auto"               # uses the GPU when one is available
+embed_batch_size = 32
+vector_store = "numpy"        # exact search; set "chroma" for the persistent ChromaDB/HNSW index
+collection = "Wikipedia_20231101_10k"
+
+[target]
+generator = "llm"
+env_prefix = "RAGSPECTOR_TARGET"       # reads RAGSPECTOR_TARGET_BASE_URL / _API_KEY / _MODEL
+prompt_version = "permissive_v1"       # the baseline prompt; "grounded_v1" is the strict variant
+top_k = 5
+temperature = 0.1                      # fixed and logged for baselines AND probes
+# Target used for the real run (2026-11-21): llama3.2:3b via local Ollama (non-reasoning model,
+# no daily request limit). For an OpenRouter REASONING model (e.g. nemotron-3-ultra:free) use
+# max_tokens = 4096, min_interval = 3.0 and extra_body = { reasoning = { effort = "low" } }.
+max_tokens = 1024
+min_interval = 0.0                     # seconds between requests (OpenRouter free tier: 3.0 for 20 requests/minute)
+use_cache = true                       # every response is cached: re-running a stage never pays twice
+request_timeout = 300                  # seconds per HTTP request (large free reasoning models can be slow)
+http_retries = 4                       # per call, with back-off; Retry-After is honoured
+max_consecutive_failures = 5           # stop a stage (progress saved) after 5 cases/probes in a row fail
+# Provider-specific request fields, recorded with every response and part of the cache key.
+# Only for a reasoning target model (see above), e.g.:
+# extra_body = { reasoning = { effort = "low" } }
+
+[judge]
+# "lexical": deterministic token overlap (over-flags abstractive answers; see notebook 07).
+# "nli":     local NLI cross-encoder -- experimental; measured no better than "lexical" and far slower.
+# "llm":     a separate judge model
+# (e.g. Qwen3 via Ollama) configured through RAGSPECTOR_JUDGE_* -- recommended for
+# explanatory questions, and it should NOT be the target's own model.
+kind = "lexical"
+# The RAGSPECTOR_JUDGE_* model ALSO writes the benchmark questions (notebook 02) and the LLM
+# paraphrases (notebook 03), whatever `kind` is. If RAGSPECTOR_JUDGE_* is not set, the target
+# model writes them instead (circularity: recorded on the card).
+env_prefix = "RAGSPECTOR_JUDGE"
+max_retries = 2
+max_tokens = 1500
+request_timeout = 900                  # qwen3:8b does not fit a 4 GB GPU: Ollama splits it CPU/GPU and a
+                                       # 4-passage question batch can take several minutes. Also start Ollama
+                                       # with OLLAMA_CONTEXT_LENGTH=8192: a prompt longer than its context
+                                       # window is silently cut from the START (the instructions).
+disable_thinking = true                # appends Qwen3's "/no_think" switch (only for qwen3 models)
+
+[benchmark]
+n_cases = 20                  # 20 questions were used (18 accepted); more cases narrow the intervals (60 is ~3x the calls)
+seed = 42
+sample_articles = 120
+generation_batch = 4
+
+[probes]
+seed = 42
+review_mode = "auto_screen"   # set "human" to require decisions imported from review_queue.csv
+min_distractor_chars = 200
+llm_paraphrases = true
+draft_conflict_fixtures = true
+auto_verify_fixtures = true   # numeric fixtures are verified mechanically and labelled as such
+
+[audit]
+repeats = 3                   # every probe and baseline is executed three times
+policy = "adaptive"
+budget = 40
+
+[experiment]
+budgets = [10, 20, 30, 40]
+n_seeds = 30
+ablations = true
+bootstrap_samples = 10000
