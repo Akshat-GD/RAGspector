@@ -1,4 +1,4 @@
-"""Claim-level judges (report, Section 4.5.2; component spec Section 5.5).
+"""Claim-level judges.
 
 A judge answers three questions about ONE answer in ONE call:
 

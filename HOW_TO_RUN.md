@@ -279,11 +279,4 @@ ragspector-2/
 | "the pipeline refuses to open a directory that another configuration built" | `RAGSPECTOR_DATA_DIR` points one configuration at another one's folder. Use `RAGSPECTOR_DATA_ROOT` (one sub-folder per configuration) instead. |
 | `UnicodeDecodeError` on Windows when reading a result file in your own script | open files with `encoding="utf-8"`, or set `PYTHONUTF8=1`. The project's own code always does. |
 | The daily API limit of a hosted model is hit | the stage stops with `LLMQuotaError`; progress is saved. Run the same command again after the reset. |
-| Tests fail after you changed `src/` | run `pytest -x` to see the first failure; the tests pin the formulas to the report's reference numbers. |
-
----
-
-## 9. The project documents
-
-The report, synopsis, proposal, slides and papers are not part of this repository. The project team keeps
-them, with the scripts that build them from `results/`, in a separate folder (`team_docs/context/`).
+| Tests fail after you changed `src/` | run `pytest -x` to see the first failure. |

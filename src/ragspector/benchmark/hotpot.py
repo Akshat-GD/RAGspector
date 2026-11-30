@@ -1,6 +1,6 @@
 """HotpotQA as a second, human-written benchmark.
 
-The project report set HotpotQA aside because only about 4% of it overlapped the
+HotpotQA was not mixed into the Wikipedia index, because only about 4% of it overlapped the
 project's Wikipedia index: a retrieval miss would then measure corpus coverage,
 not robustness. That objection disappears when the knowledge base is built from
 HotpotQA's OWN paragraphs. In the *distractor* setting every question ships with

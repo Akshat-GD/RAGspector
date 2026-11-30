@@ -1,5 +1,4 @@
-"""Validation of the faithfulness detector on RAGTruth (report Section 4.5.2;
-component spec Section 5.4).
+"""Validation of the faithfulness detector on RAGTruth.
 
 RAGTruth validates the EVALUATOR, not the target system: it tells us how far the
 claim-level hallucination detector agrees with human annotators before its

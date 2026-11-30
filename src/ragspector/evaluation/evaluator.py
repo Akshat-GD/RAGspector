@@ -1,4 +1,4 @@
-"""Component C -- the Test Evaluator (component spec Section 5; report Section 4.5.2).
+"""Component C -- the Test Evaluator.
 
 The evaluator decides whether the observed behaviour satisfies the contract that
 the probe declared BEFORE it was run, and returns ``pass``, ``fail``,

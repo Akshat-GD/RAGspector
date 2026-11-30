@@ -1,4 +1,4 @@
-"""The Reliability Card (report, Section 4.5.3; FR15).
+"""The Reliability Card (FR15).
 
 For each of the six dimensions the card lists the robustness estimate with its
 95% credible interval, the label, the number of valid tests and failures, and
@@ -301,7 +301,7 @@ def _ids(ids: Sequence[str], limit: int = 4) -> str:
 
 
 def render_text(card: ReliabilityCard) -> str:
-    """Fixed-width layout following the template of the report (Section 4.5.3)."""
+    """Fixed-width text layout."""
     t, a = card.target, card.audit
     lines = [
         f"RELIABILITY CARD   target {t.get('system_id', '?')} · model {t.get('model_id', '?')} · "
@@ -1025,7 +1025,7 @@ def render_html(card: ReliabilityCard) -> str:
                                f"on the same held-out questions: {e(h1_phrase(held['h1_default']))}.</p>"
                                if held.get("h1_default") else "")
             primary_html = (f"<h3>Primary analysis: the pre-specified protocol</h3>"
-                            f'<p class="small">As planned in the report (Table 3.4, §3.6.6): the selector weights were tuned on '
+                            f'<p class="small">The selector weights were tuned on '
                             f"{held.get('validation_cases')} validation questions and frozen, then every policy replayed the "
                             f"{held.get('test_pool')} probes of the {held.get('test_cases')} held-out questions "
                             f"({held.get('test_failure_signatures')} failure signatures). Tuned weights (information gain, "
@@ -1069,7 +1069,7 @@ def render_html(card: ReliabilityCard) -> str:
                          "every interval lies above zero, negative when one lies below zero.</p>"
                          + primary_html
                          + f'<p class="small">Every policy replayed the full outcome table of {experiment.get("pool_size")} probes '
-                           f"({experiment.get('failure_signatures_in_pool')} distinct failure signatures) with the report's "
+                           f"({experiment.get('failure_signatures_in_pool')} distinct failure signatures) with the "
                            "default weights; no tuning, so no selection on these questions.</p>"
                          + h1_table(h1) + f"{th_html}{auc_html}{abl_html}{figs}"))
 

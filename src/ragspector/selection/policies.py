@@ -1,4 +1,4 @@
-"""Component B -- the Test Selector (component spec Section 4; report 3.6.6, 4.5.1).
+"""Component B -- the Test Selector.
 
 Four policies choose from the SAME eligible pool under the SAME budget:
 

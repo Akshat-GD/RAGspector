@@ -1,4 +1,4 @@
-"""Policy comparison by outcome-table replay (report Section 4.5.1; FR14).
+"""Policy comparison by outcome-table replay (FR14).
 
 Every policy receives the same frozen pool, the same outcome table and the same
 budget; only the order in which it asks for outcomes differs. The metrics are

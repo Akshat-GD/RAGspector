@@ -8,7 +8,7 @@ These are the final results: the Wikipedia run of 2026-11-21 (manual review 2026
 
 - **The auditor works.** It found reproducible weaknesses in the tested system on both benchmarks: 37 of 270 probes failed on Wikipedia (14%) and 626 of 3,563 on HotpotQA (18%). The weakest area by far is conflicting sources: 67% of those probes failed on Wikipedia and 59% on HotpotQA. The model almost never says that its sources disagree.
 - **H1 is supported at the larger budgets, with a risk-weighted selector.** In the pre-registered confirmation (400 fresh HotpotQA questions, selector weights frozen in advance at [0.25, 0.75, 0, 0]), adaptive selection beat fixed, random and uniform selection at budgets 30 and 40, was inconclusive at 20 and lost at 10, where the exploration quota uses up the whole budget. The standard tune-then-hold-out analysis on the full 500-question run supports H1 at all four budgets. On the small Wikipedia benchmark H1 holds only at budget 40.
-- **The design's default weights do not work.** With the report's default weights [0.45, 0.25, 0.15, 0.15], H1 is not supported on any benchmark. Tuning always moves the weight onto failure risk.
+- **The design's default weights do not work.** With the design's default weights [0.45, 0.25, 0.15, 0.15], H1 is not supported on any benchmark. Tuning always moves the weight onto failure risk.
 - **The information-gain term does not help; the risk term does.** Removing information gain from the selector makes discovery faster on every benchmark and in the confirmation; removing the risk term makes it slower.
 - **Thompson sampling equals the default selector but not the tuned one.** On the confirmation questions Thompson sampling and the default-weight selector cannot be told apart; the tuned selector beats Thompson sampling at budgets 20, 30 and 40.
 
@@ -44,7 +44,7 @@ The HotpotQA experiment was run in two steps. A **pilot** on the first 100 quest
 - **Retrieval depth:** with one passage instead of five, 91 of 212 probes failed; with eight, 13 of 212.
 - **Noise and passage order:** the model was robust to both.
 
-**How failures were confirmed.** A failure counts only if it was reproduced in at least 2 of its 3 runs. Most were established by exact matching against the source text. The rest needed a reviewer, as the report's certification rule requires:
+**How failures were confirmed.** A failure counts only if it was reproduced in at least 2 of its 3 runs. Most were established by exact matching against the source text. The rest needed a reviewer, as the certification rule requires:
 
 | | Wikipedia | HotpotQA |
 |---|---:|---:|
@@ -84,7 +84,7 @@ At budget 10 the exploration quota (two valid tests per family) uses the whole b
 
 ### Standard analysis: tune on a validation split, test on held-out questions
 
-The protocol planned in the report: the weights are tuned on a validation subset of questions (40%), frozen, and H1 is decided on the held-out questions.
+The weights are tuned on a validation subset of questions (40%), frozen, and H1 is decided on the held-out questions.
 
 **HotpotQA, 500 questions** (tuned on 85 questions, tested on 127 held-out questions, 2,136 probes, 325 failure signatures). Tuned weights [0, 0.75, 0, 0.25]:
 
@@ -110,7 +110,7 @@ Every tuned weight vector puts most of the weight on failure risk and little or 
 
 ### Secondary analysis: the default weights on all questions
 
-No tuning, so no questions are held out. The weights are the report's defaults, [0.45, 0.25, 0.15, 0.15].
+No tuning, so no questions are held out. The weights are the design defaults, [0.45, 0.25, 0.15, 0.15].
 
 | Budget | HotpotQA (500 questions) | Wikipedia |
 |---:|---|---|
@@ -205,7 +205,7 @@ Earlier versions of the results are kept for comparison in `C:\ragspector-data\s
 - **Exact matching has gaps:** an answer that refuses but repeats the expected name ("there is no mention of X"), or that reverses a comparison while naming the right entity, passes the key-fact check. Two such cases were caught only by the judge and the review.
 - **H1 is measured by replay:** policies replay one recorded outcome table, so the 30 seeds measure the randomness of test selection, not variation in the RAG system. The fixed-order baseline is deterministic and its score depends on which question happens to come first.
 - **Budget 10 is below the exploration quota** (two valid tests per family), so adaptive selection cannot differ from uniform selection there by design.
-- **Not done:** the planted-fault experiment, PPI-based certification, the cost-budget variant and the RARE-Set dataset named in the proposal.
+- **Not done:** the planted-fault experiment, PPI-based certification, the cost-budget variant and the RARE-Set dataset.
 
 ## Files
 

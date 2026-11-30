@@ -28,7 +28,7 @@ The run also re-processes the first 100 questions. Their answers come from the r
 | Item | Value |
 |---|---|
 | Primary selector weights (information gain, risk, coverage, novelty) | [0.25, 0.75, 0, 0], tuned on 16 questions of the first run |
-| Secondary selector weights | the report's defaults, [0.45, 0.25, 0.15, 0.15] |
+| Secondary selector weights | the design defaults, [0.45, 0.25, 0.15, 0.15] |
 | Budgets | 10, 20, 30, 40 valid tests |
 | Seeds | 30 (seeds 0 to 29) |
 | Metric | area under the fault-discovery curve (AUC); fault-discovery efficiency (FDE) is reported next to it |
@@ -82,4 +82,4 @@ Every number below is in `results/hotpotqa/experiments/confirmation.json`, produ
 - **C4 (information-gain term, budget 40): removing it makes discovery faster** (full minus ablated −0.52 [−0.85, −0.18]), as in the pilot. Removing the risk term makes it slower (+1.13 [+0.85, +1.42]); removing coverage faster (−0.66 [−1.31, −0.05]); novelty, cost and the Jeffreys prior make no clear difference.
 - **Pilot figures for comparison** (100 questions, 40 probed, 676 probes, 144 failed): tuned on 16 and tested on 24 questions, H1 was supported at budgets 10, 30 and 40 and inconclusive at 20; Thompson beat adaptive at 30 and 40; removing information gain gave −0.38.
 
-**Reading.** On 400 fresh questions the pre-specified, risk-weighted selector found failures faster than fixed, random and uniform selection once the budget exceeded the exploration quota (two tests per family, that is the first ten tests), and the effect grew with the budget. The default weights of the design did not work, the information-gain term did not help, and the gains come from the failure-risk term. These findings agree with the pilot in direction and are reported next to it in `RESULTS.md` and in the paper.
+**Reading.** On 400 fresh questions the pre-specified, risk-weighted selector found failures faster than fixed, random and uniform selection once the budget exceeded the exploration quota (two tests per family, that is the first ten tests), and the effect grew with the budget. The default weights of the design did not work, the information-gain term did not help, and the gains come from the failure-risk term. These findings agree with the pilot in direction and are reported next to it in `RESULTS.md`.

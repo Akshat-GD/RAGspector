@@ -1,4 +1,4 @@
-"""Component A -- the Test Generator (component spec Section 3; report Section 4.4).
+"""Component A -- the Test Generator.
 
 The generator turns each benchmark case and its baseline result into
 *controlled, interpretable* candidate experiments ("probes"). Every probe states

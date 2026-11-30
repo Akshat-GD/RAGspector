@@ -531,7 +531,7 @@ class Pipeline:
             paraphrases = generate_llm_paraphrases(cases, client, log=self.log)
             if not paraphrases:
                 self.log("WARNING: no LLM paraphrase was produced; the pool has no llm_paraphrase probes.")
-            # Like every other probe, an LLM paraphrase gets the Eq. 3.25 cost estimate (it used to default
+            # Like every other probe, an LLM paraphrase gets the paraphrase-probe cost estimate (it used to default
             # to 1.0, which favoured it in utility-per-cost selection).
             extra = [probe.model_copy(update={"estimated_cost": generator._cost(probe.modified_query or "",
                                                                                 docs.get(probe.base_case_id) or [])})
@@ -558,7 +558,7 @@ class Pipeline:
         return candidates, eligible
 
     def recost_llm_paraphrases(self) -> int:
-        """Give ``llm_paraphrase`` probes of an EXISTING pool their Eq. 3.25 cost estimate.
+        """Give ``llm_paraphrase`` probes of an EXISTING pool their paraphrase-probe cost estimate.
 
         Pools built before 2026-11-21 gave these probes the default cost 1.0. Cost is not part of the
         probe fingerprint, so probe IDs, the outcome table and every cached answer stay valid. Returns

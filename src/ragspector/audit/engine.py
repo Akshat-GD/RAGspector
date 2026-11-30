@@ -1,4 +1,4 @@
-"""The audit engine: Algorithm 4.1 of the report (FR13).
+"""The audit engine (FR13).
 
     1  alpha_z, beta_z <- prior for every stratum;  H <- {};  spent <- 0
     2  while A is not empty and the budget covers the cheapest candidate:

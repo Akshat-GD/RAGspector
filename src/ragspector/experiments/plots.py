@@ -1,4 +1,4 @@
-"""Figures for the report (Matplotlib).
+"""Figures (Matplotlib).
 
 Design rules followed in every figure:
 

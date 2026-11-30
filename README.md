@@ -17,9 +17,8 @@ faithfulness. It does not repair the target system; it measures it.
 > [`results/`](results/) (open `results/<experiment>/reports/reliability_card.html`, or run `ragspector serve --data-dir results`).
 > **[HOW_TO_RUN.md](HOW_TO_RUN.md)** is the step-by-step guide for a new laptop.
 
-> **Name.** This project is RAGspector, the B.Tech project of group 26PB20. Its paper abstract was accepted under the earlier
-> working name RAGProbe. That name belongs to an unrelated tool by Sivasothy et al. ("RAGProbe: Breaking RAG Pipelines with
-> Evaluation Scenarios", CAIN 2025), so the project was renamed.
+> **Name.** This project is RAGspector, the B.Tech project of group 26PB20. An unrelated tool by Sivasothy et al.
+> (CAIN 2025) is called RAGProbe, so this project does not use that name.
 
 ```text
 benchmark case + target RAG
@@ -144,7 +143,7 @@ configuration then writes to `<root>/<name>`. `RAGSPECTOR_DATA_DIR` instead forc
 configuration; the pipeline refuses to open a directory that another configuration built (different source,
 embedder or chunking), so a HotpotQA run can never read or overwrite the Wikipedia artefacts.
 
-HotpotQA was set aside in the report because only about 4% of it overlapped the Wikipedia index. Building the
+HotpotQA was not mixed into the Wikipedia index, because only about 4% of it overlapped that index. Building the
 knowledge base from HotpotQA's own paragraphs removes that objection: the gold evidence is in the index by
 construction, the questions are human-written (no model writes its own test), every question needs two
 supporting paragraphs, and answers are short spans, so correctness is a reference-based check with no judge.
@@ -193,7 +192,7 @@ CPU build of PyTorch on Windows; for an NVIDIA GPU install the CUDA build from p
 | Test Generator | `ragspector.probes` | five probe families with graded severities, SHA-256 fingerprints, rule-based validation, persistent review gate, contradiction fixtures |
 | Test Evaluator | `ragspector.evaluation` | key-fact recall, EM/F1, Recall@k / Precision@k / MRR, claim-level faithfulness, family-specific contracts, lexical / NLI / LLM judges, RAGTruth validation |
 | Test Selector | `ragspector.selection` | stratified Beta–Bernoulli state, digamma-based expected information gain, utility per cost, exploration quota, fixed / random / uniform / adaptive policies and ablations |
-| Audit engine | `ragspector.audit` | executor with intervention confirmation, Algorithm 4.1, budget modes, stop reasons, outcome table, certification |
+| Audit engine | `ragspector.audit` | executor with intervention confirmation, budgeted loop, stop reasons, outcome table, certification |
 | Experiments | `ragspector.experiments` | outcome-table replay, discovery curves, FDE, AUC, Brier, bootstrap intervals, H1 decision, prediction-powered inference, figures |
 | Reporting | `ragspector.reporting` | Reliability Card in Markdown, HTML, JSON and plain text |
 | Dashboard | `ragspector.api`, `frontend/` | FastAPI + SQLite backend, React + Vite + TypeScript frontend |
@@ -234,22 +233,22 @@ intervention confirmed, (2) the baseline of the same case passed, (3) a referenc
 human confirmed the judge's verdict, and (4) it recurred in at least two of three runs. Everything else is listed
 as an unconfirmed observation.
 
-## Reproducing the numbers in the project report
+## Reference values pinned by the tests
 
-The test-suite pins the implementation to the report:
+The test-suite pins these values:
 
-* case ID `wiki_d9430c285947` and probe ID `probe_47b93d943a6d` are reproduced exactly (Eqs. 3.11, 3.12);
-* Table 3.3 (expected information gain) to four decimals, and the Jeffreys value `1 − ln 2`;
-* the utilities of Table 5.9 (0.264, 0.319, 0.385) and the Wilson intervals of Table 5.4;
+* case ID `wiki_d9430c285947` and probe ID `probe_47b93d943a6d` are reproduced exactly;
+* expected information gain to four decimals, and the Jeffreys value `1 − ln 2`;
+* the utilities 0.264, 0.319 and 0.385, and the Wilson intervals used in the comparison;
 * twelve passes without a failure are needed for the label *High*.
 
 The chunker reproduces the original chunking: the first five chunks of "Anarchism" are 572, 1,458, 1,328, 1,060
-and 1,056 characters long, as reported.
+and 1,056 characters long.
 
-Test cases of the report's Table 4.9 that were pending or planned are now covered: TC-15 (conflict guard),
-TC-16 (context override), TC-17 (information gain) and TC-18 (planted context-truncation fault).
+These cases are covered: TC-15 (conflict guard), TC-16 (context override), TC-17 (information gain) and
+TC-18 (planted context-truncation fault).
 
-## Integration issues from the report (Table 4.10) and how they were resolved
+## Integration issues and how they were resolved
 
 | No. | Issue | Resolution |
 |---|---|---|
