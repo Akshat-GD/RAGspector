@@ -17,9 +17,6 @@ faithfulness. It does not repair the target system; it measures it.
 > [`results/`](results/) (open `results/<experiment>/reports/reliability_card.html`, or run `ragspector serve --data-dir results`).
 > **[HOW_TO_RUN.md](HOW_TO_RUN.md)** is the step-by-step guide for a new laptop.
 
-> **Name.** This project is RAGspector, the B.Tech project of group 26PB20. An unrelated tool by Sivasothy et al.
-> (CAIN 2025) is called RAGProbe, so this project does not use that name.
-
 ```text
 benchmark case + target RAG
         │
