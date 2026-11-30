@@ -15,8 +15,7 @@ faithfulness. It does not repair the target system; it measures it.
 > (2026-11-29/30) with its pre-registered confirmation ([CONFIRMATION_PROTOCOL.md](CONFIRMATION_PROTOCOL.md)), the
 > Reliability Cards, the H1 answer, the limitations and how to reproduce every number. The run data is in
 > [`results/`](results/) (open `results/<experiment>/reports/reliability_card.html`, or run `ragspector serve --data-dir results`).
-> **[HOW_TO_RUN.md](HOW_TO_RUN.md)** is the step-by-step guide for a new laptop; **[bunny.md](bunny.md)** explains the whole
-> project in plain language.
+> **[HOW_TO_RUN.md](HOW_TO_RUN.md)** is the step-by-step guide for a new laptop.
 
 > **Name.** This project is RAGspector, the B.Tech project of group 26PB20. Its paper abstract was accepted under the earlier
 > working name RAGProbe. That name belongs to an unrelated tool by Sivasothy et al. ("RAGProbe: Breaking RAG Pipelines with

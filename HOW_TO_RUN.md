@@ -2,8 +2,8 @@
 
 This guide takes you from a fresh Windows laptop to (1) the tests and the demo, (2) the dashboard with the
 finished results, and (3) a complete re-run of an experiment with a real model. Linux and macOS commands
-are given where they differ. Read [bunny.md](bunny.md) first if you want to know *what* the project does;
-this file only says *how to run it*.
+are given where they differ. [README.md](README.md) explains *what* the project does and [RESULTS.md](RESULTS.md)
+what it found; this file only says *how to run it*.
 
 Nothing here needs an API key or a paid service. The recorded experiments used a local Ollama server.
 
@@ -24,14 +24,8 @@ Nothing here needs an API key or a paid service. The recorded experiments used a
 
 ## 1. Unpack and create the environment
 
-Unzip the folder you were given. It contains two folders:
-
-```text
-ragspector-2/     the code, notebooks, tests and the recorded results (this is the repository)
-context/          the report, synopsis, proposal, slides and the two papers (Word and PDF)
-```
-
-Open a terminal **inside `ragspector-2/`** and create a virtual environment:
+Get the repository (clone it, or unzip the folder you were given) and open a terminal **inside `ragspector-2/`**.
+Create a virtual environment:
 
 ```powershell
 # Windows (PowerShell)
@@ -267,7 +261,6 @@ ragspector-2/
 ├── README.md                technical overview of the system
 ├── RESULTS.md               the results, every number linked to its file
 ├── CONFIRMATION_PROTOCOL.md the pre-registered protocol of the HotpotQA confirmation run
-├── bunny.md                 the complete plain-language guide
 └── HOW_TO_RUN.md            this file
 ```
 
@@ -290,14 +283,7 @@ ragspector-2/
 
 ---
 
-## 9. Rebuilding the documents (optional)
+## 9. The project documents
 
-The papers and the aligned project documents are generated from scripts in `context/`:
-
-- `context/paper/source/README.txt` explains how the research paper is built (Python for the figures,
-  Node.js `docx` for the Word file, Word itself for the PDF).
-- `context/paper/review/source/README.txt` does the same for the review paper.
-- `context/_alignment_tools/` holds the scripts that updated the report, synopsis, proposal, slides and
-  component definition with the final results.
-
-For editing, use the `…_Editable.docx` files: they are ordinary Word documents, every letter can be changed.
+The report, synopsis, proposal, slides and papers are not part of this repository. The project team keeps
+them, with the scripts that build them from `results/`, in a separate folder (`team_docs/context/`).
