@@ -101,24 +101,6 @@ python scripts/run_notebooks.py --config configs/hotpotqa.toml --data-root C:/ra
 | `06_reliability_card` | adaptive audit, Reliability Card, results bundle | no (replay) | 1 min |
 | `07_ragtruth_validation` | validate the faithfulness detector on RAGTruth | no | minutes |
 
-### Long runs on a free tier: what happens when something fails
-
-The LLM stages (notebooks 02–04) can take days on a rate-limited free tier, so every failure mode of a long run
-is handled explicitly and none of them can silently corrupt a result:
-
-| Situation | What RAGspector does |
-|---|---|
-| Wrong key, misspelt model, stopped Ollama | Notebook 02 starts with a one-request check of every model (`pipe.check_llm()`) and stops with a readable message. |
-| Rate limit (HTTP 429), server error, timeout, dropped connection | Retried with back-off; `Retry-After` is honoured. |
-| Daily quota exhausted (e.g. OpenRouter `free-models-per-day`) | `LLMQuotaError` stops the stage at once (no retries wasted). Re-run after the reset. |
-| A reasoning model spends `max_tokens` thinking and returns no answer | Treated as a failed call (never as an empty, "wrong" answer, and never cached). The run of 2026-11-21 used the non-reasoning `llama3.2:3b` with `max_tokens = 1024`; for an OpenRouter reasoning model such as Nemotron, `configs/wikipedia.toml` documents `max_tokens = 4096` and a low reasoning effort. |
-| `<think>…</think>` in a reply | Stripped before the answer is evaluated. |
-| Five cases / probes in a row without one usable call | The stage stops (circuit breaker) instead of filling the results with `indeterminate` records. |
-| Interrupted run (kernel restart, power cut) | Every finished case and probe is saved at once; re-running resumes. Calls that failed are retried on resume; successful responses come from the cache, so nothing is paid twice. |
-| Process killed in the middle of a write | Whole files are written atomically; an append that was cut off is skipped with a warning. |
-| Judge returns slightly malformed JSON (`"Supported"`, `null` lists) | Accepted; genuinely invalid output is retried, then recorded as `indeterminate`, never as a pass. |
-| Review CSV saved by Excel (ANSI encoding, `;` separator) | Imported correctly. |
-
 Notebook 04 prints how many calls are still needed before it starts. The replay stages (05, 06) and
 `ragspector card` never call a model: they work from the saved result files alone, so the results bundle can be
 analysed on another machine without the index or an API key.
