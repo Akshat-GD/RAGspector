@@ -34,7 +34,7 @@
   "failed_calls": 0,
   "truncated_answers": 0,
   "target": {
-    "system_id": "in-built-rag[hotpotqa_confirm]",
+    "system_id": "in-built-rag[hotpotqa]",
     "model_id": "llama3.2:3b",
     "prompt_version": "permissive_v1",
     "decoding": {

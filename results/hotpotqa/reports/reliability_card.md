@@ -1,6 +1,6 @@
 # RAGspector Reliability Card
 
-*Generated 2026-11-29T20:34:42+00:00*
+*Generated 2026-11-30T02:23:49+00:00*
 
 ## Summary
 
@@ -14,7 +14,7 @@
 
 | Field | Value |
 |---|---|
-| system_id | `in-built-rag[hotpotqa_confirm]` |
+| system_id | `in-built-rag[hotpotqa]` |
 | model_id | `llama3.2:3b` |
 | prompt_version | `permissive_v1` |
 | decoding | `{'temperature': 0.1, 'max_tokens': 1024, 'seed': None}` |
@@ -53,7 +53,7 @@ Labels: **High** = R̂ ≥ 0.90 and lower credible bound ≥ 0.75; **Low** = R̂
 - Generator model: llama3.2:3b
 - Prompt: permissive_v1
 - Decoding: temperature 0.1 · max tokens 1024
-- System id: in-built-rag[hotpotqa_confirm]
+- System id: in-built-rag[hotpotqa]
 
 **Benchmark**
 - Questions: 500 (212 answered correctly at baseline and therefore tested)
@@ -1497,7 +1497,7 @@ Probes that turned a failing baseline into a correct answer: probe_5fd10c32f1b0
 ## Reproducibility
 
 - **Software version:** 1.0.0
-- **Run recorded at:** 2026-11-29T20:29:39+00:00
+- **Run recorded at:** 2026-11-29T20:34:42+00:00
 - **Configuration:** hotpotqa
 - **Pool version:** c98c948000ab2735
 - **Seeds:** benchmark 42 · probes 42 · audit 0 · experiment seeds 30
@@ -1524,6 +1524,7 @@ Probes that turned a failing baseline into a correct answer: probe_5fd10c32f1b0
 - 2026-11-29/30 — Confirmation run under CONFIRMATION_PROTOCOL.md (written before the run): the benchmark was extended from 100 to all 500 sampled questions. Questions 101 to 500 had never been used in any run, tuning step or analysis. The first 100 questions were re-processed from the response cache as a reproduction check: of the 670 probes common to both runs, all 670 have identical run counts (6 LLM-paraphrase probes differ because the paraphrase writer is not deterministic). Baselines: 239 of 500 correct, 212 probed. Probes: 10,267 candidates, 8,497 eligible, 3,563 applicable, each run 3 times (10,689 target calls, 0 service errors, about 8 hours on an RTX 2050).
 - 2026-11-30 — Manual review of the 40 judge-only failures of the 500-question run (the pilot's 9 decisions carried over unchanged): 32 confirmed, 8 rejected as false alarms and recorded as passes. Every decision and its reason is in results/REVIEW_LOG.md. Two lexical-judge artefacts were found: the citation prefix 'According to Document N,' makes the judge treat N as a number to verify, and the HotpotQA text '22 November 17615 July 1816' (a missing dash) is read as the number 17615. Final result: 626 of 3,563 probes fail (17.6%), 584 distinct failure signatures, all certified.
 - 2026-11-30 — This run replaces the pilot as the HotpotQA experiment. A compact record of the pilot (summaries, tuned weights, card text) is kept in results/hotpotqa_first_run/. The pre-registered analysis on the 400 confirmation questions is in experiments/confirmation.json (scripts/confirm_analysis.py).
+- 2026-11-30 — The run was executed under the configuration name hotpotqa_confirm (CONFIRMATION_PROTOCOL.md, section 7, deviation 1). After it became the project's HotpotQA experiment, the configuration and folder were renamed hotpotqa, and the recorded system label in-built-rag[hotpotqa_confirm] was renamed in-built-rag[hotpotqa] in the baseline records, the manifest and the card. The label names the configuration only; no measurement changed.
 
 ## Notes
 
