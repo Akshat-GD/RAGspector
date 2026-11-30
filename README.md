@@ -90,16 +90,20 @@ Then run the notebooks in order (each one is commented and resumable), or let on
 python scripts/run_notebooks.py --config configs/hotpotqa.toml --data-root C:/ragspector-data   # notebooks 01-06, resumable
 ```
 
-| Notebook | Stage | Needs an LLM | Typical time |
+### What each notebook does
+
+Notebooks 01–04 build the data; 05 and 06 only replay what 04 saved. `notebooks/hotpotqa_run/` holds the same notebooks 01–06 after the HotpotQA run.
+
+| Notebook | What it does | Needs an LLM | Typical time |
 |---|---|---|---|
-| `00_quickstart_mock` | the whole loop in mock mode | no | 1 min |
-| `01_build_knowledge_base` | stream 10,000 Wikipedia articles, chunk, embed, index | no | 45 min on CPU |
-| `02_benchmark_and_baseline` | generate and validate the benchmark; baseline run | yes | 15–30 min |
-| `03_probe_generation_and_review` | probes, validation, review gate | optional | 5 min |
-| `04_outcome_table` | execute every probe three times, evaluate, certify | yes | hours on a free tier; resumable |
-| `05_policy_comparison` | replay four policies, metrics, H1, ablation | no | 1–2 min |
-| `06_reliability_card` | adaptive audit, Reliability Card, results bundle | no (replay) | 1 min |
-| `07_ragtruth_validation` | validate the faithfulness detector on RAGTruth | no | minutes |
+| `00_quickstart_mock` | Runs the whole audit on a small synthetic corpus with a mock generator, so the loop can be seen without a model or an API key. | no | 1 min |
+| `01_build_knowledge_base` | Loads the corpus, splits it into chunks, embeds the chunks, and builds the search index. | no | 45 min on CPU |
+| `02_benchmark_and_baseline` | Builds the questions, checks them, and records how the target answers each one before any probe is applied. | yes | 15–30 min |
+| `03_probe_generation_and_review` | Creates the candidate probes, checks each one, and keeps only the probes that pass the review gate. | optional | 5 min |
+| `04_outcome_table` | Runs every applicable probe three times, scores each run against its contract, and writes the outcome table. | yes | hours; resumable |
+| `05_policy_comparison` | Replays that table to compare fixed, random, uniform, and adaptive selection, and records the H1 decision. | no | 1–2 min |
+| `06_reliability_card` | Runs one budgeted adaptive audit from the saved outcomes and writes the Reliability Card. | no | 1 min |
+| `07_ragtruth_validation` | Checks the faithfulness judge against human labels in RAGTruth. It does not test the RAG system. | no | minutes |
 
 Notebook 04 prints how many calls are still needed before it starts. The replay stages (05, 06) and
 `ragspector card` never call a model: they work from the saved result files alone, so the results bundle can be
