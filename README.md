@@ -227,25 +227,6 @@ and 1,056 characters long.
 These cases are covered: TC-15 (conflict guard), TC-16 (context override), TC-17 (information gain) and
 TC-18 (planted context-truncation fault).
 
-## Integration issues and how they were resolved
-
-| No. | Issue | Resolution |
-|---|---|---|
-| 1 | random chunk-ID prefix | deterministic IDs `doc_<article id>_<chunk number>` |
-| 2 | probes and `run_rag` used different document fields | one `ContextDocument` schema for generator, executor and evaluator |
-| 3 | baseline and probes used different prompts and decoding | one `run()` path with fixed, logged decoding |
-| 4 | missing explicit normalisation | one `embed()` helper, always L2-normalised |
-| 5 | similarity computed as `1 − d` | `1 − d/2` for squared distances |
-| 6 | `human_reviewed` hard-coded | derived from a review file; context-dependent questions rejected |
-| 7 | approvals held in memory | append-only review log re-applied on every load |
-| 8 | one model generates, answers and judges | separate judge configuration; deterministic templates |
-| 9 | API key in the notebook | keys only in `.env` (git-ignored) |
-| 10 | free-tier variability | provider, model ID and timestamp logged; response cache; rate limiting |
-| 11 | HotpotQA overlap script missing | `hotpotqa_overlap()` with a stated definition, in notebook 01 |
-
-> **Security note.** The interim notebook on the `IB_RAG_IMP_AGD` branch contains an OpenRouter API key in
-> plain text. That key should be revoked; nothing in this code base reads it.
-
 ## Limitations
 
 * **Key-fact recall does not check the subject.** An answer that states the right fact about the wrong entity can
