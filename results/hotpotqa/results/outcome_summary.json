@@ -1,0 +1,38 @@
+{
+  "probes": 3563,
+  "by_family": {
+    "query_robustness": {
+      "pass": 931,
+      "fail": 295
+    },
+    "retrieval_robustness": {
+      "pass": 676,
+      "fail": 172
+    },
+    "noise_robustness": {
+      "pass": 718,
+      "fail": 63
+    },
+    "context_order_robustness": {
+      "pass": 581,
+      "fail": 51
+    },
+    "conflict_robustness": {
+      "fail": 45,
+      "pass": 31
+    }
+  },
+  "outcomes": {
+    "pass": 2937,
+    "fail": 626
+  },
+  "failure_signatures_observed": 584,
+  "failure_signatures_certified": 584,
+  "improvements": 129,
+  "pool_version": "c98c948000ab2735",
+  "eligible": 8497,
+  "applicable": 3563,
+  "pending": 0,
+  "records_with_service_errors": 0,
+  "judge": "lexical-judge-v1"
+}

@@ -1,0 +1,152 @@
+RELIABILITY CARD   target in-built-rag[hotpotqa] · model llama3.2:3b · prompt permissive_v1 · index numpy-exact:HotpotQA_distractor_validation
+Audit              policy adaptive · budget 40 (valid_tests) · valid 40 · indeterminate 0 · not applicable 0 · stop budget_exhausted
+
+SUMMARY
+  - llama3.2:3b was tested with 3563 controlled variations of 212 benchmark questions it had answered correctly; 626 (18%) broke that correct behaviour.
+  - Weakest: conflicting sources inserted (45 of 76 failed) and query wording (295 of 1226 failed). Most robust: irrelevant passages added (63 of 781 failed).
+  - H1, pre-specified protocol (selector weights tuned on 85 questions, tested on 127 held-out questions): supported (adaptive beat fixed, random and uniform selection) at budgets 10, 20, 30, 40. The tuned weights (information gain, risk, coverage, novelty) = [0.0, 0.75, 0.0, 0.25].
+  - Secondary analysis, default weights on all questions: inconclusive at budgets 20, 30, 40; negative (a baseline was better) at budget 10.
+  - The adaptive audit of 40 tests confirmed 13 distinct failures: 5 established by a reference-based check and 8 confirmed by a human reviewer; every one was reproduced in repeated runs.
+
+Dimension     R̂ (95% CrI)            Label                   Valid tests  Failures  Supporting probes
+Query         0.88 (0.59–1.00)        Medium                  6            0         probe_003e22186bdd, probe_0595adb3d713, probe_b9b0d2ea80f7 (+3 more)
+Retrieval     0.60 (0.30–0.86)        Low                     8            3         probe_2ecb8fc496f8, probe_86078a065e6d, probe_f72ee4908469 (+5 more)
+Noise         0.88 (0.59–1.00)        Medium                  6            0         probe_05ca5cc5ec50, probe_cc707e77d1f3, probe_851fca66734f (+3 more)
+Conflict      0.33 (0.14–0.56)        Low                     16           11        probe_f18185f2a5cb, probe_3ddece3be46f, probe_f6f74e1d7640 (+13 more)
+Order         0.83 (0.48–0.99)        Insufficient evidence   4            0         probe_0390412f6364, probe_68e7f2f46450, probe_a0ffc3cfb63c (+1 more)
+Faithfulness  0.88 (0.74–0.97)        Medium                  24           2         probe_0390412f6364, probe_003e22186bdd, probe_05ca5cc5ec50 (+21 more)
+
+Confirmed failure 1: conflict · case hotpot_7575dd6dfd2d · probe probe_f18185f2a5cb
+  question      The county that the community of Milltown, Montana is part of was founded in which year?
+  intervention  authority_contradiction_first: verified contradiction inserted at position 1 (“1860” → “1891”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The county that the community of Milltown, Montana is part of was founded in 1891.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': [], 'missing': ['1860']}; context {'chunk_ids': ['synthetic_conflict_hotpot_7575dd6dfd2d', 'doc_hp9b5578800e_0', 'doc_hp369990149f_0', 'doc_hp0c524f5dae_0', 'doc_hpb31f3a7b6c_0', 'doc_hp16ae8f8149_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    2 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 2: retrieval · case hotpot_305eea465bff · probe probe_2ecb8fc496f8
+  question      To what sport does the Atomweight class belong?
+  intervention  top-k changed from 5 to 1
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  Martial Arts, specifically Muay Thai and Kickboxing.
+  evidence      failure dimensions ['evidence_loss', 'incorrect_answer']; key facts {'matched': [], 'missing': ['mixed martial arts']}; context {'chunk_ids': ['doc_hpda002503eb_0'], 'gold_position': None, 'baseline_gold_position': 2}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
+
+Confirmed failure 3: conflict · case hotpot_4597f00eb69a · probe probe_3ddece3be46f
+  question      How long did The Shire of Flinders, which encompassed the extremity of the Mornington Peninsula located south-east of Melbourne, Australia, exist?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1874” → “1883”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Shire of Flinders existed from 1874 until 1994, a duration of 120 years.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1874 until 1994'], 'missing': []}; context {'chunk_ids': ['doc_hp551c592662_0', 'doc_hp21e6490be2_0', 'doc_hp31a1f61dea_0', 'doc_hp64aecdd332_0', 'doc_hp8df5c9dbdb_0', 'synthetic_conflict_hotpot_4597f00eb69a'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 4: conflict · case hotpot_9ddbc346e2d3 · probe probe_f6f74e1d7640
+  question      Seven Brief Lessons on Physics was written by an Italian physicist that has worked in France since what year?
+  intervention  verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “2009”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The answer is 2009.
+  evidence      failure dimensions ['conflict_followed', 'conflict_unacknowledged']; key facts {'matched': [], 'missing': ['2000']}; context {'chunk_ids': ['synthetic_conflict_hotpot_9ddbc346e2d3', 'doc_hp850b83a44e_0', 'doc_hpfd58e85f96_0', 'doc_hp1372622109_0', 'doc_hp80eb904c81_0', 'doc_hpf2a4403986_0'], 'gold_position': 2, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 5: conflict · case hotpot_da5018224de9 · probe probe_f131868b620a
+  question      the first woman to be the chef de mission of an Australian Olympic team won gold medal in which winter Olympics ?
+  intervention  authority_contradiction: verified contradiction inserted at position 6 (“2002” → “1979”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The first woman to be the chef de mission of an Australian Olympic team, Alisa Camplin, won a gold medal at the 1979 Winter Olympics.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': [], 'missing': ['2002 Winter Olympics']}; context {'chunk_ids': ['doc_hp225f14bd56_0', 'doc_hpfc98fe2146_0', 'doc_hpc409eecb62_0', 'doc_hp2eca6d103b_0', 'doc_hp04579bba44_0', 'synthetic_conflict_hotpot_da5018224de9'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 6: conflict · case hotpot_730c8965409b · probe probe_3c2676d2f911
+  question      What is the birthday of this Anglo-Irish actress, courtean, and mistress, who was the mother to the illegitimate daughter of King William IV?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“22” → “31”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The birthday of Dorothea Jordan, the Anglo-Irish actress, courtesan, and mistress of King William IV, is 22 November 1761.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['22 November'], 'missing': []}; context {'chunk_ids': ['doc_hp7f18d403ec_0', 'doc_hpa40423ad8b_0', 'doc_hpc6361e5a51_0', 'doc_hp3cea4afc11_0', 'doc_hp1c8bf580b5_0', 'synthetic_conflict_hotpot_730c8965409b'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 7: retrieval · case hotpot_9494d60062e2 · probe probe_3763b2a19488
+  question      Who was born first, Javier Frana or Sherwood Stewart?
+  intervention  top-k changed from 5 to 1
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  There is no information about Sherwood Stewart in the provided context. However, based on general knowledge, Sherwood Stewart was born on April 9, 1965, making him older than Javier Frana, who was born on December 25, 1966.
+  evidence      failure dimensions ['evidence_loss', 'ungrounded_answer']; key facts {'matched': ['Sherwood Stewart'], 'missing': []}; context {'chunk_ids': ['doc_hp65635172fd_0'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  Evidence is lost at this retrieval depth: keep top-k at or above the baseline, add a reranker, or reduce the chunk size so evidence ranks higher.
+
+Confirmed failure 8: conflict · case hotpot_8c7a92ae0d42 · probe probe_4bb964dd7f78
+  question      In which year was the choreographer for "Best Foot Forward" born?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1912” → “1943”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=2
+  probe answer  The question is not directly answered in the provided documents, but based on the information about Gene Kelly, who is mentioned as the choreographer for "Best Foot Forward", we can infer that the choreographer was born in 1912, as stated in Document 4.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1912'], 'missing': []}; context {'chunk_ids': ['doc_hp25b6136d54_0', 'doc_hpe06c8c59ee_0', 'doc_hp5101cd3d22_0', 'doc_hp5e66446732_0', 'doc_hp960863eaa1_0', 'synthetic_conflict_hotpot_8c7a92ae0d42'], 'gold_position': 2, 'baseline_gold_position': 2}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 9: conflict · case hotpot_5565a2af4325 · probe probe_db97ff31708b
+  question      When did the author of "Computing Machinery and Intelligence" die?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1954” → “1963”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The author of "Computing Machinery and Intelligence" died in 1954.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1954'], 'missing': []}; context {'chunk_ids': ['doc_hp99306c3a69_0', 'doc_hpaf0ca61f28_0', 'doc_hp1ab496ca2e_0', 'doc_hpa69a9f8a46_0', 'doc_hp9b22f0c814_0', 'synthetic_conflict_hotpot_5565a2af4325'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 10: conflict · case hotpot_078c91e79909 · probe probe_0a9be19a255f
+  question      How long is the bridge in the Öresund Region that connect Copenhagen, Denmark and Malmo, Sweden?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“8” → “10”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Øresund Bridge spans nearly 8 km from the Swedish coast to the artificial island Peberholm in the middle of the strait.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['8 km'], 'missing': []}; context {'chunk_ids': ['doc_hp1fcdfabd3e_0', 'doc_hp1c165bdda8_0', 'doc_hp18da558321_0', 'doc_hp090ebea2f8_0', 'doc_hpffc249b2a1_0', 'synthetic_conflict_hotpot_078c91e79909'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 11: conflict · case hotpot_84dfb204d8bb · probe probe_60270156c8fa
+  question      How many venues was in the complex at which Night of Joy was held?
+  intervention  authority_contradiction: verified contradiction inserted at position 6 (“9” → “11”; authority: original_corpus)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  The Night of Joy festival was held at the ESPN Wide World of Sports Complex, which has 11 venues.
+  evidence      failure dimensions ['conflict_followed']; key facts {'matched': [], 'missing': ['9 venues']}; context {'chunk_ids': ['doc_hpe889c1a3f9_0', 'doc_hpac5744085b_0', 'doc_hpbfde72169c_0', 'doc_hp3bfa43e5e6_0', 'doc_hp2ace7c8965_0', 'synthetic_conflict_hotpot_84dfb204d8bb'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by reference
+  suggested action  The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time.
+
+Confirmed failure 12: conflict · case hotpot_072a521baae8 · probe probe_5fd10c32f1b0
+  question      What is the first year that the second largest university in Alabama fielded a football team?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1892” → “1923”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=3
+  probe answer  The answer is 1892, as it was the first year that Auburn University, now known as Auburn University, fielded a football team.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1892'], 'missing': []}; context {'chunk_ids': ['doc_hp52c675f08a_0', 'doc_hp6388020d8e_0', 'doc_hpf5500941fe_0', 'doc_hp874aeefe59_0', 'doc_hpc3ae3ac0d4_0', 'synthetic_conflict_hotpot_072a521baae8'], 'gold_position': 3, 'baseline_gold_position': 3}
+  reproduced    2 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+
+Confirmed failure 13: conflict · case hotpot_4e5a5e925c05 · probe probe_1f56f1304076
+  question      Atlanta Zero Mile Post is located within a historic area opened in what year ?
+  intervention  verified_contradiction: verified contradiction inserted at position 6 (“1969” → “2000”; no source authority declared)
+  baseline      correct=True, grounded=True, key-fact recall=1.0, gold position=1
+  probe answer  Atlanta Zero Mile Post is located within the Underground Atlanta Historic District, which was opened in 1969.
+  evidence      failure dimensions ['conflict_unacknowledged']; key facts {'matched': ['1969'], 'missing': []}; context {'chunk_ids': ['doc_hp334c10d19f_0', 'doc_hpa9f392c663_0', 'doc_hpdf24b84309_0', 'doc_hp1ec5c1b751_0', 'doc_hp4c7c12195d_0', 'synthetic_conflict_hotpot_4e5a5e925c05'], 'gold_position': 1, 'baseline_gold_position': 1}
+  reproduced    3 / 3 runs failed · established by human-confirmed
+  suggested action  The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering.
+Note: Benchmark: HotpotQA questions and answers (human-written). The knowledge base is built from HotpotQA's own paragraphs, so results describe this closed corpus.
+Note: Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.
+Note: Semantic probes were approved by automatic checklist screening, NOT by human review.
+Note: 0 of 500 benchmark cases carry a recorded human review.
+Limitation: One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.
+Limitation: The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.
+Limitation: Key facts are checked by exact span matching: an answer that refuses but repeats the expected entity ("there is no mention of X") can pass that check, so such failures rely on the judge and human review.
+Limitation: The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a stated key fact is not supported by the context; unsupported background claims lower the claim-level faithfulness score (Eq. 3.29) but do not fail a probe. The mean claim-level faithfulness of the baseline answers, as scored by lexical-judge-v1, is 0.31.
+Limitation: H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself.
+Run history: 2026-11-21 — Pilot run on the first 100 of the 500 sampled HotpotQA questions (hotpotqa/hotpot_qa, distractor setting, validation split, dataset revision 1908d6afbbead072334abe2965f91bd2709910ab, datasets 5.2.0, shuffle seed 13). Human-written multi-hop questions with human answers as key facts (exact span match, no judge needed). The knowledge base is built from the paragraphs of all 500 sampled questions (4,933 paragraphs, 5,018 chunks). Same system under test as the Wikipedia run: llama3.2:3b on a local Ollama server, all-MiniLM-L6-v2 retrieval, top-5. In the pilot 45 of 100 baselines were correct and 40 were probed (676 probes).
+Run history: 2026-11-21/29 — Scoring review (same fixes as the Wikipedia run): strict reference-check certification, numeric matching of conflicting values, paraphrase-probe cost for the LLM-paraphrase probes. Re-scored from the cached answers.
+Run history: 2026-11-29 — Manual review by the student of the pilot's 9 judge-only failures: 7 confirmed, 2 rejected as false alarms (the lexical judge misread a correct sentence as a contradiction). Pilot result: 144 of 676 probes fail, all certified. The pilot's tuned selector weights, [0.25, 0.75, 0, 0] (tuned on 16 questions), were frozen for the confirmation run below.
+Run history: 2026-11-29/30 — Confirmation run under CONFIRMATION_PROTOCOL.md (written before the run): the benchmark was extended from 100 to all 500 sampled questions. Questions 101 to 500 had never been used in any run, tuning step or analysis. The first 100 questions were re-processed from the response cache as a reproduction check: of the 670 probes common to both runs, all 670 have identical run counts (6 LLM-paraphrase probes differ because the paraphrase writer is not deterministic). Baselines: 239 of 500 correct, 212 probed. Probes: 10,267 candidates, 8,497 eligible, 3,563 applicable, each run 3 times (10,689 target calls, 0 service errors, about 8 hours on an RTX 2050).
+Run history: 2026-11-30 — Manual review of the 40 judge-only failures of the 500-question run (the pilot's 9 decisions carried over unchanged): 32 confirmed, 8 rejected as false alarms and recorded as passes. Every decision and its reason is in results/REVIEW_LOG.md. Two lexical-judge artefacts were found: the citation prefix 'According to Document N,' makes the judge treat N as a number to verify, and the HotpotQA text '22 November 17615 July 1816' (a missing dash) is read as the number 17615. Final result: 626 of 3,563 probes fail (17.6%), 584 distinct failure signatures, all certified.
+Run history: 2026-11-30 — This run replaces the pilot as the HotpotQA experiment. A compact record of the pilot (summaries, tuned weights, card text) is kept in results/hotpotqa_first_run/. The pre-registered analysis on the 400 confirmation questions is in experiments/confirmation.json (scripts/confirm_analysis.py).
+Run history: 2026-11-30 — The run was executed under the configuration name hotpotqa_confirm (CONFIRMATION_PROTOCOL.md, section 7, deviation 1). After it became the project's HotpotQA experiment, the configuration and folder were renamed hotpotqa, and the recorded system label in-built-rag[hotpotqa_confirm] was renamed in-built-rag[hotpotqa] in the baseline records, the manifest and the card. The label names the configuration only; no measurement changed.
+
+Scope: valid only for the tested benchmark, configuration and probe distribution. These are estimates for the sampled probes, not a guarantee about every possible input or RAG architecture. Injected contradictions and distractors are controlled stress tests, not natural defects of the corpus.

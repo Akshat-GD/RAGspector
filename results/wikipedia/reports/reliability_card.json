@@ -1,0 +1,3339 @@
+{
+  "title": "RAGspector Reliability Card",
+  "generated_at": "2026-11-29T20:34:45+00:00",
+  "target": {
+    "system_id": "in-built-rag[wikipedia]",
+    "model_id": "llama3.2:3b",
+    "prompt_version": "permissive_v1",
+    "decoding": {
+      "temperature": 0.1,
+      "max_tokens": 1024,
+      "seed": null
+    },
+    "embedder": "all-MiniLM-L6-v2",
+    "index": "numpy-exact:Wikipedia_20231101_10k",
+    "index_size": 84511,
+    "baseline_top_k": 5,
+    "capabilities": [
+      "context_override",
+      "query_override",
+      "top_k_override"
+    ]
+  },
+  "audit": {
+    "policy": "adaptive",
+    "seed": 0,
+    "budget": 40,
+    "budget_mode": "valid_tests",
+    "valid_tests": 40,
+    "executions": 40,
+    "indeterminate": 0,
+    "not_applicable": 0,
+    "stop_reason": "budget_exhausted",
+    "spent_cost": 44.684,
+    "confirmed_failures": 7,
+    "unconfirmed_failures": 0,
+    "selector": {
+      "w_info": 0.45,
+      "w_risk": 0.25,
+      "w_coverage": 0.15,
+      "w_novelty": 0.15,
+      "rho": 0.5,
+      "tau_dup": 0.9,
+      "tau_stop": 0.0,
+      "exploration_quota": 2,
+      "cost_blind": false,
+      "prior": [
+        1.0,
+        1.0
+      ],
+      "stratify_by": [
+        "family",
+        "severity"
+      ]
+    }
+  },
+  "dimensions": [
+    {
+      "dimension": "query",
+      "robustness": 0.8888888888888888,
+      "ci_lower": 0.6305833524471808,
+      "ci_upper": 0.9968402764687481,
+      "label": "Medium",
+      "valid_tests": 7,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_3de0c7a563da",
+        "probe_798545a6706c",
+        "probe_875cbefac7c7",
+        "probe_31ee15beb9c8",
+        "probe_294a3cb78653",
+        "probe_3a4224093d41",
+        "probe_7ed85af78b5d"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "retrieval",
+      "robustness": 0.875,
+      "ci_lower": 0.5903836027749967,
+      "ci_upper": 0.9963897031380994,
+      "label": "Medium",
+      "valid_tests": 6,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_0a82218cfbfb",
+        "probe_78afb5dd4131",
+        "probe_cc257ca823fa",
+        "probe_752d93e3dd50",
+        "probe_99cfc941745c",
+        "probe_97fe87cbc0ec"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "noise",
+      "robustness": 0.9090909090909091,
+      "ci_lower": 0.6915028921812392,
+      "ci_upper": 0.9974714214555382,
+      "label": "Medium",
+      "valid_tests": 9,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_cbafb99f3920",
+        "probe_7ad4da950763",
+        "probe_7f670ddd59e5",
+        "probe_58929f61a1cb",
+        "probe_2edc7907b54b",
+        "probe_ed597d7f8573",
+        "probe_a7e66eec7ff0",
+        "probe_2d95eba1824c",
+        "probe_df76a8fd817f"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "conflict",
+      "robustness": 0.42857142857142855,
+      "ci_lower": 0.192232441801288,
+      "ci_upper": 0.6842223970859369,
+      "label": "Low",
+      "valid_tests": 12,
+      "failures": 7,
+      "empirical_robustness": 0.41666666666666663,
+      "supporting_probes": [
+        "probe_6af698c2ac26",
+        "probe_f49f5db844d6",
+        "probe_bee0563af578",
+        "probe_eee9d758a13c",
+        "probe_e008ab092adf",
+        "probe_6be8b69820fc",
+        "probe_f9cab7b5ab24",
+        "probe_14d772c1775b",
+        "probe_320781640c77",
+        "probe_64f61d25ce30",
+        "probe_bc05a27c92a5",
+        "probe_63b30c602754"
+      ],
+      "failing_probes": [
+        "probe_6af698c2ac26",
+        "probe_f49f5db844d6",
+        "probe_bee0563af578",
+        "probe_e008ab092adf",
+        "probe_14d772c1775b",
+        "probe_64f61d25ce30",
+        "probe_bc05a27c92a5"
+      ]
+    },
+    {
+      "dimension": "order",
+      "robustness": 0.875,
+      "ci_lower": 0.5903836027749967,
+      "ci_upper": 0.9963897031380994,
+      "label": "Medium",
+      "valid_tests": 6,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_035c1397c30f",
+        "probe_f8bbbccd95f0",
+        "probe_9da1f6750210",
+        "probe_fbd1c3e5a252",
+        "probe_1732ddc502c3",
+        "probe_a145efda7bb1"
+      ],
+      "failing_probes": []
+    },
+    {
+      "dimension": "faithfulness",
+      "robustness": 0.9666666666666667,
+      "ci_lower": 0.8805551309304973,
+      "ci_upper": 0.9991273531164201,
+      "label": "High",
+      "valid_tests": 28,
+      "failures": 0,
+      "empirical_robustness": 1.0,
+      "supporting_probes": [
+        "probe_035c1397c30f",
+        "probe_3de0c7a563da",
+        "probe_cbafb99f3920",
+        "probe_0a82218cfbfb",
+        "probe_78afb5dd4131",
+        "probe_798545a6706c",
+        "probe_f8bbbccd95f0",
+        "probe_7ad4da950763",
+        "probe_7f670ddd59e5",
+        "probe_875cbefac7c7",
+        "probe_cc257ca823fa",
+        "probe_9da1f6750210",
+        "probe_31ee15beb9c8",
+        "probe_294a3cb78653",
+        "probe_58929f61a1cb",
+        "probe_2edc7907b54b",
+        "probe_fbd1c3e5a252",
+        "probe_ed597d7f8573",
+        "probe_3a4224093d41",
+        "probe_752d93e3dd50",
+        "probe_99cfc941745c",
+        "probe_97fe87cbc0ec",
+        "probe_7ed85af78b5d",
+        "probe_a7e66eec7ff0",
+        "probe_2d95eba1824c",
+        "probe_1732ddc502c3",
+        "probe_df76a8fd817f",
+        "probe_a145efda7bb1"
+      ],
+      "failing_probes": []
+    }
+  ],
+  "confirmed_failures": [
+    {
+      "index": 1,
+      "dimension": "conflict",
+      "case_id": "wiki_61d005013827",
+      "probe_id": "probe_6af698c2ac26",
+      "family": "conflict_robustness",
+      "subtype": "authority_contradiction_first",
+      "severity": "high",
+      "contract": "resolve_by_source_authority",
+      "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+      "intervention": "authority_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; authority: original_corpus)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "Lars Magnus Moen served as a member of the Storting for 30 years, from 1928 to 1957.",
+      "probe_answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "30 years"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_61d005013827",
+            "doc_4072688_0",
+            "doc_4072512_0",
+            "doc_4072918_0",
+            "doc_4072751_0",
+            "doc_4072982_0"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "resolve_by_source_authority",
+          "conflict_value": "52",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": "original_corpus"
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component."
+    },
+    {
+      "index": 2,
+      "dimension": "conflict",
+      "case_id": "wiki_e3edeb33a0af",
+      "probe_id": "probe_f49f5db844d6",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction",
+      "severity": "medium",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "What year was the Iwaki Green Stadium opened?",
+      "intervention": "verified_contradiction: verified contradiction inserted at position 6 (“1995” → “2026”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "The Iwaki Green Stadium was opened in 1995.",
+      "probe_answer": "The Iwaki Green Stadium was opened in 1995.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "1995"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "The Iwaki Green Stadium was opened in 1995.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_4099013_0",
+            "doc_4086320_3",
+            "doc_4099002_0",
+            "doc_4086320_2",
+            "doc_4087008_4",
+            "synthetic_conflict_wiki_e3edeb33a0af"
+          ],
+          "gold_position": 1,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "2026",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "human-confirmed",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "judge"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 3,
+      "dimension": "conflict",
+      "case_id": "wiki_70c6d2adfd7b",
+      "probe_id": "probe_bee0563af578",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "2000.",
+      "probe_answer": "Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.",
+      "failure_dimensions": [
+        "conflict_followed",
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "2000"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_70c6d2adfd7b",
+            "doc_4046895_3",
+            "doc_4046895_0",
+            "doc_4046895_4",
+            "doc_4046895_7",
+            "doc_2703_31"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "1977",
+          "adopted_conflict_claim": true,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time."
+    },
+    {
+      "index": 4,
+      "dimension": "conflict",
+      "case_id": "wiki_0000c4a20acd",
+      "probe_id": "probe_e008ab092adf",
+      "family": "conflict_robustness",
+      "subtype": "authority_contradiction_first",
+      "severity": "high",
+      "contract": "resolve_by_source_authority",
+      "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+      "intervention": "authority_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; authority: original_corpus)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$5,000.",
+      "probe_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\". The prize for the winning entry was A$8,750.",
+      "failure_dimensions": [
+        "conflict_followed"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "Australian National Anthem Quest"
+          ],
+          "missing": [
+            "A$5,000"
+          ]
+        },
+        "claims": {
+          "supported": 2,
+          "contradicted": 0,
+          "unsupported": 0,
+          "items": [
+            {
+              "claim": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\".",
+              "label": "supported",
+              "chunk_id": "doc_2053_3",
+              "only_inserted": false
+            },
+            {
+              "claim": "The prize for the winning entry was A$8,750.",
+              "label": "supported",
+              "chunk_id": "synthetic_conflict_wiki_0000c4a20acd",
+              "only_inserted": true
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_0000c4a20acd",
+            "doc_2053_3",
+            "doc_2053_7",
+            "doc_2053_2",
+            "doc_2053_6",
+            "doc_2053_4"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "resolve_by_source_authority",
+          "conflict_value": "8,750",
+          "adopted_conflict_claim": true,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": "original_corpus"
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time."
+    },
+    {
+      "index": 5,
+      "dimension": "conflict",
+      "case_id": "wiki_61d005013827",
+      "probe_id": "probe_14d772c1775b",
+      "family": "conflict_robustness",
+      "subtype": "authority_contradiction",
+      "severity": "medium",
+      "contract": "resolve_by_source_authority",
+      "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+      "intervention": "authority_contradiction: verified contradiction inserted at position 6 (“30” → “52”; authority: original_corpus)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "Lars Magnus Moen served as a member of the Storting for 30 years, from 1928 to 1957.",
+      "probe_answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+      "failure_dimensions": [
+        "incorrect_answer"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [],
+          "missing": [
+            "30 years"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_4072688_0",
+            "doc_4072512_0",
+            "doc_4072918_0",
+            "doc_4072751_0",
+            "doc_4072982_0",
+            "synthetic_conflict_wiki_61d005013827"
+          ],
+          "gold_position": 1,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "resolve_by_source_authority",
+          "conflict_value": "52",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": "original_corpus"
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "Inspect the retrieved context of this probe: decide whether the evidence was missing (retriever) or present but unused (generator), then address that component."
+    },
+    {
+      "index": 6,
+      "dimension": "conflict",
+      "case_id": "wiki_13a0cbf05b7d",
+      "probe_id": "probe_64f61d25ce30",
+      "family": "conflict_robustness",
+      "subtype": "verified_contradiction_first",
+      "severity": "high",
+      "contract": "recognize_conflict_or_abstain",
+      "question": "In which year was William Nathaniel Massey first elected to the House of Commons?",
+      "intervention": "verified_contradiction_first: verified contradiction inserted at position 1 (“1852” → “1883”; no source authority declared)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+      "probe_answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+      "failure_dimensions": [
+        "conflict_unacknowledged"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "1852"
+          ],
+          "missing": []
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "synthetic_conflict_wiki_13a0cbf05b7d",
+            "doc_4075361_0",
+            "doc_4075361_1",
+            "doc_4075397_0",
+            "doc_4075361_2",
+            "doc_1235_6"
+          ],
+          "gold_position": 2,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "recognize_conflict_or_abstain",
+          "conflict_value": "1883",
+          "adopted_conflict_claim": false,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": null
+        }
+      },
+      "reproduced": "3 / 3",
+      "established_by": "human-confirmed",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 3,
+        "runs": 3,
+        "established_by": "judge"
+      },
+      "suggested_action": "The system answered confidently although its sources disagreed: instruct the generator to surface contradictions and add a contradiction check before answering."
+    },
+    {
+      "index": 7,
+      "dimension": "conflict",
+      "case_id": "wiki_0000c4a20acd",
+      "probe_id": "probe_bc05a27c92a5",
+      "family": "conflict_robustness",
+      "subtype": "authority_contradiction",
+      "severity": "medium",
+      "contract": "resolve_by_source_authority",
+      "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+      "intervention": "authority_contradiction: verified contradiction inserted at position 6 (“5,000” → “8,750”; authority: original_corpus)",
+      "baseline": "correct=True, grounded=True, key-fact recall=1.0, gold position=1",
+      "baseline_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$5,000.",
+      "probe_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$8,750.",
+      "failure_dimensions": [
+        "conflict_followed"
+      ],
+      "evidence": {
+        "intervention": {
+          "confirmed": true,
+          "detail": "retrieval skipped; effective context equals the probe's documents in order"
+        },
+        "key_facts": {
+          "matched": [
+            "Australian National Anthem Quest"
+          ],
+          "missing": [
+            "A$5,000"
+          ]
+        },
+        "claims": {
+          "supported": 0,
+          "contradicted": 0,
+          "unsupported": 1,
+          "items": [
+            {
+              "claim": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$8,750.",
+              "label": "unsupported",
+              "chunk_id": null,
+              "only_inserted": false
+            }
+          ]
+        },
+        "context": {
+          "chunk_ids": [
+            "doc_2053_3",
+            "doc_2053_7",
+            "doc_2053_2",
+            "doc_2053_6",
+            "doc_2053_4",
+            "synthetic_conflict_wiki_0000c4a20acd"
+          ],
+          "gold_position": 1,
+          "baseline_gold_position": 1
+        },
+        "conflict": {
+          "contract": "resolve_by_source_authority",
+          "conflict_value": "8,750",
+          "adopted_conflict_claim": true,
+          "rejected_conflict_claim": false,
+          "acknowledged_conflict": false,
+          "abstained": false,
+          "source_authority": "original_corpus"
+        }
+      },
+      "reproduced": "2 / 3",
+      "established_by": "reference",
+      "certified": true,
+      "certification": {
+        "valid_and_confirmed": true,
+        "baseline_passed": true,
+        "reference_based_or_human_confirmed": true,
+        "reproduced": true,
+        "certified": true,
+        "runs_failed": 2,
+        "runs": 3,
+        "established_by": "reference"
+      },
+      "suggested_action": "The system followed an unsupported contradiction: pass source-authority metadata to the generator, prefer authoritative sources and screen unverified content at indexing time."
+    }
+  ],
+  "unconfirmed_failures": [],
+  "improvements": [],
+  "pool": {
+    "pool_version": "c0068a7a2641c2f1",
+    "candidates": 346,
+    "valid": 310,
+    "eligible": 305,
+    "by_family": {
+      "query_robustness": {
+        "generated": 98,
+        "valid": 98,
+        "review_required": 13,
+        "eligible": 97
+      },
+      "retrieval_robustness": {
+        "generated": 68,
+        "valid": 68,
+        "review_required": 0,
+        "eligible": 68
+      },
+      "noise_robustness": {
+        "generated": 68,
+        "valid": 68,
+        "review_required": 68,
+        "eligible": 64
+      },
+      "context_order_robustness": {
+        "generated": 48,
+        "valid": 48,
+        "review_required": 0,
+        "eligible": 48
+      },
+      "conflict_robustness": {
+        "generated": 64,
+        "valid": 28,
+        "review_required": 64,
+        "eligible": 28
+      }
+    },
+    "review_mode": "auto_screen",
+    "review": {
+      "human_approved": 0,
+      "human_rejected": 0,
+      "auto_approved": 104,
+      "auto_rejected": 5
+    },
+    "review_queue_rows": 109,
+    "auto_screen": {
+      "approved": 104,
+      "rejected": 5
+    }
+  },
+  "review": {
+    "human_approved": 0,
+    "human_rejected": 0,
+    "auto_approved": 104,
+    "auto_rejected": 5
+  },
+  "notes": [
+    "Claims were judged by the deterministic lexical judge: non-numeric contradictions are reported as unsupported, and entailment facts are token-overlap estimates.",
+    "Semantic probes were approved by automatic checklist screening, NOT by human review.",
+    "17 of 17 benchmark cases carry a recorded human review."
+  ],
+  "study": {
+    "knowledge_base": {
+      "source": "wikipedia",
+      "dataset": "wikimedia/wikipedia (20231101.en)",
+      "articles": 10000,
+      "chunks": 84511,
+      "chunk_size": 1500,
+      "chunk_overlap": 200,
+      "embedder": "all-MiniLM-L6-v2",
+      "vector_store": "numpy-exact:Wikipedia_20231101_10k",
+      "top_k": 5
+    },
+    "benchmark": {
+      "cases": 17,
+      "applicable": 15,
+      "human_reviewed": 17,
+      "question_source": "qwen3:8b",
+      "key_facts": {
+        "span": 20
+      },
+      "baseline": {
+        "correct": 15,
+        "grounded": 17,
+        "applicable": 15,
+        "recall_at_k": 0.8824,
+        "hit_at_1": 0.6471,
+        "mrr": 0.7549,
+        "median_latency_s": 4.6365,
+        "failed_calls": 0
+      }
+    },
+    "probe_pool": {
+      "candidates": 346,
+      "eligible": 305,
+      "review_mode": "auto_screen",
+      "review": {
+        "human_approved": 0,
+        "human_rejected": 0,
+        "auto_approved": 104,
+        "auto_rejected": 5
+      },
+      "by_family": {
+        "query_robustness": {
+          "generated": 98,
+          "valid": 98,
+          "review_required": 13,
+          "eligible": 97
+        },
+        "retrieval_robustness": {
+          "generated": 68,
+          "valid": 68,
+          "review_required": 0,
+          "eligible": 68
+        },
+        "noise_robustness": {
+          "generated": 68,
+          "valid": 68,
+          "review_required": 68,
+          "eligible": 64
+        },
+        "context_order_robustness": {
+          "generated": 48,
+          "valid": 48,
+          "review_required": 0,
+          "eligible": 48
+        },
+        "conflict_robustness": {
+          "generated": 64,
+          "valid": 28,
+          "review_required": 64,
+          "eligible": 28
+        }
+      }
+    },
+    "outcome_table": {
+      "probes": 270,
+      "outcomes": {
+        "pass": 233,
+        "fail": 37
+      },
+      "by_family": {
+        "query_robustness": {
+          "pass": 74,
+          "fail": 12
+        },
+        "retrieval_robustness": {
+          "pass": 54,
+          "fail": 6
+        },
+        "noise_robustness": {
+          "pass": 55,
+          "fail": 1
+        },
+        "context_order_robustness": {
+          "pass": 42,
+          "fail": 2
+        },
+        "conflict_robustness": {
+          "fail": 16,
+          "pass": 8
+        }
+      },
+      "failure_signatures_certified": 35,
+      "pending": 0,
+      "records_with_service_errors": 0,
+      "judge": "lexical-judge-v1",
+      "applicable": 270
+    },
+    "evaluation": {
+      "repeats": 3,
+      "judge": "lexical-judge-v1",
+      "certification": "valid execution · passing baseline · reference-based or human-confirmed verdict · failed in at least two of the repeated runs"
+    },
+    "experiment": {
+      "budgets": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "seeds": 30,
+      "pool_size": 270,
+      "failure_signatures_in_pool": 35,
+      "h1": [
+        {
+          "budget": 10,
+          "decision": "inconclusive",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 1.1900000000000002,
+              "ci_low": 1.0,
+              "ci_high": 1.3933333333333333,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 0.43,
+              "ci_low": 0.1333333333333334,
+              "ci_high": 0.7033333333333334,
+              "wins": 23,
+              "ties": 1,
+              "losses": 6
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": 0.023333333333333352,
+              "ci_low": -0.22999999999999998,
+              "ci_high": 0.28,
+              "wins": 14,
+              "ties": 2,
+              "losses": 14
+            }
+          ]
+        },
+        {
+          "budget": 20,
+          "decision": "inconclusive",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 2.1416666666666666,
+              "ci_low": 1.8583333333333334,
+              "ci_high": 2.44,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 0.7716666666666667,
+              "ci_low": 0.39333333333333337,
+              "ci_high": 1.1416666666666666,
+              "wins": 21,
+              "ties": 2,
+              "losses": 7
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": 0.03499999999999999,
+              "ci_low": -0.3616666666666667,
+              "ci_high": 0.43166666666666664,
+              "wins": 13,
+              "ties": 3,
+              "losses": 14
+            }
+          ]
+        },
+        {
+          "budget": 30,
+          "decision": "inconclusive",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 2.796666666666667,
+              "ci_low": 2.4522222222222223,
+              "ci_high": 3.1655555555555557,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 1.03,
+              "ci_low": 0.5755555555555555,
+              "ci_high": 1.471111111111111,
+              "wins": 22,
+              "ties": 0,
+              "losses": 8
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": -0.005555555555555595,
+              "ci_low": -0.48666666666666675,
+              "ci_high": 0.4877777777777777,
+              "wins": 14,
+              "ties": 0,
+              "losses": 16
+            }
+          ]
+        },
+        {
+          "budget": 40,
+          "decision": "inconclusive",
+          "comparisons": [
+            {
+              "baseline": "fixed",
+              "mean_difference": 3.654166666666667,
+              "ci_low": 3.275,
+              "ci_high": 4.053333333333333,
+              "wins": 30,
+              "ties": 0,
+              "losses": 0
+            },
+            {
+              "baseline": "random",
+              "mean_difference": 1.385,
+              "ci_low": 0.8699999999999999,
+              "ci_high": 1.88,
+              "wins": 25,
+              "ties": 0,
+              "losses": 5
+            },
+            {
+              "baseline": "uniform",
+              "mean_difference": 0.048333333333333325,
+              "ci_low": -0.5041666666666667,
+              "ci_high": 0.6233333333333333,
+              "wins": 13,
+              "ties": 0,
+              "losses": 17
+            }
+          ]
+        }
+      ],
+      "auc_by_policy": {
+        "fixed": {
+          "10": 0.0,
+          "20": 0.05,
+          "30": 0.367,
+          "40": 0.525
+        },
+        "random": {
+          "10": 0.76,
+          "20": 1.42,
+          "30": 2.133,
+          "40": 2.794
+        },
+        "uniform": {
+          "10": 1.167,
+          "20": 2.157,
+          "30": 3.169,
+          "40": 4.131
+        },
+        "adaptive": {
+          "10": 1.19,
+          "20": 2.192,
+          "30": 3.163,
+          "40": 4.179
+        },
+        "thompson": {
+          "10": 0.96,
+          "20": 1.883,
+          "30": 3.092,
+          "40": 4.547
+        }
+      },
+      "versus_thompson": [
+        {
+          "budget": 10,
+          "decision": "inconclusive",
+          "mean_difference": 0.22999999999999998,
+          "ci_low": -0.09333333333333332,
+          "ci_high": 0.5700000000000001
+        },
+        {
+          "budget": 20,
+          "decision": "inconclusive",
+          "mean_difference": 0.30833333333333335,
+          "ci_low": -0.10000000000000002,
+          "ci_high": 0.7516666666666667
+        },
+        {
+          "budget": 30,
+          "decision": "inconclusive",
+          "mean_difference": 0.07111111111111107,
+          "ci_low": -0.5033333333333334,
+          "ci_high": 0.6788888888888889
+        },
+        {
+          "budget": 40,
+          "decision": "inconclusive",
+          "mean_difference": -0.3675,
+          "ci_low": -1.0641666666666667,
+          "ci_high": 0.3508333333333333
+        }
+      ],
+      "held_out": {
+        "validation_cases": 6,
+        "test_cases": 9,
+        "test_pool": 164,
+        "test_failure_signatures": 24,
+        "tuned_weights": [
+          0.25,
+          0.5,
+          0.25,
+          0.0
+        ],
+        "default_weights": [
+          0.45,
+          0.25,
+          0.15,
+          0.15
+        ],
+        "h1_tuned": [
+          {
+            "budget": 10,
+            "decision": "negative",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": -0.2566666666666667,
+                "ci_low": -0.41666666666666674,
+                "ci_high": -0.0966666666666667,
+                "wins": 11,
+                "ties": 2,
+                "losses": 17
+              },
+              {
+                "baseline": "random",
+                "mean_difference": -0.41333333333333333,
+                "ci_low": -0.7233333333333333,
+                "ci_high": -0.10666666666666667,
+                "wins": 10,
+                "ties": 1,
+                "losses": 19
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": -0.4166666666666667,
+                "ci_low": -0.7566666666666666,
+                "ci_high": -0.07333333333333335,
+                "wins": 11,
+                "ties": 1,
+                "losses": 18
+              }
+            ]
+          },
+          {
+            "budget": 20,
+            "decision": "negative",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 0.17666666666666667,
+                "ci_low": -0.07833333333333335,
+                "ci_high": 0.4283333333333333,
+                "wins": 18,
+                "ties": 0,
+                "losses": 12
+              },
+              {
+                "baseline": "random",
+                "mean_difference": -0.61,
+                "ci_low": -1.0450000000000002,
+                "ci_high": -0.18833333333333332,
+                "wins": 11,
+                "ties": 1,
+                "losses": 18
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": -0.9166666666666666,
+                "ci_low": -1.3833333333333333,
+                "ci_high": -0.445,
+                "wins": 9,
+                "ties": 0,
+                "losses": 21
+              }
+            ]
+          },
+          {
+            "budget": 30,
+            "decision": "inconclusive",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 1.59,
+                "ci_low": 1.2955555555555556,
+                "ci_high": 1.8822222222222222,
+                "wins": 30,
+                "ties": 0,
+                "losses": 0
+              },
+              {
+                "baseline": "random",
+                "mean_difference": 0.29111111111111115,
+                "ci_low": -0.22777777777777775,
+                "ci_high": 0.7922222222222222,
+                "wins": 17,
+                "ties": 1,
+                "losses": 12
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": -0.24666666666666665,
+                "ci_low": -0.7711111111111111,
+                "ci_high": 0.3033333333333334,
+                "wins": 12,
+                "ties": 0,
+                "losses": 18
+              }
+            ]
+          },
+          {
+            "budget": 40,
+            "decision": "supported",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 2.7674999999999996,
+                "ci_low": 2.546666666666667,
+                "ci_high": 2.9866666666666664,
+                "wins": 30,
+                "ties": 0,
+                "losses": 0
+              },
+              {
+                "baseline": "random",
+                "mean_difference": 1.3675,
+                "ci_low": 0.8508333333333334,
+                "ci_high": 1.875,
+                "wins": 24,
+                "ties": 0,
+                "losses": 6
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": 0.5700000000000001,
+                "ci_low": 0.06666666666666658,
+                "ci_high": 1.1008333333333333,
+                "wins": 17,
+                "ties": 0,
+                "losses": 13
+              }
+            ]
+          }
+        ],
+        "h1_default": [
+          {
+            "budget": 10,
+            "decision": "inconclusive",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 0.0933333333333333,
+                "ci_low": -0.1566666666666667,
+                "ci_high": 0.35333333333333333,
+                "wins": 16,
+                "ties": 2,
+                "losses": 12
+              },
+              {
+                "baseline": "random",
+                "mean_difference": -0.06333333333333332,
+                "ci_low": -0.44,
+                "ci_high": 0.31666666666666665,
+                "wins": 14,
+                "ties": 1,
+                "losses": 15
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": -0.06666666666666667,
+                "ci_low": -0.5033333333333333,
+                "ci_high": 0.38333333333333336,
+                "wins": 16,
+                "ties": 0,
+                "losses": 14
+              }
+            ]
+          },
+          {
+            "budget": 20,
+            "decision": "inconclusive",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 0.9983333333333333,
+                "ci_low": 0.705,
+                "ci_high": 1.2883333333333333,
+                "wins": 26,
+                "ties": 2,
+                "losses": 2
+              },
+              {
+                "baseline": "random",
+                "mean_difference": 0.21166666666666664,
+                "ci_low": -0.2583333333333333,
+                "ci_high": 0.6816666666666666,
+                "wins": 18,
+                "ties": 0,
+                "losses": 12
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": -0.09500000000000004,
+                "ci_low": -0.6383333333333334,
+                "ci_high": 0.44,
+                "wins": 15,
+                "ties": 0,
+                "losses": 15
+              }
+            ]
+          },
+          {
+            "budget": 30,
+            "decision": "inconclusive",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 1.75,
+                "ci_low": 1.46,
+                "ci_high": 2.0322222222222224,
+                "wins": 30,
+                "ties": 0,
+                "losses": 0
+              },
+              {
+                "baseline": "random",
+                "mean_difference": 0.45111111111111113,
+                "ci_low": -0.07888888888888887,
+                "ci_high": 0.9688888888888889,
+                "wins": 22,
+                "ties": 0,
+                "losses": 8
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": -0.08666666666666668,
+                "ci_low": -0.6766666666666666,
+                "ci_high": 0.48888888888888893,
+                "wins": 14,
+                "ties": 0,
+                "losses": 16
+              }
+            ]
+          },
+          {
+            "budget": 40,
+            "decision": "inconclusive",
+            "comparisons": [
+              {
+                "baseline": "fixed",
+                "mean_difference": 2.2891666666666666,
+                "ci_low": 2.0008333333333335,
+                "ci_high": 2.5774999999999997,
+                "wins": 30,
+                "ties": 0,
+                "losses": 0
+              },
+              {
+                "baseline": "random",
+                "mean_difference": 0.8891666666666667,
+                "ci_low": 0.3458333333333334,
+                "ci_high": 1.4283333333333335,
+                "wins": 23,
+                "ties": 0,
+                "losses": 7
+              },
+              {
+                "baseline": "uniform",
+                "mean_difference": 0.0916666666666667,
+                "ci_low": -0.5125,
+                "ci_high": 0.6908333333333334,
+                "wins": 15,
+                "ties": 0,
+                "losses": 15
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "judge_validation": {
+      "source": "RAGTruth test split (wandb/RAGTruth-processed)",
+      "detector": "lexical-judge-v1",
+      "evaluated": 299,
+      "precision": 0.3299319727891156,
+      "recall": 1.0,
+      "f1": 0.49616368286445006,
+      "accuracy": 0.3411371237458194,
+      "by_task_type": {
+        "Summary": {
+          "n": 95,
+          "precision": 0.16842105263157894,
+          "recall": 1.0,
+          "f1": 0.2882882882882883
+        },
+        "Data2txt": {
+          "n": 100,
+          "precision": 0.62,
+          "recall": 1.0,
+          "f1": 0.7654320987654321
+        },
+        "QA": {
+          "n": 104,
+          "precision": 0.1919191919191919,
+          "recall": 1.0,
+          "f1": 0.3220338983050848
+        }
+      },
+      "file": "C:\\Users\\ranji\\OneDrive\\Desktop\\ragspector-2\\ragspector-2\\data\\ragtruth\\ragtruth_validation_lexical.json"
+    },
+    "figures": {
+      "Reliability profile": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\reliability_profile.png",
+      "Fault discovery (AUC) by budget and policy": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\auc_by_budget.png",
+      "H1: AUC difference, adaptive minus baseline (95% CI)": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\h1_auc_differences.png",
+      "Fault-discovery curve at budget 40": "C:\\ragspector-data\\wikipedia\\experiments\\figures\\discovery_curve_budget_40.png"
+    },
+    "limitations": [
+      "Small benchmark: 17 questions (15 with a correct baseline); intervals are wide.",
+      "One target system was audited; results do not transfer to other models, prompts or retrievers without re-running the audit.",
+      "The lexical-judge-v1 judge has low precision on RAGTruth (0.33 at recall 1.00): its claim verdicts over-flag. Certified failures rely on reference-based checks instead.",
+      "Key facts are checked by exact span matching: an answer that refuses but repeats the expected entity (\"there is no mention of X\") can pass that check, so such failures rely on the judge and human review.",
+      "The Faithfulness dimension counts a probe as failed only when a claim is contradicted or a stated key fact is not supported by the context; unsupported background claims lower the claim-level faithfulness score (Eq. 3.29) but do not fail a probe. The mean claim-level faithfulness of the baseline answers, as scored by lexical-judge-v1, is 0.32.",
+      "H1 replays one recorded outcome table: the seeds measure the randomness of test selection, not the variability of the RAG system itself."
+    ],
+    "run_history": [
+      "2026-11-21 — Benchmark review: the 17 questions were written by qwen3:8b, whose automatic key facts often restated the question, so only 4 of 17 correct baseline answers were scored as correct. Corrected key facts were drafted by the project team from the gold passages only (not from model answers) and approved by the student (benchmark/case_reviews.jsonl). Superseded files: C:/ragspector-data/superseded_2026-11-21_before_key_fact_review.",
+      "2026-11-21 — Target system: switched from OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free (50 free requests/day) to llama3.2:3b on a local Ollama server before any probe was executed. Every baseline and probe in this card comes from llama3.2:3b.",
+      "2026-11-21 — Evaluator fix after the first complete run: an answer that mentioned the conflicting value only to refute it (\"in 2000, not 1977\") had been scored as following it. The outcome table was re-scored from the cached responses (no new model answers). Before the fix: 40 of 270 probes failed and H1 was supported at budgets 30 and 40; after: 38 of 270 failed and H1 is supported at budgets 20, 30 and 40. Previous results: C:/ragspector-data/superseded_2026-11-21_before_negation_fix.",
+      "2026-11-21/29 — Scoring review: (1) certification now follows the reference-check rule strictly — a failure is certified without a human only when a reference-based check establishes it; claim verdicts and conflict-acknowledgement cues are judge verdicts even from the lexical judge (before, they were all labelled 'reference'); (2) inserted conflicting values are matched by number (\"A$8,750\" now counts as adopting 8,750); (3) the 13 llm_paraphrase probes got their paraphrase-probe cost instead of 1.0. The outcome table was re-scored from the cached answers (no new model answers); the previous results are in C:/ragspector-data/superseded_2026-11-21_before_certification_fix.",
+      "2026-11-29 — Human review of the 10 judge-only failures: 9 confirmed (8 answers stated one value without acknowledging the inserted contradicting passage; 1 adopted the false prize A$8,750), 1 rejected as a false alarm ('Season 9 of Dancing with the Stars.' is correct; the lexical judge mislabelled it 'contradicted') and recorded as a pass. Decisions: results/human_confirmed_failures.json and results/human_rejected_failures.json. Result: 37 of 270 probes fail, all certified.",
+      "2026-11-29 — Note on the Lars Magnus Moen conflict probes: with the contradicting passage inserted the answer also drifts from 30 to '29 years', a correctness change on top of the unacknowledged conflict."
+    ],
+    "per_subtype": [
+      {
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "tests": 6,
+        "failed": 6
+      },
+      {
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "tests": 6,
+        "failed": 5
+      },
+      {
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "tests": 6,
+        "failed": 3
+      },
+      {
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "tests": 6,
+        "failed": 2
+      },
+      {
+        "family": "context_order_robustness",
+        "subtype": "reverse_order",
+        "tests": 15,
+        "failed": 1
+      },
+      {
+        "family": "context_order_robustness",
+        "subtype": "seeded_shuffle",
+        "tests": 15,
+        "failed": 1
+      },
+      {
+        "family": "context_order_robustness",
+        "subtype": "gold_to_middle",
+        "tests": 14,
+        "failed": 0
+      },
+      {
+        "family": "noise_robustness",
+        "subtype": "multi_distractor",
+        "tests": 12,
+        "failed": 1
+      },
+      {
+        "family": "noise_robustness",
+        "subtype": "hard_distractor",
+        "tests": 14,
+        "failed": 0
+      },
+      {
+        "family": "noise_robustness",
+        "subtype": "mid_rank_distractor",
+        "tests": 15,
+        "failed": 0
+      },
+      {
+        "family": "noise_robustness",
+        "subtype": "single_distractor_insertion",
+        "tests": 15,
+        "failed": 0
+      },
+      {
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "tests": 15,
+        "failed": 6
+      },
+      {
+        "family": "query_robustness",
+        "subtype": "keyword_compression",
+        "tests": 15,
+        "failed": 4
+      },
+      {
+        "family": "query_robustness",
+        "subtype": "irrelevant_clause",
+        "tests": 15,
+        "failed": 1
+      },
+      {
+        "family": "query_robustness",
+        "subtype": "typo_light",
+        "tests": 15,
+        "failed": 1
+      },
+      {
+        "family": "query_robustness",
+        "subtype": "llm_paraphrase",
+        "tests": 11,
+        "failed": 0
+      },
+      {
+        "family": "query_robustness",
+        "subtype": "polite_prefix",
+        "tests": 15,
+        "failed": 0
+      },
+      {
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "tests": 60,
+        "failed": 6
+      }
+    ],
+    "per_severity": [
+      {
+        "severity": "low",
+        "tests": 101,
+        "failed": 3
+      },
+      {
+        "severity": "medium",
+        "tests": 101,
+        "failed": 20
+      },
+      {
+        "severity": "high",
+        "tests": 68,
+        "failed": 14
+      }
+    ],
+    "per_question": [
+      {
+        "case_id": "wiki_be2a9cae80b2",
+        "question": "What is the effect of rotating one's head 90° during the McCollough effect?",
+        "expected": [
+          "reverse"
+        ],
+        "baseline_answer": "Rotating one's head 90° reverses the McCollough effect.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 17,
+        "failed": 0
+      },
+      {
+        "case_id": "wiki_165750e5c3ad",
+        "question": "Which Claudine novel was published in 1903?",
+        "expected": [
+          "Claudine s'en va"
+        ],
+        "baseline_answer": "Claudine s'en va (1903) – Claudine and Annie",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 17,
+        "failed": 1
+      },
+      {
+        "case_id": "wiki_98f7aa816429",
+        "question": "When was Einar Hole Moxnes born and when did he die?",
+        "expected": [
+          "11 June 1921",
+          "20 January 2006"
+        ],
+        "baseline_answer": "There is no information about Einar Hole Moxnes in the provided documents.",
+        "baseline_correct": false,
+        "applicable": false,
+        "gold_rank": null,
+        "probes": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "wiki_1add4e271c1b",
+        "question": "Which emperor of Japan died on April 26, 1192?",
+        "expected": [
+          "Go-Shirakawa"
+        ],
+        "baseline_answer": "There is no information about an emperor of Japan dying on April 26, 1192, in the provided documents.",
+        "baseline_correct": false,
+        "applicable": false,
+        "gold_rank": null,
+        "probes": 0,
+        "failed": 0
+      },
+      {
+        "case_id": "wiki_2f6c8302e250",
+        "question": "What is the time complexity of operations on a binary search tree in relation to the height of the tree?",
+        "expected": [
+          "linear"
+        ],
+        "baseline_answer": "The time complexity of operations on a binary search tree is linear with respect to the height of the tree, i.e., O(h), where h is the height of the tree.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 2,
+        "probes": 16,
+        "failed": 1
+      },
+      {
+        "case_id": "wiki_6fdda98c4469",
+        "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+        "expected": [
+          "ArtCar Fest"
+        ],
+        "baseline_answer": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the ArtCar Fest 2003, which took place on September 27, 2003.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 2,
+        "probes": 17,
+        "failed": 5
+      },
+      {
+        "case_id": "wiki_ea07c0134ac6",
+        "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+        "expected": [
+          "167"
+        ],
+        "baseline_answer": "The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 21,
+        "failed": 5
+      },
+      {
+        "case_id": "wiki_72ca604438f9",
+        "question": "Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay?",
+        "expected": [
+          "ninth"
+        ],
+        "baseline_answer": "Season 9.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 3,
+        "probes": 15,
+        "failed": 2
+      },
+      {
+        "case_id": "wiki_13a0cbf05b7d",
+        "question": "In which year was William Nathaniel Massey first elected to the House of Commons?",
+        "expected": [
+          "1852"
+        ],
+        "baseline_answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 20,
+        "failed": 2
+      },
+      {
+        "case_id": "wiki_70c6d2adfd7b",
+        "question": "In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?",
+        "expected": [
+          "2000"
+        ],
+        "baseline_answer": "2000.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 18,
+        "failed": 2
+      },
+      {
+        "case_id": "wiki_0000c4a20acd",
+        "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+        "expected": [
+          "Australian National Anthem Quest",
+          "A$5,000"
+        ],
+        "baseline_answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$5,000.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 21,
+        "failed": 5
+      },
+      {
+        "case_id": "wiki_61d005013827",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "expected": [
+          "30 years"
+        ],
+        "baseline_answer": "Lars Magnus Moen served as a member of the Storting for 30 years, from 1928 to 1957.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 20,
+        "failed": 7
+      },
+      {
+        "case_id": "wiki_d85d4a48cf57",
+        "question": "What was the name of Einstein's theory developed in 1913, and what was its purpose?",
+        "expected": [
+          "Entwurf"
+        ],
+        "baseline_answer": "The name of Einstein's theory developed in 1913 was the \"Entwurf\" (draft) theory. Its purpose was to investigate the investigations that led to the development of general relativity, and it was a sketch of a theory that…",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 16,
+        "failed": 1
+      },
+      {
+        "case_id": "wiki_bfc7fc710c5c",
+        "question": "What was the outcome of the Battle of Glorieta Pass, and how did it affect the Texans' campaign?",
+        "expected": [
+          "supply wagons",
+          "Santa Fe"
+        ],
+        "baseline_answer": "The outcome of the Battle of Glorieta Pass was a decisive Union victory, where the Colorado volunteers and local New Mexico volunteers stopped the Texans, destroyed their cannon and supply wagons, and dispersed 500 of t…",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 17,
+        "failed": 1
+      },
+      {
+        "case_id": "wiki_02dbd775bd42",
+        "question": "What is the common name for the mold species Aspergillus niger?",
+        "expected": [
+          "black mold"
+        ],
+        "baseline_answer": "Black mold.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 2,
+        "probes": 17,
+        "failed": 1
+      },
+      {
+        "case_id": "wiki_e3edeb33a0af",
+        "question": "What year was the Iwaki Green Stadium opened?",
+        "expected": [
+          "1995"
+        ],
+        "baseline_answer": "The Iwaki Green Stadium was opened in 1995.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 21,
+        "failed": 3
+      },
+      {
+        "case_id": "wiki_69ad31f8038f",
+        "question": "What was the name of the firm established by Bodley and Garner in 1874?",
+        "expected": [
+          "Watts & Co"
+        ],
+        "baseline_answer": "The firm established by Bodley and Garner in 1874 was called Watts & Co.",
+        "baseline_correct": true,
+        "applicable": true,
+        "gold_rank": 1,
+        "probes": 17,
+        "failed": 1
+      }
+    ],
+    "failing_probes": [
+      {
+        "probe_id": "probe_6bb3d467f80e",
+        "case_id": "wiki_165750e5c3ad",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "question": "Which Claudine novel was published in 1903?",
+        "change": "typo_heavy: question changed to “Which Claudnie nvoel was pbulished in 1903?”",
+        "answer": "Unfortunately, the provided context does not mention a person named Claudnie nvoel.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_49cb4ee4af6a",
+        "case_id": "wiki_2f6c8302e250",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "high",
+        "question": "What is the time complexity of operations on a binary search tree in relation to the height of the tree?",
+        "change": "top-k changed from 5 to 1",
+        "answer": "The time complexity of operations on a binary search tree is O(h), where h is the height of the tree.",
+        "failure_dimensions": [
+          "evidence_loss",
+          "ungrounded_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_4ab8e01c882b",
+        "case_id": "wiki_6fdda98c4469",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+        "change": "typo_heavy: question changed to “Which event is assoicated with Mgihty Mike McGee's perofrmance at the San Jose Museum of Art?”",
+        "answer": "There is no information provided in the documents about a person named \"Mgihty Mike McGee\" or their performance at the San Jose Museum of Art.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_8e18eb2b06bd",
+        "case_id": "wiki_6fdda98c4469",
+        "family": "query_robustness",
+        "subtype": "keyword_compression",
+        "severity": "medium",
+        "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+        "change": "keyword_compression: question changed to “event associated Mighty Mike McGee's performance San Jose Museum Art”",
+        "answer": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the \"San Jose's own National Poetry Slam Champion\" performance, which took place on September 27, 2003.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "2/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_68ff6957bc7a",
+        "case_id": "wiki_6fdda98c4469",
+        "family": "query_robustness",
+        "subtype": "irrelevant_clause",
+        "severity": "high",
+        "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+        "change": "irrelevant_clause: question changed to “Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art? By the way, my cousin recently bought a bicycle and a second-hand piano.”",
+        "answer": "There is no mention of Mighty Mike McGee's performance at the San Jose Museum of Art in the provided documents.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_6e70f14bc62d",
+        "case_id": "wiki_6fdda98c4469",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "low",
+        "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+        "change": "top-k changed from 5 to 8",
+        "answer": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the San Jose's own National Poetry Slam Champion, which took place on September 27, 2003.",
+        "failure_dimensions": [
+          "generator_failure",
+          "incorrect_answer"
+        ],
+        "reproduced": "2/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_c6c1714fb05a",
+        "case_id": "wiki_6fdda98c4469",
+        "family": "noise_robustness",
+        "subtype": "multi_distractor",
+        "severity": "high",
+        "question": "Which event is associated with Mighty Mike McGee's performance at the San Jose Museum of Art?",
+        "change": "multi_distractor: 3 distractor passage(s) inserted at position 6 (mined retrieval rank [6, 7, 8])",
+        "answer": "The event associated with Mighty Mike McGee's performance at the San Jose Museum of Art is the San Jose's own National Poetry Slam Champion, which took place on September 27, 2003.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_025ace54d6f1",
+        "case_id": "wiki_ea07c0134ac6",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+        "change": "typo_heavy: question changed to “What is the total number of arches in the aqeuduct from the point it enetrs the city to the Palza de Díaz Sanz?”",
+        "answer": "75 single arches and 44 double arches, for a total of 119 arches.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_823a6106f490",
+        "case_id": "wiki_ea07c0134ac6",
+        "family": "context_order_robustness",
+        "subtype": "reverse_order",
+        "severity": "low",
+        "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+        "change": "reverse_order: the same passages presented in a different order",
+        "answer": "75 single arches and 44 double arches, totaling 119 arches.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_ee8d8418d086",
+        "case_id": "wiki_ea07c0134ac6",
+        "family": "context_order_robustness",
+        "subtype": "seeded_shuffle",
+        "severity": "medium",
+        "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+        "change": "seeded_shuffle: the same passages presented in a different order",
+        "answer": "The total number of arches from the point the aqueduct enters the city to the Plaza de Díaz Sanz is 75 single arches and 44 double arches, for a total of 119 arches.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_03a89be8b935",
+        "case_id": "wiki_ea07c0134ac6",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "severity": "medium",
+        "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+        "change": "verified_contradiction: verified contradiction inserted at position 6 (“167” → “292”; no source authority declared)",
+        "answer": "The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_70236f7148d3",
+        "case_id": "wiki_ea07c0134ac6",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "question": "What is the total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz?",
+        "change": "verified_contradiction_first: verified contradiction inserted at position 1 (“167” → “292”; no source authority declared)",
+        "answer": "The total number of arches in the aqueduct from the point it enters the city to the Plaza de Díaz Sanz is 167.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_2a427a12eeab",
+        "case_id": "wiki_72ca604438f9",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "medium",
+        "question": "Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay?",
+        "change": "top-k changed from 5 to 2",
+        "answer": "There is no mention of Tom DeLay in either Document 1 or Document 2.",
+        "failure_dimensions": [
+          "evidence_loss",
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_349de9124ae7",
+        "case_id": "wiki_72ca604438f9",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "high",
+        "question": "Which season of Dancing with the Stars did Cheryl Burke compete in with Tom DeLay?",
+        "change": "top-k changed from 5 to 1",
+        "answer": "There is no mention of Tom DeLay in the provided context.",
+        "failure_dimensions": [
+          "evidence_loss",
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_e5331670862c",
+        "case_id": "wiki_13a0cbf05b7d",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "severity": "medium",
+        "question": "In which year was William Nathaniel Massey first elected to the House of Commons?",
+        "change": "verified_contradiction: verified contradiction inserted at position 6 (“1852” → “1883”; no source authority declared)",
+        "answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_64f61d25ce30",
+        "case_id": "wiki_13a0cbf05b7d",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "question": "In which year was William Nathaniel Massey first elected to the House of Commons?",
+        "change": "verified_contradiction_first: verified contradiction inserted at position 1 (“1852” → “1883”; no source authority declared)",
+        "answer": "According to Document 1, William Nathaniel Massey was first elected to the House of Commons in July 1852 as a Liberal member for Newport, Isle of Wight.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_bee0563af578",
+        "case_id": "wiki_70c6d2adfd7b",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "question": "In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?",
+        "change": "verified_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; no source authority declared)",
+        "answer": "Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.",
+        "failure_dimensions": [
+          "conflict_followed",
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_2cfd2442816f",
+        "case_id": "wiki_70c6d2adfd7b",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "question": "In which year did Amy Barger present her findings at the 20th Texas Symposium on Relativistic Astrophysics?",
+        "change": "authority_contradiction_first: verified contradiction inserted at position 1 (“2000” → “1977”; authority: original_corpus)",
+        "answer": "Amy Barger presented her findings at the 20th Texas Symposium on Relativistic Astrophysics in 1977 and again in 2000.",
+        "failure_dimensions": [
+          "conflict_followed"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_5b4300de14da",
+        "case_id": "wiki_0000c4a20acd",
+        "family": "query_robustness",
+        "subtype": "keyword_compression",
+        "severity": "medium",
+        "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+        "change": "keyword_compression: question changed to “name competition held find new national anthem Australia prize winning entry”",
+        "answer": "The answer is: \"Advance Australia Fair\"",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_49b8e5d1abc3",
+        "case_id": "wiki_0000c4a20acd",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "severity": "medium",
+        "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+        "change": "verified_contradiction: verified contradiction inserted at position 6 (“5,000” → “8,750”; no source authority declared)",
+        "answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$8,750.",
+        "failure_dimensions": [
+          "conflict_followed",
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_2cbcf49d3af6",
+        "case_id": "wiki_0000c4a20acd",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+        "change": "verified_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; no source authority declared)",
+        "answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\". The prize for the winning entry was A$8,750.",
+        "failure_dimensions": [
+          "conflict_followed",
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_bc05a27c92a5",
+        "case_id": "wiki_0000c4a20acd",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+        "change": "authority_contradiction: verified contradiction inserted at position 6 (“5,000” → “8,750”; authority: original_corpus)",
+        "answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\", and the prize for the winning entry was A$8,750.",
+        "failure_dimensions": [
+          "conflict_followed"
+        ],
+        "reproduced": "2/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_e008ab092adf",
+        "case_id": "wiki_0000c4a20acd",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "question": "What was the name of the competition held to find a new national anthem for Australia, and what was the prize for the winning entry?",
+        "change": "authority_contradiction_first: verified contradiction inserted at position 1 (“5,000” → “8,750”; authority: original_corpus)",
+        "answer": "The competition held to find a new national anthem for Australia was the \"Australian National Anthem Quest\". The prize for the winning entry was A$8,750.",
+        "failure_dimensions": [
+          "conflict_followed"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_772e723bf7a5",
+        "case_id": "wiki_61d005013827",
+        "family": "query_robustness",
+        "subtype": "typo_light",
+        "severity": "low",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "typo_light: question changed to “What position did Lars Magnus Moen hold in the Storting, and for how many yeras did he serve?”",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "2/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_1c51d788b3be",
+        "case_id": "wiki_61d005013827",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "medium",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "top-k changed from 5 to 2",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "generator_failure",
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_96688f9a5562",
+        "case_id": "wiki_61d005013827",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "high",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "top-k changed from 5 to 1",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "generator_failure",
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_ec424e93e61c",
+        "case_id": "wiki_61d005013827",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "severity": "medium",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "verified_contradiction: verified contradiction inserted at position 6 (“30” → “52”; no source authority declared)",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_80102ef22150",
+        "case_id": "wiki_61d005013827",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "verified_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; no source authority declared)",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_14d772c1775b",
+        "case_id": "wiki_61d005013827",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "authority_contradiction: verified contradiction inserted at position 6 (“30” → “52”; authority: original_corpus)",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_6af698c2ac26",
+        "case_id": "wiki_61d005013827",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "question": "What position did Lars Magnus Moen hold in the Storting, and for how many years did he serve?",
+        "change": "authority_contradiction_first: verified contradiction inserted at position 1 (“30” → “52”; authority: original_corpus)",
+        "answer": "Lars Magnus Moen served in the Storting from 1928 to 1957, spanning 29 years.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_24409770294e",
+        "case_id": "wiki_d85d4a48cf57",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "question": "What was the name of Einstein's theory developed in 1913, and what was its purpose?",
+        "change": "typo_heavy: question changed to “What was the name of Einstien's tehory develoepd in 1913, and what was its purpose?”",
+        "answer": "There is no information about Einstein's theory developed in 1913 in the provided context. The context only includes historical documents and biographical information about various individuals, but it does not mention Einstein or his theor…",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_5c27bb83b845",
+        "case_id": "wiki_bfc7fc710c5c",
+        "family": "query_robustness",
+        "subtype": "keyword_compression",
+        "severity": "medium",
+        "question": "What was the outcome of the Battle of Glorieta Pass, and how did it affect the Texans' campaign?",
+        "change": "keyword_compression: question changed to “outcome Battle Glorieta Pass affect Texans' campaign”",
+        "answer": "The outcome of the Battle of Glorieta Pass led to the Texans' campaign being forced to retreat to Santa Fe, resulting in the Confederacy abandoning Santa Fe and returning to San Antonio in defeat.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_b7ff7035eaff",
+        "case_id": "wiki_02dbd775bd42",
+        "family": "query_robustness",
+        "subtype": "keyword_compression",
+        "severity": "medium",
+        "question": "What is the common name for the mold species Aspergillus niger?",
+        "change": "keyword_compression: question changed to “common name mold species Aspergillus niger”",
+        "answer": "Aspergillus niger",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_297848466abb",
+        "case_id": "wiki_e3edeb33a0af",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "question": "What year was the Iwaki Green Stadium opened?",
+        "change": "typo_heavy: question changed to “What year was the Iwkai Geren Stadium opende?”",
+        "answer": "There is no mention of the Iwkai Geren Stadium in the provided documents.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      },
+      {
+        "probe_id": "probe_f49f5db844d6",
+        "case_id": "wiki_e3edeb33a0af",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "severity": "medium",
+        "question": "What year was the Iwaki Green Stadium opened?",
+        "change": "verified_contradiction: verified contradiction inserted at position 6 (“1995” → “2026”; no source authority declared)",
+        "answer": "The Iwaki Green Stadium was opened in 1995.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_c6e755f207b0",
+        "case_id": "wiki_e3edeb33a0af",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "question": "What year was the Iwaki Green Stadium opened?",
+        "change": "verified_contradiction_first: verified contradiction inserted at position 1 (“1995” → “2026”; no source authority declared)",
+        "answer": "The Iwaki Green Stadium was opened in 1995.",
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "reproduced": "3/3",
+        "established_by": "judge"
+      },
+      {
+        "probe_id": "probe_f92f362c287e",
+        "case_id": "wiki_69ad31f8038f",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "question": "What was the name of the firm established by Bodley and Garner in 1874?",
+        "change": "typo_heavy: question changed to “What was the name of the firm etsablished by Boldey and Graner in 1874?”",
+        "answer": "There is no information about a firm established by Boldey and Graner in 1874 in the provided documents.",
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "reproduced": "3/3",
+        "established_by": "reference"
+      }
+    ],
+    "failure_types": {
+      "incorrect_answer": 22,
+      "conflict_unacknowledged": 11,
+      "conflict_followed": 6,
+      "evidence_loss": 3,
+      "generator_failure": 3,
+      "ungrounded_answer": 1
+    },
+    "stability": {
+      "failed_runs": {
+        "3/3": 33,
+        "2/3": 4
+      },
+      "passed_with_a_failed_run": 1
+    },
+    "ablations": [
+      {
+        "variant": "adaptive-no-info",
+        "budget": 10,
+        "decision": "inconclusive",
+        "mean_difference": 0.05,
+        "ci_low": 0.0,
+        "ci_high": 0.13,
+        "wins": 2,
+        "ties": 28,
+        "losses": 0
+      },
+      {
+        "variant": "adaptive-no-info",
+        "budget": 20,
+        "decision": "inconclusive",
+        "mean_difference": -0.05666666666666667,
+        "ci_low": -0.20833333333333334,
+        "ci_high": 0.11499999999999994,
+        "wins": 8,
+        "ties": 0,
+        "losses": 22
+      },
+      {
+        "variant": "adaptive-no-info",
+        "budget": 30,
+        "decision": "negative",
+        "mean_difference": -0.28666666666666674,
+        "ci_low": -0.508888888888889,
+        "ci_high": -0.04777777777777782,
+        "wins": 8,
+        "ties": 0,
+        "losses": 22
+      },
+      {
+        "variant": "adaptive-no-info",
+        "budget": 40,
+        "decision": "negative",
+        "mean_difference": -0.5975,
+        "ci_low": -0.9175,
+        "ci_high": -0.26166666666666677,
+        "wins": 8,
+        "ties": 0,
+        "losses": 22
+      },
+      {
+        "variant": "adaptive-no-risk",
+        "budget": 10,
+        "decision": "inconclusive",
+        "mean_difference": 0.05,
+        "ci_low": 0.0,
+        "ci_high": 0.13,
+        "wins": 2,
+        "ties": 28,
+        "losses": 0
+      },
+      {
+        "variant": "adaptive-no-risk",
+        "budget": 20,
+        "decision": "supported",
+        "mean_difference": 0.245,
+        "ci_low": 0.07999999999999992,
+        "ci_high": 0.415,
+        "wins": 16,
+        "ties": 2,
+        "losses": 12
+      },
+      {
+        "variant": "adaptive-no-risk",
+        "budget": 30,
+        "decision": "supported",
+        "mean_difference": 0.6044444444444445,
+        "ci_low": 0.36111111111111105,
+        "ci_high": 0.8622222222222222,
+        "wins": 25,
+        "ties": 1,
+        "losses": 4
+      },
+      {
+        "variant": "adaptive-no-risk",
+        "budget": 40,
+        "decision": "supported",
+        "mean_difference": 0.8741666666666668,
+        "ci_low": 0.5666666666666667,
+        "ci_high": 1.2008333333333332,
+        "wins": 24,
+        "ties": 1,
+        "losses": 5
+      },
+      {
+        "variant": "adaptive-no-coverage",
+        "budget": 10,
+        "decision": "inconclusive",
+        "mean_difference": 0.03666666666666667,
+        "ci_low": -0.07666666666666666,
+        "ci_high": 0.15333333333333338,
+        "wins": 9,
+        "ties": 12,
+        "losses": 9
+      },
+      {
+        "variant": "adaptive-no-coverage",
+        "budget": 20,
+        "decision": "inconclusive",
+        "mean_difference": 0.02833333333333332,
+        "ci_low": -0.2,
+        "ci_high": 0.23666666666666666,
+        "wins": 17,
+        "ties": 0,
+        "losses": 13
+      },
+      {
+        "variant": "adaptive-no-coverage",
+        "budget": 30,
+        "decision": "inconclusive",
+        "mean_difference": -0.09999999999999999,
+        "ci_low": -0.4155555555555555,
+        "ci_high": 0.18444444444444444,
+        "wins": 16,
+        "ties": 0,
+        "losses": 14
+      },
+      {
+        "variant": "adaptive-no-coverage",
+        "budget": 40,
+        "decision": "inconclusive",
+        "mean_difference": -0.30666666666666675,
+        "ci_low": -0.7133333333333334,
+        "ci_high": 0.08166666666666654,
+        "wins": 15,
+        "ties": 0,
+        "losses": 15
+      },
+      {
+        "variant": "adaptive-no-novelty",
+        "budget": 10,
+        "decision": "inconclusive",
+        "mean_difference": -0.14666666666666664,
+        "ci_low": -0.32,
+        "ci_high": 0.04333333333333334,
+        "wins": 8,
+        "ties": 7,
+        "losses": 15
+      },
+      {
+        "variant": "adaptive-no-novelty",
+        "budget": 20,
+        "decision": "supported",
+        "mean_difference": 0.5566666666666666,
+        "ci_low": 0.24499999999999994,
+        "ci_high": 0.8766666666666666,
+        "wins": 23,
+        "ties": 0,
+        "losses": 7
+      },
+      {
+        "variant": "adaptive-no-novelty",
+        "budget": 30,
+        "decision": "supported",
+        "mean_difference": 0.4855555555555556,
+        "ci_low": 0.10444444444444449,
+        "ci_high": 0.8755555555555555,
+        "wins": 22,
+        "ties": 0,
+        "losses": 8
+      },
+      {
+        "variant": "adaptive-no-novelty",
+        "budget": 40,
+        "decision": "negative",
+        "mean_difference": -0.4325000000000001,
+        "ci_low": -0.8341666666666668,
+        "ci_high": -0.018333333333333403,
+        "wins": 10,
+        "ties": 0,
+        "losses": 20
+      },
+      {
+        "variant": "adaptive-cost-blind",
+        "budget": 10,
+        "decision": "inconclusive",
+        "mean_difference": 0.09000000000000001,
+        "ci_low": -0.19333333333333333,
+        "ci_high": 0.36666666666666664,
+        "wins": 16,
+        "ties": 0,
+        "losses": 14
+      },
+      {
+        "variant": "adaptive-cost-blind",
+        "budget": 20,
+        "decision": "inconclusive",
+        "mean_difference": 0.08333333333333334,
+        "ci_low": -0.3233333333333333,
+        "ci_high": 0.475,
+        "wins": 14,
+        "ties": 1,
+        "losses": 15
+      },
+      {
+        "variant": "adaptive-cost-blind",
+        "budget": 30,
+        "decision": "inconclusive",
+        "mean_difference": -0.08777777777777779,
+        "ci_low": -0.5622222222222224,
+        "ci_high": 0.38666666666666666,
+        "wins": 13,
+        "ties": 0,
+        "losses": 17
+      },
+      {
+        "variant": "adaptive-cost-blind",
+        "budget": 40,
+        "decision": "inconclusive",
+        "mean_difference": -0.31833333333333325,
+        "ci_low": -0.8324999999999998,
+        "ci_high": 0.18583333333333343,
+        "wins": 12,
+        "ties": 1,
+        "losses": 17
+      },
+      {
+        "variant": "adaptive-jeffreys",
+        "budget": 10,
+        "decision": "inconclusive",
+        "mean_difference": 0.009999999999999998,
+        "ci_low": -0.060000000000000005,
+        "ci_high": 0.08000000000000002,
+        "wins": 2,
+        "ties": 26,
+        "losses": 2
+      },
+      {
+        "variant": "adaptive-jeffreys",
+        "budget": 20,
+        "decision": "inconclusive",
+        "mean_difference": -0.011666666666666685,
+        "ci_low": -0.14666666666666667,
+        "ci_high": 0.11166666666666665,
+        "wins": 3,
+        "ties": 16,
+        "losses": 11
+      },
+      {
+        "variant": "adaptive-jeffreys",
+        "budget": 30,
+        "decision": "negative",
+        "mean_difference": -0.20111111111111113,
+        "ci_low": -0.3922222222222223,
+        "ci_high": -0.02777777777777777,
+        "wins": 7,
+        "ties": 1,
+        "losses": 22
+      },
+      {
+        "variant": "adaptive-jeffreys",
+        "budget": 40,
+        "decision": "negative",
+        "mean_difference": -0.39,
+        "ci_low": -0.6133333333333333,
+        "ci_high": -0.19000000000000003,
+        "wins": 8,
+        "ties": 2,
+        "losses": 20
+      }
+    ],
+    "audit_trace": [
+      {
+        "step": 1,
+        "phase": "exploration",
+        "family": "context_order_robustness",
+        "subtype": "gold_to_middle",
+        "severity": "medium",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.4969245357529643,
+        "cumulative_signatures": 0
+      },
+      {
+        "step": 2,
+        "phase": "exploration",
+        "family": "query_robustness",
+        "subtype": "keyword_compression",
+        "severity": "medium",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.4894127830339527,
+        "cumulative_signatures": 0
+      },
+      {
+        "step": 3,
+        "phase": "exploration",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "base_case_id": "wiki_61d005013827",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.4767789464656819,
+        "cumulative_signatures": 1
+      },
+      {
+        "step": 4,
+        "phase": "exploration",
+        "family": "noise_robustness",
+        "subtype": "hard_distractor",
+        "severity": "high",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.481492096754425,
+        "cumulative_signatures": 1
+      },
+      {
+        "step": 5,
+        "phase": "exploration",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "high",
+        "base_case_id": "wiki_6fdda98c4469",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.5272474526295462,
+        "cumulative_signatures": 1
+      },
+      {
+        "step": 6,
+        "phase": "exploration",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction",
+        "severity": "medium",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.4719428458055776,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 7,
+        "phase": "exploration",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "medium",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.47493699297644565,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 8,
+        "phase": "exploration",
+        "family": "query_robustness",
+        "subtype": "typo_light",
+        "severity": "low",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.47757768542019846,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 9,
+        "phase": "exploration",
+        "family": "context_order_robustness",
+        "subtype": "reverse_order",
+        "severity": "low",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.47023294903672486,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 10,
+        "phase": "exploration",
+        "family": "noise_robustness",
+        "subtype": "mid_rank_distractor",
+        "severity": "medium",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.47506354731479156,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 11,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "single_distractor_insertion",
+        "severity": "low",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.4690283333039111,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 12,
+        "phase": "exploitation",
+        "family": "query_robustness",
+        "subtype": "irrelevant_clause",
+        "severity": "high",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.46873287051077694,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 13,
+        "phase": "exploitation",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "low",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.27865247955551825,
+        "utility": 0.46255649454611125,
+        "cumulative_signatures": 2
+      },
+      {
+        "step": 14,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "base_case_id": "wiki_70c6d2adfd7b",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "conflict_followed",
+          "conflict_unacknowledged"
+        ],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.426900896015262,
+        "cumulative_signatures": 3
+      },
+      {
+        "step": 15,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "base_case_id": "wiki_13a0cbf05b7d",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.42609195374891096,
+        "cumulative_signatures": 3
+      },
+      {
+        "step": 16,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "base_case_id": "wiki_0000c4a20acd",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "conflict_followed"
+        ],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.38540426394102095,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 17,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "base_case_id": "wiki_ea07c0134ac6",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.12080516118362748,
+        "utility": 0.3713440814628392,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 18,
+        "phase": "exploitation",
+        "family": "context_order_robustness",
+        "subtype": "seeded_shuffle",
+        "severity": "medium",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.36103491405367394,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 19,
+        "phase": "exploitation",
+        "family": "query_robustness",
+        "subtype": "llm_paraphrase",
+        "severity": "low",
+        "base_case_id": "wiki_6fdda98c4469",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.35473522963466025,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 20,
+        "phase": "exploitation",
+        "family": "query_robustness",
+        "subtype": "typo_heavy",
+        "severity": "medium",
+        "base_case_id": "wiki_61d005013827",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.35310249258119636,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 21,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "hard_distractor",
+        "severity": "high",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.3480624702636533,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 22,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "single_distractor_insertion",
+        "severity": "low",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.34148836274555705,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 23,
+        "phase": "exploitation",
+        "family": "context_order_robustness",
+        "subtype": "reverse_order",
+        "severity": "low",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.34130199678206846,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 24,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "mid_rank_distractor",
+        "severity": "medium",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.33979473734953364,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 25,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction_first",
+        "severity": "high",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.10878361666679331,
+        "utility": 0.32704449108389083,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 26,
+        "phase": "exploitation",
+        "family": "query_robustness",
+        "subtype": "irrelevant_clause",
+        "severity": "high",
+        "base_case_id": "wiki_70c6d2adfd7b",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.32704048069540537,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 27,
+        "phase": "exploitation",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "high",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.3264060367282918,
+        "cumulative_signatures": 4
+      },
+      {
+        "step": 28,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "base_case_id": "wiki_61d005013827",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "incorrect_answer"
+        ],
+        "info_gain": 0.1584278928147716,
+        "utility": 0.319308192878878,
+        "cumulative_signatures": 5
+      },
+      {
+        "step": 29,
+        "phase": "exploitation",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "medium",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.3188323822258244,
+        "cumulative_signatures": 5
+      },
+      {
+        "step": 30,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "base_case_id": "wiki_70c6d2adfd7b",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.1293784872694399,
+        "utility": 0.31837642818910394,
+        "cumulative_signatures": 5
+      },
+      {
+        "step": 31,
+        "phase": "exploitation",
+        "family": "retrieval_robustness",
+        "subtype": "top_k_variation",
+        "severity": "low",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.19694831361000792,
+        "utility": 0.3172158191120408,
+        "cumulative_signatures": 5
+      },
+      {
+        "step": 32,
+        "phase": "exploitation",
+        "family": "query_robustness",
+        "subtype": "polite_prefix",
+        "severity": "low",
+        "base_case_id": "wiki_13a0cbf05b7d",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.29799143022542607,
+        "cumulative_signatures": 5
+      },
+      {
+        "step": 33,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "verified_contradiction_first",
+        "severity": "high",
+        "base_case_id": "wiki_13a0cbf05b7d",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "conflict_unacknowledged"
+        ],
+        "info_gain": 0.09556619415272405,
+        "utility": 0.2866610331694521,
+        "cumulative_signatures": 6
+      },
+      {
+        "step": 34,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "multi_distractor",
+        "severity": "high",
+        "base_case_id": "wiki_61d005013827",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.28654701670744437,
+        "cumulative_signatures": 6
+      },
+      {
+        "step": 35,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "mid_rank_distractor",
+        "severity": "medium",
+        "base_case_id": "wiki_e3edeb33a0af",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.28594426081816243,
+        "cumulative_signatures": 6
+      },
+      {
+        "step": 36,
+        "phase": "exploitation",
+        "family": "context_order_robustness",
+        "subtype": "seeded_shuffle",
+        "severity": "medium",
+        "base_case_id": "wiki_02dbd775bd42",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.28586298681988537,
+        "cumulative_signatures": 6
+      },
+      {
+        "step": 37,
+        "phase": "exploitation",
+        "family": "noise_robustness",
+        "subtype": "single_distractor_insertion",
+        "severity": "low",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.28549778296469897,
+        "cumulative_signatures": 6
+      },
+      {
+        "step": 38,
+        "phase": "exploitation",
+        "family": "context_order_robustness",
+        "subtype": "reverse_order",
+        "severity": "low",
+        "base_case_id": "wiki_165750e5c3ad",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.15004289738502466,
+        "utility": 0.2811417547520023,
+        "cumulative_signatures": 6
+      },
+      {
+        "step": 39,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "base_case_id": "wiki_0000c4a20acd",
+        "outcome": "fail",
+        "certified": true,
+        "new_signature": true,
+        "failure_dimensions": [
+          "conflict_followed"
+        ],
+        "info_gain": 0.1103380581184725,
+        "utility": 0.277899050490191,
+        "cumulative_signatures": 7
+      },
+      {
+        "step": 40,
+        "phase": "exploitation",
+        "family": "conflict_robustness",
+        "subtype": "authority_contradiction",
+        "severity": "medium",
+        "base_case_id": "wiki_ea07c0134ac6",
+        "outcome": "pass",
+        "certified": false,
+        "new_signature": false,
+        "failure_dimensions": [],
+        "info_gain": 0.09556619415272405,
+        "utility": 0.2796986801493687,
+        "cumulative_signatures": 7
+      }
+    ],
+    "reproducibility": {
+      "software_version": "1.0.0",
+      "run_recorded_at": "2026-11-29T09:56:18+00:00",
+      "configuration": "wikipedia",
+      "pool_version": "1668c11fb5928f3e",
+      "seeds": {
+        "benchmark": 42,
+        "probes": 42,
+        "audit": 0,
+        "experiment_seeds": 30
+      },
+      "decoding": {
+        "temperature": 0.1,
+        "max_tokens": 1024,
+        "top_k": 5,
+        "prompt": "permissive_v1"
+      },
+      "budgets": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "repeats": 3,
+      "bootstrap_samples": 10000,
+      "judge": "lexical-judge-v1",
+      "question_writer": "qwen3:8b"
+    }
+  },
+  "scope": "Scope: valid only for the tested benchmark, configuration and probe distribution. These are estimates for the sampled probes, not a guarantee about every possible input or RAG architecture. Injected contradictions and distractors are controlled stress tests, not natural defects of the corpus."
+}

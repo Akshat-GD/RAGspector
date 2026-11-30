@@ -1,0 +1,56 @@
+{
+  "cases": 17,
+  "top_k": 5,
+  "recall_at_k": 0.8824,
+  "any_gold_hit_rate": 0.8824,
+  "any_gold_hit_wilson_95": [
+    0.657,
+    0.967
+  ],
+  "full_recall_rate": 0.8824,
+  "full_recall_wilson_95": [
+    0.657,
+    0.967
+  ],
+  "recall_wilson_95": [
+    0.657,
+    0.967
+  ],
+  "hit_at_1": 0.6471,
+  "hit_at_1_wilson_95": [
+    0.413,
+    0.827
+  ],
+  "precision_at_k": 0.1765,
+  "article_hit_at_k": 0.8824,
+  "mrr": 0.7549,
+  "correct": 15,
+  "grounded": 17,
+  "applicable": 15,
+  "mean_key_fact_recall": 0.8824,
+  "mean_faithfulness": 0.3214,
+  "mean_latency_s": 7.4116,
+  "median_latency_s": 4.6365,
+  "failed_calls": 0,
+  "truncated_answers": 0,
+  "target": {
+    "system_id": "in-built-rag[wikipedia]",
+    "model_id": "llama3.2:3b",
+    "prompt_version": "permissive_v1",
+    "decoding": {
+      "temperature": 0.1,
+      "max_tokens": 1024,
+      "seed": null
+    },
+    "embedder": "all-MiniLM-L6-v2",
+    "index": "numpy-exact:Wikipedia_20231101_10k",
+    "index_size": 84511,
+    "baseline_top_k": 5,
+    "capabilities": [
+      "context_override",
+      "query_override",
+      "top_k_override"
+    ]
+  },
+  "judge": "lexical-judge-v1"
+}
